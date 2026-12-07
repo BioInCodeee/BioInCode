@@ -161,7 +161,7 @@ export function render(container) {
       '<p class="ql-field-help" style="margin:0 0 8px;">' + t('upload.exampleIntro') + '</p>';
 
     const realRow = document.createElement('div');
-    realRow.className = 'ql-example-btns';
+    realRow.className = 'ql-example-btns ql-example-quiet';
     realRow.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;';
     [
       [t('upload.exReal1'), loadRealCommunityData],
@@ -189,7 +189,7 @@ export function render(container) {
     exampleWrap.appendChild(realRow);
 
     const synthRow = document.createElement('div');
-    synthRow.style.cssText = 'display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;';
+    synthRow.className = 'ql-example-btns ql-example-quiet';
     const btnCommunity = document.createElement('button');
     btnCommunity.className = 'ql-btn';
     btnCommunity.type = 'button';

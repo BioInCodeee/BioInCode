@@ -364,3 +364,15 @@ html.bc-palette-open { overflow: hidden; }
 }
 .ql-card > .ql-empty, .ql-panel > .ql-empty { border: none; padding-top: 36px; padding-bottom: 28px; }
 .ql-empty .ql-example-btns { justify-content: center; }
+
+/* carga más sutil (a petición del dueño): fila pequeña y ejemplos como botones chicos */
+.ql-dropzone { padding: 6px 10px; gap: 12px; }
+.ql-dropzone svg { width: 18px; height: 18px; padding: 9px; border-radius: 12px; }
+.ql-dz-text { font-size: 14.5px; font-weight: 700; }
+.ql-dz-sub { font-size: 12.5px; margin-top: 1px; }
+.ql-example-quiet { gap: 8px; margin-top: 8px; }
+.ql-example-quiet .ql-btn {
+  padding: 6px 12px; font-size: 13px; font-weight: 600; border-width: 1.5px; border-color: var(--border-strong);
+  border-radius: 12px; background: var(--surface);
+}
+.ql-example-quiet .ql-btn:hover { border-color: var(--ink); transform: none; }
