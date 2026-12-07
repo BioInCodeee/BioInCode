@@ -1074,8 +1074,8 @@ export function render(container) {
       const marginL = 14 + rowLabelW + 10, marginR = 16, marginT = 46;
       const showEvery = sampleOrder.length > 24 ? Math.ceil(sampleOrder.length / 24) : 1;
       const maxSampleChars = sampleOrder.reduce((m, s, si) => (si % showEvery === 0 ? Math.max(m, String(s).length) : m), 0);
-      const labelDrop = 14 + Math.min(104, Math.round(maxSampleChars * 6.4 * 0.82));
-      const xTitleGap = labelDrop + 14;
+      const labelDrop = 18 + Math.min(112, Math.round(maxSampleChars * 7.4 * 0.82));
+      const xTitleGap = labelDrop + 18;
       const marginB = xTitleGap + 20 + legRows * 15 + (colorsRepeat ? 20 : 4);
       const colW = Math.max(20, Math.min(46, 900 / Math.max(sampleOrder.length, 1)));
       const rowH = Math.max(20, Math.min(38, 420 / Math.max(series.length, 1)));
@@ -1186,7 +1186,7 @@ export function render(container) {
       const showEvery = sampleOrder.length > 24 ? Math.ceil(sampleOrder.length / 24) : 1;
       const maxLabelChars = sampleOrder.reduce((m, s, si) => (si % showEvery === 0 ? Math.max(m, String(s).length) : m), 0);
       const labelDrop = 14 + Math.min(104, Math.round(maxLabelChars * 6.4 * 0.82)); // 0.82 ≈ sin(55°)
-      const xTitleGap = labelDrop + 14;
+      const xTitleGap = labelDrop + 18;
       const marginB = xTitleGap + 20 + legRows * 15 + (colorsRepeat ? 20 : 4);
       const slotW = Math.max(18, Math.min(46, 900 / Math.max(sampleOrder.length, 1)));
       const barW = Math.min(24, slotW * 0.7);

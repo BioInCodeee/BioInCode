@@ -145,7 +145,7 @@ if (!findChrome()) {
     await c.ev(`location.hash = '#/alfa'`); await sleep(2200);
     const alfa = await probe();
     check('#/alfa: v2 sigue activo al cambiar de módulo (título en Inter, acento tinta)', alfa.ds === 'v2' && /^"?Inter/.test(alfa.h1Font) && alfa.viewAccent === '#14110f', JSON.stringify({ h1: alfa.h1Font, accent: alfa.viewAccent }));
-    check('#/alfa: las marcas de eje de la figura van en Inter (desde la Fase D; la fuente del editor sigue mandando)', /^"?Inter/.test(alfa.tickFont || ''), String(alfa.tickFont));
+    check('#/alfa: las marcas de eje de la figura van en Liberation Sans en negrita (estilo de revista; la fuente del editor sigue mandando)', /^"?Liberation Sans/.test(alfa.tickFont || ''), String(alfa.tickFont));
     check('#/alfa: las cifras de KPI no llevan el punto de estado de la portada', alfa.kpiDot === 'none', String(alfa.kpiDot));
 
     await c.ev(`(async () => { const { setTheme } = await import('/js/lib/theme.js'); setTheme('dark'); })()`);
