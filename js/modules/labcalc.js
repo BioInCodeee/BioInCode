@@ -1,11 +1,11 @@
-// Calculadora Bioquímica y de Laboratorio para Smart-175.
+// Calculadora Bioquímica y de Laboratorio para BioInCode.
 // Módulo 100% en cliente para pesos moleculares (fórmulas e hidratos, ADN/ARN),
 // preparación de disoluciones molares (m = C × V × MW) y diluciones (C1V1 = C2V2).
 
 import { t, tIn, LANGS } from '../lib/i18n.js';
 import { escapeHtml, moreDetailsHtml } from '../lib/dom.js';
 
-const STORE_KEY = 'smart-175.labcalc';
+const STORE_KEY = 'bioincode.labcalc';
 
 // ============================================================================
 // 1. DICCIONARIO IUPAC DE PESOS ATÓMICOS ESTÁNDAR (g/mol)

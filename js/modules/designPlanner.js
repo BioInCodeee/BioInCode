@@ -29,7 +29,7 @@ import {
 } from '../lib/assayPlan.js';
 import { toDelimitedText } from '../lib/csv.js';
 
-const STORE_KEY = 'smart-175.diseno';
+const STORE_KEY = 'bioincode.diseno';
 
 function defaultState() {
   return {

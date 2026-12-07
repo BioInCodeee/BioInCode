@@ -1,6 +1,6 @@
 // paletteStyle.js — lógica PURA (sin DOM) del relleno de serie del editor de
 // gráficos: opacidad, degradado, patrón y borde independientes por serie
-// (Fase 2, Pasos 2-5 de qiimelab-prompt-editor-fase-2-paletas-relleno-
+// (Fase 2, Pasos 2-5 de bioincode-prompt-editor-fase-2-paletas-relleno-
 // series.md). Separado de chartEditor.js a propósito, igual que stats.js/
 // paletteValidator.js: para poder testear la migración de formato y las
 // matemáticas de degradado/patrón en Node sin necesitar un <svg> real.

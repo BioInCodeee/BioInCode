@@ -198,7 +198,7 @@ function chartHost(parent, w, h) {
   return svg;
 }
 
-// Editor de gráficos (5.1 de qiimelab-prompt-editor-fase-5-especificos-por-
+// Editor de gráficos (5.1 de bioincode-prompt-editor-fase-5-especificos-por-
 // tipo.md) — las 3 vistas ya usaban `svgEl` y las clases de rol compartidas
 // (ql-gridline/ql-tick-label/ql-axis-label), solo faltaba enganchar
 // attachChartEditor; sin `onReset` explícito: estos gráficos no tienen

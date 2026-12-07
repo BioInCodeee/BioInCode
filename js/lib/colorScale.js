@@ -1,6 +1,6 @@
 // colorScale.js — escala de color continua compartida por los 3 heatmaps de
 // la app (betaDiversity.js, correlogram.js, differentialAbundance.js —
-// Paso 1 de qiimelab-prompt-editor-fase-3-heatmaps-escalas-continuas.md).
+// Paso 1 de bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md).
 // Sustituye a los `color-mix()` de CSS que cada uno reimplementaba a mano:
 // interpola en espacio OKLab (perceptualmente uniforme, ver
 // js/lib/paletteValidator.js oklab/oklabToHex) en vez de RGB lineal, así

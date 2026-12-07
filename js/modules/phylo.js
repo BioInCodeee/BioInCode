@@ -35,7 +35,7 @@ import { noteMethods } from '../lib/reportLog.js';
 import { phyloScript } from '../lib/rScriptBuilders.js';
 import { R_EMBED_MAX_ROWS } from '../lib/rScript.js';
 
-const STORE_KEY = 'smart-175.phylo';
+const STORE_KEY = 'bioincode.phylo';
 const LEGACY_STORE_KEY = 'qiimelab.phylo';
 const EXAMPLE_URL = 'datos-ejemplo/phylo/secuencias_ejemplo.fasta';
 const MIN_SEQUENCES = 3;
@@ -1136,7 +1136,7 @@ export function render(container) {
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button'; dlBtn.className = 'ql-btn';
       dlBtn.textContent = t('phylo.downloadBtn');
-      dlBtn.addEventListener('click', () => download('arbol-smart-175.nwk', nwk, 'text/plain;charset=utf-8'));
+      dlBtn.addEventListener('click', () => download('arbol-bioincode.nwk', nwk, 'text/plain;charset=utf-8'));
       nwkBtnRow.appendChild(dlBtn);
       newickCard.appendChild(nwkBtnRow);
       container.appendChild(newickCard);

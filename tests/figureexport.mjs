@@ -1,4 +1,4 @@
-// tests/figureexport.mjs — Paso 3 de qiimelab-prompt-editor-fase-0-fundamentos.md
+// tests/figureexport.mjs — Paso 3 de bioincode-prompt-editor-fase-0-fundamentos.md
 // (pipeline de exportación de figuras, js/lib/figureExport.js).
 //
 // Parte 1 (siempre corre, sin Chrome): resolveComputedColor, pngWithDpi,

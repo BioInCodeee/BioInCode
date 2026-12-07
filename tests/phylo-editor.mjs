@@ -1,4 +1,4 @@
-// Editor de gráficos en #/arbol (Fase 5.2 de qiimelab-prompt-editor-fase-5-
+// Editor de gráficos en #/arbol (Fase 5.2 de bioincode-prompt-editor-fase-5-
 // especificos-por-tipo.md). Cambios de producción en esta fase:
 //   - paletteSeries nuevo en el attachChartEditor de phylo.js: una serie
 //     'branch' (ramas sin clado, backbone) + una por cada categoría de

@@ -1,5 +1,5 @@
 // Editor de gráficos en el lollipop de #/inferencia (Fase 5.6 de
-// qiimelab-prompt-editor-fase-5-especificos-por-tipo.md, bullet "grosor
+// bioincode-prompt-editor-fase-5-especificos-por-tipo.md, bullet "grosor
 // de línea de palillo en AMBOS lollipop"). El de differentialAbundance.js
 // YA tenía data-ce-series-stroke + paletteSeries (confirmado por lectura
 // de código, sin cambios ahí); el de inference.js NO -- exactamente lo

@@ -29,7 +29,7 @@ for (const p of ['vegan', 'ape', 'jsonlite']) if (!hasRPackage(p)) skip('falta e
 const server = await ensureServer();
 if (!server) skip('no se pudo servir la app (¿python3?)');
 
-const WORK = mkdtempSync(join(tmpdir(), 'smart175-rscript-'));
+const WORK = mkdtempSync(join(tmpdir(), 'bioincode-rscript-'));
 let failed = false;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (extra ? '  ' + extra : '')); if (!ok) failed = true; };
 const arr = (v) => (Array.isArray(v) ? v : [v]);
@@ -254,7 +254,7 @@ try {
     console.log('\n· Árbol NJ (' + (correction === 'jc' ? 'Jukes-Cantor' : 'p-distance') + ')');
     await c.ev(`(async () => {
       const fasta = await (await fetch('/datos-ejemplo/phylo/secuencias_ejemplo.fasta')).text();
-      localStorage.setItem('smart-175.phylo', JSON.stringify({ fastaText: fasta, correction: ${JSON.stringify(correction)}, layout: 'rect', nni: false, rooting: 'none', referenceLeaf: '', colorCol: '' }));
+      localStorage.setItem('bioincode.phylo', JSON.stringify({ fastaText: fasta, correction: ${JSON.stringify(correction)}, layout: 'rect', nni: false, rooting: 'none', referenceLeaf: '', colorCol: '' }));
       location.hash = '#/'; })()`);
     await sleep(500);
     await c.ev(`location.hash = '#/arbol'`);

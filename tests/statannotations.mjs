@@ -1,5 +1,5 @@
 // statAnnotations.js: drawSignificanceBrackets — apilado de corchetes por
-// pares (Paso 1 de qiimelab-prompt-editor-fase-1-anotaciones-estadisticas.md,
+// pares (Paso 1 de bioincode-prompt-editor-fase-1-anotaciones-estadisticas.md,
 // refactor puro verificado abajo) + integración real en groupBoxplot.js
 // (Paso 2: Mann-Whitney con 2 grupos / Dunn+ajuste con ≥3, leyendo las
 // opciones persistidas del Paso 3 vía getStatsOptions).
@@ -196,7 +196,7 @@ console.log('\n--- Paso 3: getStatsOptions persistidas cambian modo/estilo/umbra
   const expectedDunn = dunnTest(groupNames.map((g) => ({ label: g, values: groupData[g] })));
 
   // modo 'stars' puro + umbral laxo (0.5, deja pasar más pares) + método BH
-  localStorage.setItem('smart-175.chartStyle.' + key, JSON.stringify({
+  localStorage.setItem('bioincode.chartStyle.' + key, JSON.stringify({
     __stats: { mode: 'stars', threshold: 0.5, method: 'BH' },
   }));
 
@@ -212,7 +212,7 @@ console.log('\n--- Paso 3: getStatsOptions persistidas cambian modo/estilo/umbra
   check('umbral 0.5 + método BH: nº de pares mostrados coincide con adj.BH<=0.5 (' + expectedShownBH.length + ')',
     texts.length === expectedShownBH.length, 'obtenido=' + JSON.stringify(texts));
 
-  localStorage.removeItem('smart-175.chartStyle.' + key);
+  localStorage.removeItem('bioincode.chartStyle.' + key);
 }
 
 console.log('\n--- Resumen ---');

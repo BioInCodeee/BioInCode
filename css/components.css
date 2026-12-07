@@ -1,4 +1,4 @@
-/* Smart-175 — componentes compartidos entre módulos */
+/* BioInCode — componentes compartidos entre módulos */
 
 /* ---------- layout de la app ---------- */
 .ql-shell {
@@ -38,7 +38,7 @@
 svg.ql-brand-mark {
   width: 27px; height: 27px; flex: none; display: block;
 }
-/* wordmark «Smart-175» (js/lib/brand.js): la misma pieza de identidad en la
+/* wordmark «BioInCode» (js/lib/brand.js): la misma pieza de identidad en la
    portada (grande), la barra lateral, la barra del cajón móvil y el pie —
    Fira Sans 700 en el azul de marca. Los tamaños van con cada sitio. */
 .ql-wordmark {
@@ -994,7 +994,7 @@ svg.ql-svg { width: 100%; height: auto; display: block; overflow: visible; }
 /* Texto de figura: título y ejes van cerca de --ink (alto contraste, claro y
    oscuro); solo la nota/subtítulo de la tarjeta se queda en gris suave.
    Cada propiedad tiene un fallback a --fig-* (motor de variables de rol del
-   editor de gráficas, ver Paso 2 de qiimelab-prompt-editor-fase-0-
+   editor de gráficas, ver Paso 2 de bioincode-prompt-editor-fase-0-
    fundamentos.md): mientras el editor no escriba esa variable, no cambia
    nada visualmente — es el mismo valor de tema de siempre. */
 .ql-axis-label { fill: var(--fig-axis-title-color, var(--ink)); font-size: var(--fig-axis-title-size, 12px); font-weight: 500; font-family: var(--fig-font, var(--font-mono)); }
@@ -1004,7 +1004,7 @@ svg.ql-svg { width: 100%; height: auto; display: block; overflow: visible; }
    --baseline = ejes / estructura / bigotes, con más peso (1.25). */
 .ql-gridline { stroke: var(--fig-grid-color, var(--gridline)); stroke-width: var(--fig-grid-width, 1); stroke-dasharray: var(--fig-grid-dash, none); opacity: var(--fig-grid-opacity, 1); }
 .ql-baseline-line { stroke: var(--fig-axis-color, var(--baseline)); stroke-width: var(--fig-axis-width, 1.25); }
-/* Ocultar/mostrar la leyenda (Paso 4 G6 de qiimelab-prompt-editor-fase-4-
+/* Ocultar/mostrar la leyenda (Paso 4 G6 de bioincode-prompt-editor-fase-4-
    ejes-rejilla-leyenda-lienzo.md): variable de rol, no repinta — igual que
    el resto del motor --fig-* de la Fase 0. */
 svg.ql-svg [data-ce="legend"] { opacity: var(--fig-legend-opacity, 1); }
@@ -2396,7 +2396,7 @@ table.ql-table tbody tr:hover { box-shadow: inset 2px 0 0 var(--accent); }
    SISTEMA DE DISEÑO v2 — nació como piloto de la portada; desde la fase
    global (28 sep 2026) data-ds="v2" va en <body> y estas reglas valen en
    toda la app. Tokens en css/tokens.css ([data-ds="v2"]); origen y
-   decisiones en design-system/smart-175/MASTER.md + design-system/README.md.
+   decisiones en design-system/bioincode/MASTER.md + design-system/README.md.
    Estilo "Data-Dense Dashboard", densidad 6: menos aire en el hero, tarjetas
    planas con borde y sombra corta, rótulos pequeños en versalitas, estados
    como indicador + texto legible (no color de texto a secas).

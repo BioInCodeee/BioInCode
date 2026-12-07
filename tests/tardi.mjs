@@ -113,10 +113,10 @@ setSobrio(true);
 check('tras desuscribir ya no avisa', avisos === 2, 'avisos: ' + avisos);
 setSobrio(false);
 // initSobrio() es lo que corre app.js al arrancar: tiene que respetar lo guardado.
-store.set('smart-175.sobrio', '1');
+store.set('bioincode.sobrio', '1');
 initSobrio();
 check('initSobrio aplica lo guardado', htmlAttrs.get('data-sobrio') === 'on');
-store.set('smart-175.sobrio', '0');
+store.set('bioincode.sobrio', '0');
 initSobrio();
 check('initSobrio respeta el «no sobrio»', htmlAttrs.get('data-sobrio') === undefined);
 check('applyDataSobrio sin DOM no revienta', (() => {

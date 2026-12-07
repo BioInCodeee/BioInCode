@@ -549,7 +549,7 @@ console.log('\n--- 3. Integración en el Diagrama Aluvial (js/modules/taxa.js y 
 
   // El aluvial migró del modal openChartEditor (botón "⚙ Ajustes" aparte) a
   // attachChartEditor + cfg.geometrySliders el 22 sep 2026 — ver nota de
-  // arquitectura al principio de js/lib/chartEditor.js y qiimelab-prompt-
+  // arquitectura al principio de js/lib/chartEditor.js y bioincode-prompt-
   // editor-fase-0-fundamentos.md Paso 1. Unifica con el resto de ~28 vistas
   // (mismo botón "Personalizar" para todo) y de paso hace persistente la
   // geometría entre sesiones, cosa que el modal no hacía.
@@ -589,7 +589,7 @@ console.log('\n--- 4. Motor de exportación vectorial (SVG) y rasterizado (PNG 3
   check('sanitizeFilename limpia extensiones repetidas y caracteres inválidos',
     sanitizeFilename('mi gráfico (2026).svg') === 'mi_gráfico_2026');
   check('sanitizeFilename usa nombre por defecto si la entrada es vacía',
-    sanitizeFilename('', 'smart175_figura') === 'smart175_figura');
+    sanitizeFilename('', 'bioincode_figura') === 'bioincode_figura');
   check('sanitizeFilename limpia caracteres especiales como slashes y dos puntos',
     sanitizeFilename('taxa/alluvial:v1.png') === 'taxa_alluvial_v1');
 

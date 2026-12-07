@@ -116,7 +116,7 @@
 @font-face { font-family: 'Liberation Serif'; font-style: italic; font-weight: 700; font-display: swap; src: url(../fonts/LiberationSerif-BoldItalic.woff2) format('woff2'); }
 
 /* Fira Sans + Fira Code — tipografía de la interfaz del sistema de diseño v2
-   (design-system/smart-175/MASTER.md), por ahora solo en el piloto [data-ds="v2"].
+   (design-system/bioincode/MASTER.md), por ahora solo en el piloto [data-ds="v2"].
    SIL OFL 1.1 (fonts/LICENSE-FiraSans-OFL.txt, fonts/LICENSE-FiraCode-OFL.txt).
    Subconjuntos latin + latin-ext; Fira Code es variable (400-600).
    Descargada de fonts.gstatic.com — 2026-09-28. */

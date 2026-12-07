@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** Smart-175
+**Project:** BioInCode
 **Generated:** 2026-09-28 21:19:48
 **Category:** Analytics Dashboard
 **Design Dials:** Density 6/10 (Standard)

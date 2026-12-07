@@ -19,7 +19,7 @@ import {
   decimalSeries, QUANT_WARN,
 } from '../lib/qpcrQuant.js';
 
-const STORE_KEY = 'smart-175.qpcr';
+const STORE_KEY = 'bioincode.qpcr';
 
 /**
  * Tanda de ejemplo. Los valores de Cq son de una tanda real, con los nombres

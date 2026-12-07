@@ -18,7 +18,7 @@ presets antes habría significado migrar su formato en cada fase anterior.
 ## Paso 1 — presets como snapshot de `store`
 
 Un preset es un objeto JSON con la misma forma que `store` (las claves que
-ya se guardan en `localStorage['smart-175.chartStyle.' + key]`), más un
+ya se guardan en `localStorage['bioincode.chartStyle.' + key]`), más un
 `name`/`description`. Aplicar un preset es sobreescribir `store` con el
 contenido del preset (con un mapeo de `paletteSeries` por posición cuando
 el nº de series del preset no coincide con el del gráfico activo — que no
@@ -31,17 +31,17 @@ reutilizar exactamente las funciones que ya existen para leer/escribir
 UI: nueva sección "Presets" en la barra de herramientas (`renderToolbar`,
 línea 277) con: guardar el estilo actual como preset con nombre, aplicar un
 preset guardado, borrar un preset. Persistir los presets en una clave de
-`localStorage` propia (`smart-175.chartPresets`, compartida entre TODAS las
+`localStorage` propia (`bioincode.chartPresets`, compartida entre TODAS las
 gráficas, no por `key` como el estilo — un preset debe poder aplicarse a
 cualquier gráfico, esa es la idea).
 
 ## Paso 2 — Style Match (copiar estilo entre gráficas)
 
-Leer el `store` completo de una clave origen (`localStorage['smart-175.chartStyle.' + keyOrigen]`)
+Leer el `store` completo de una clave origen (`localStorage['bioincode.chartStyle.' + keyOrigen]`)
 y escribirlo en la clave destino, con el mismo mapeo por posición de
 series del Paso 1. UI: en cada gráfico, "copiar estilo de..." con una lista
 de las demás claves de gráfico conocidas (puede obtenerse enumerando
-`localStorage` con el prefijo `smart-175.chartStyle.`, o manteniendo un
+`localStorage` con el prefijo `bioincode.chartStyle.`, o manteniendo un
 registro estático de claves conocidas si se prefiere no depender de que el
 usuario ya haya visitado esa gráfica antes). Menor prioridad que el Paso 1
 si el tiempo aprieta — un preset ya cubre el caso de uso principal

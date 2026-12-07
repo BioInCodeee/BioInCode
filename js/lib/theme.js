@@ -11,7 +11,7 @@
 // 'dark' guardado lo conserva tal cual. El script en línea de index.html
 // replica esta regla para el primer pintado (y su hash va en la CSP).
 
-const KEY = 'smart-175.theme';
+const KEY = 'bioincode.theme';
 const LEGACY_KEY = 'qiimelab.theme';
 const VALID = new Set(['light', 'dark', 'auto']);
 const listeners = new Set();

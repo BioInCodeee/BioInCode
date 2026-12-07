@@ -20,7 +20,7 @@
 // módulo tenga dentro de un `<details>` propio no se toca, porque ya está
 // plegado por su autor.
 
-const KEY = 'smart-175.density';
+const KEY = 'bioincode.density';
 const VALID = new Set(['guided', 'compact']);
 const listeners = new Set();
 

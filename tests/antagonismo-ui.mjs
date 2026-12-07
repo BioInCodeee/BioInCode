@@ -95,7 +95,7 @@ const c = await connect({ url: server.url + '/index.html#/antagonismo', label: '
 try {
   await c.goto();
   await sleep(1500);
-  await c.ev(`localStorage.removeItem('smart-175.antagonismo')`);
+  await c.ev(`localStorage.removeItem('bioincode.antagonismo')`);
   await c.goto();
   await sleep(1500);
 

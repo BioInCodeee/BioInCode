@@ -1,4 +1,4 @@
-// Editor de gráficos en #/qc (Fase 5.1 de qiimelab-prompt-editor-fase-5-
+// Editor de gráficos en #/qc (Fase 5.1 de bioincode-prompt-editor-fase-5-
 // especificos-por-tipo.md): las 3 funciones de dibujo de sequenceQC.js
 // (drawPerPosQuality/drawLines/drawBars) viven FUERA de render() — no
 // tienen paint() propio al que volver a llamar, así que dependen del
@@ -93,7 +93,7 @@ try {
   check('cambiar el color en el picker repinta la barra de inmediato (sin paint() propio, escritura directa en el nodo)',
     seqqApplied.fill === 'rgb(255, 0, 255)', JSON.stringify(seqqApplied));
 
-  const seqqKey = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('smart-175.chartStyle.qc-')))()`);
+  const seqqKey = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('bioincode.chartStyle.qc-')))()`);
   check('la clave persistida sigue el patrón qc-<archivo>-seqq', seqqKey.some((k) => /qc-.*-seqq$/.test(k)), JSON.stringify(seqqKey));
   await closeCardEditor();
   await sleep(300);
@@ -160,7 +160,7 @@ try {
     })()`);
     check('3 × flecha abajo mueve el título del eje X 6px (2px por paso)', moved.dy === 6, JSON.stringify(moved));
 
-    const dragKey = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('smart-175.chartStyle.qc-') && k.includes('basecontent')))()`);
+    const dragKey = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('bioincode.chartStyle.qc-') && k.includes('basecontent')))()`);
     check('la posición del título persiste bajo la clave qc-<archivo>-basecontent', dragKey.length === 1, JSON.stringify(dragKey));
   }
 
@@ -182,7 +182,7 @@ try {
   // sin tocar la clave de otra tarjeta editada antes -- confirma que las 2
   // ediciones nunca compartieron el mismo hueco de localStorage ----
   console.log('\n-- resumen de claves --');
-  const allKeys = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('smart-175.chartStyle.qc-')))()`);
+  const allKeys = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('bioincode.chartStyle.qc-')))()`);
   check('tras "Restablecer" en la tarjeta de composición de bases, solo queda la clave de "seqq" (nunca compartieron hueco)',
     allKeys.length === 1 && /qc-.*-seqq$/.test(allKeys[0]), JSON.stringify(allKeys));
 

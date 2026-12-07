@@ -1,10 +1,10 @@
 // Presets del editor de gráficos (Fase 6 Paso 1 de
-// qiimelab-prompt-editor-fase-6-presets-style-match-export-revista.md):
+// bioincode-prompt-editor-fase-6-presets-style-match-export-revista.md):
 // un preset es "una foto del store" -- guardarlo clona `store` +
 // `paletteSeries.map(s=>s.id)` (para poder remapear por posición al
 // aplicar sobre OTRO gráfico con un nº de series distinto); aplicarlo
 // sobreescribe `store` y llama a sync(). Se guardan en
-// localStorage['smart-175.chartPresets'], compartida entre TODAS las
+// localStorage['bioincode.chartPresets'], compartida entre TODAS las
 // gráficas (no por `key`). Desde la Fase 1 no hay presets de revista
 // (Nature/Cell): se comprueba que no aparecen y que los propios persisten
 // tras recargar la página.
@@ -64,12 +64,12 @@ try {
   await sleep(300);
 
   const persisted = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartPresets');
+    const raw = localStorage.getItem('bioincode.chartPresets');
     const all = raw ? JSON.parse(raw) : {};
     const entries = Object.values(all);
     return { n: entries.length, names: entries.map((p) => p.name), hasSeriesOrder: entries.length > 0 && Array.isArray(entries[0].seriesOrder) };
   })()`);
-  check('el preset se persiste en localStorage[smart-175.chartPresets] con seriesOrder (para el remapeo por posición)',
+  check('el preset se persiste en localStorage[bioincode.chartPresets] con seriesOrder (para el remapeo por posición)',
     persisted.n === 1 && persisted.names.includes('Mi estilo azul') && persisted.hasSeriesOrder, JSON.stringify(persisted));
 
   // ================= aplicar ese MISMO preset en OTRO tipo de gráfico, con OTRO nº de series =================
@@ -108,7 +108,7 @@ try {
     const delBtn = [...wrap.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Borrar');
     if (!delBtn) return { err: 'no se encontró el botón Borrar' };
     delBtn.click();
-    const raw = localStorage.getItem('smart-175.chartPresets');
+    const raw = localStorage.getItem('bioincode.chartPresets');
     const all = raw ? JSON.parse(raw) : {};
     return { nAfter: Object.keys(all).length };
   })()`);
@@ -165,7 +165,7 @@ try {
   check('...y aplicarlo recolorea la figura con su color guardado', afterReload.before !== 'rgb(170, 34, 102)' && appliedFill === 'rgb(170, 34, 102)', JSON.stringify({ before: afterReload.before, appliedFill }));
   await c.ev(`(() => { const wrap = document.querySelector('.ce-presets'); const row = [...wrap.querySelectorAll('.ce-cs-row')].find((r) => r.textContent.includes('Persistente')); [...row.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Borrar').click(); })()`);
   await sleep(300);
-  check('...y se puede borrar después', await c.ev(`!Object.values(JSON.parse(localStorage.getItem('smart-175.chartPresets') || '{}')).some((p) => p.name === 'Persistente')`));
+  check('...y se puede borrar después', await c.ev(`!Object.values(JSON.parse(localStorage.getItem('bioincode.chartPresets') || '{}')).some((p) => p.name === 'Persistente')`));
 
   // ================= ancho de exportación manual (sin preset) =================
   console.log('\n-- ancho de exportación manual (sección Exportación) --');
@@ -179,7 +179,7 @@ try {
   })()`);
   await sleep(400); // writeStoreDebounced() -- 300ms
   const manualWidthPersisted = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.alphaDiversity');
+    const raw = localStorage.getItem('bioincode.chartStyle.alphaDiversity');
     const store = raw ? JSON.parse(raw) : null;
     return { stored: store && store.__export };
   })()`);

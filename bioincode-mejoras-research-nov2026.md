@@ -2,7 +2,7 @@
 
 Research hecho desde una sesión de chat (Claude), buscando literatura y
 herramientas reales, no ideas sueltas. Cada propuesta lleva de dónde sale.
-Sustituye en parte a `qiimelab-analisis-competencia.md` (sep 2026): aquello
+Sustituye en parte a `bioincode-analisis-competencia.md` (sep 2026): aquello
 comparaba contra MicrobiomeAnalyst / q2view / Qiita y ya está casi todo cerrado
 (rarefacción, carga nativa `.qza`, informe exportable, RDA/CCA, PCoA 3D).
 

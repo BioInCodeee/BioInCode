@@ -10,7 +10,7 @@
 //      (media.githubusercontent.com — raw.githubusercontent.com solo da el
 //      puntero LFS, no el contenido, porque MD2 versiona sus .csv con LFS).
 //   2. Agrega esas filas a nivel de GÉNERO (no de especie: el 16S/ITS que
-//      analiza Smart-175 rara vez resuelve más allá de género) por consenso:
+//      analiza BioInCode rara vez resuelve más allá de género) por consenso:
 //      un género solo recibe un rasgo si el % de especies con evidencia que
 //      apuntan a ese rasgo supera --threshold (por defecto 0.7 = 70%).
 //   3. Compara automáticamente contra los géneros ya curados a mano en
@@ -330,7 +330,7 @@ const INDEPENDENT_TRAITS = [
 // Resoluciones manuales FIJADAS — 18 géneros donde MD2 contradecía la
 // curación manual en un grupo excluyente, revisados caso por caso con
 // criterio biológico (ver scripts/md2-conflicts-report.md y
-// qiimelab-prompt-resolver-conflictos-md2.md para el razonamiento completo
+// bioincode-prompt-resolver-conflictos-md2.md para el razonamiento completo
 // de cada uno; aplicado en js/lib/phenotypes.js el 2026-09-16).
 //
 // `md2At` es lo que opinaba el consenso de MD2 cuando se fijó esta decisión.

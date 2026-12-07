@@ -100,7 +100,7 @@ function collectVariables(topN) {
 // Estrellas para las TABLAS (matriz y red) — siempre estrellas, sin badge
 // "ns" para las no significativas (silencioso como antes). Delega en el
 // formateador de p de la Fase 0 en vez de reimplementar el mapeo de
-// umbrales (Paso 5 de qiimelab-prompt-editor-fase-1-anotaciones-
+// umbrales (Paso 5 de bioincode-prompt-editor-fase-1-anotaciones-
 // estadisticas.md): cambia el carácter '∗'→'*' y el umbral '<'→'≤'
 // respecto a la versión anterior, alineado con el resto de la app
 // (mannWhitneyU/dunnTest en groupBoxplot.js ya usan este mismo umbral).
@@ -552,7 +552,7 @@ export function render(container) {
     // magnitud, sin escala continua ni anotación de p en la celda
     const isGlyph = isBubbles || isPie;
     const statsOpts = getStatsOptions('correlogram');
-    // escala de color continua compartida (Paso 2 de qiimelab-prompt-
+    // escala de color continua compartida (Paso 2 de bioincode-prompt-
     // editor-fase-3-heatmaps-escalas-continuas.md) — dominio FIJO [-1,1]
     // (r no puede salirse de ahí por definición, a diferencia del dominio
     // de beta que depende de los datos), editable igualmente desde el
@@ -775,7 +775,7 @@ export function render(container) {
       // burbujas: 2 colores planos por signo, recoloreados en vivo sin
       // repintar — igual que el resto de gráficos categóricos. El mapa de
       // calor usa la escala de color continua compartida (Paso 3 de
-      // qiimelab-prompt-editor-fase-3-heatmaps-escalas-continuas.md) en vez
+      // bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md) en vez
       // del mecanismo de paleta por serie.
       ...(isGlyph ? {
         paletteSeries: [

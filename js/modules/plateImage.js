@@ -17,7 +17,7 @@ import { registerFile, addMicrobialCountSeries } from '../state.js';
 import { DIL_MODES, dilutionFactor, volumeInMl, cfuPerMl, num, plateReliability } from '../lib/cfu.js';
 import { countColonies, applyManualEdits, toGrayscale, suggestRoi } from '../lib/colonyCount.js';
 
-const STORE_KEY = 'smart-175.plateImage';
+const STORE_KEY = 'bioincode.plateImage';
 
 // Lado máximo al que se reescala la foto antes de analizarla. Una foto de
 // móvil son 12 Mpx; a ese tamaño el etiquetado de componentes tarda segundos y

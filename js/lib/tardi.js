@@ -1,7 +1,7 @@
-// Tardi — la mascota de Smart-175 (un tardígrado, el animal que sobrevive a
+// Tardi — la mascota de BioInCode (un tardígrado, el animal que sobrevive a
 // todo, como los datos de campo reales).
 //
-// Decidida en el sistema de diseño Agar (design-system/smart-175/AGAR.md) y
+// Decidida en el sistema de diseño Agar (design-system/bioincode/AGAR.md) y
 // construida aquí: SVG PLANO dibujado a mano (sin imágenes, sin librerías,
 // sin gradientes ni ids internos — no hay defs, así que ninguna instancia
 // puede chocar con otra), con SEIS ESTADOS y un ajuste de «modo sobrio» que
@@ -225,7 +225,7 @@ export function tardiHtml(state = 'idle', opts = {}) {
 // lee el CSS ([data-sobrio="on"] .ql-tardi-wrap { display:none }). El CSS
 // basta para ocultarla donde ya esté pintada: no hace falta repintar módulos.
 
-const SOB_KEY = 'smart-175.sobrio';
+const SOB_KEY = 'bioincode.sobrio';
 const listeners = new Set();
 
 /** Por defecto la mascota está ANIMADA: quien no toca los ajustes la ve. */

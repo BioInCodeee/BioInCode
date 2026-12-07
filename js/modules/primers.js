@@ -18,7 +18,7 @@ import { parseTable } from '../lib/csv.js';
 import { designPrimers, MODES as DESIGN_MODES } from '../lib/primerDesign.js';
 import { escapeHtml, moreDetailsHtml } from '../lib/dom.js';
 
-const STORE_KEY = 'smart-175.primers';
+const STORE_KEY = 'bioincode.primers';
 const LEGACY_STORE_KEY = 'qiimelab.primers';
 const MIN_PRIMER_LEN = 4;
 const EXAMPLE_REF_FASTA_URL = 'datos-ejemplo/primers/referencia_ejemplo.fasta';

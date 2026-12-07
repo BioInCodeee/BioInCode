@@ -82,7 +82,7 @@ const c = await connect({ url: server.url + '/index.html#/qpcr', label: 'qpcr' }
 try {
   await c.goto();
   await sleep(1500);
-  await c.ev(`localStorage.removeItem('smart-175.qpcr')`);
+  await c.ev(`localStorage.removeItem('bioincode.qpcr')`);
   await c.goto();
   await sleep(1500);
 
@@ -98,7 +98,7 @@ try {
     (await c.ev(`document.querySelectorAll('.ql-panel').length`)) === 4);
   check('y trae avisos de calidad de verdad',
     (await c.ev(`document.querySelectorAll('.ql-qpcr-issues li').length`)) > 0);
-  await c.ev(`localStorage.removeItem('smart-175.qpcr')`);
+  await c.ev(`localStorage.removeItem('bioincode.qpcr')`);
   await c.goto();
   await sleep(1200);
 

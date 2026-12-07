@@ -1,5 +1,5 @@
 // Rendimiento del repintado disparado por el panel "Escala de color" (Paso
-// 5 de qiimelab-prompt-editor-fase-3-heatmaps-escalas-continuas.md) —
+// 5 de bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md) —
 // MEDICIÓN, no adivinación, mismo método que tests/perf-stress.mjs
 // (performance.now() + jank = hueco máximo entre frames de rAF), pero
 // perf-stress.mjs mide solo el CÓMPUTO puro (upgma()/leafOrder() llamados

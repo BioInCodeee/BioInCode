@@ -34,7 +34,7 @@ resolver duplica trabajo en cada fase siguiente.
 
 Como con cualquier prompt heredado de otra sesión: los números de línea de
 abajo son de la auditoría del 21-22 sep 2026, puede haber cambiado algo desde
-entonces (sobre todo si `qiimelab-prompt-resolver-conflictos-md2.md` ya se
+entonces (sobre todo si `bioincode-prompt-resolver-conflictos-md2.md` ya se
 ejecutó; los prompts de modo oscuro y de fenotipos ya se enviaron y sus
 documentos se retiraron del repo el 14 nov 2026).
 Confirmar con grep antes de asumir que una línea sigue en el mismo sitio.
@@ -75,7 +75,7 @@ svg.ql-svg .ql-axis-label { fill: var(--fig-axis-title-color, var(--ink)); font-
 En `chartEditor.js`, una nueva sección del panel (junto a `renderPaletteSection`,
 línea 416) que escribe estas variables con `svg.style.setProperty('--fig-...', v)`
 y las persiste en `store.__figureStyle` (mismo objeto `store` que ya existe,
-misma clave `localStorage['smart-175.chartStyle.' + key]` — no una tabla nueva).
+misma clave `localStorage['bioincode.chartStyle.' + key]` — no una tabla nueva).
 Verificado en el sandbox de la sesión anterior: este mecanismo cambia el
 100% de los nodos con clase de rol en `barplots`/`alfa`/`beta`/`diferencial`
 sin repintar nada. **No** cubre `correlograma` (31 `<text>` de estrellas/r sin

@@ -53,7 +53,7 @@ export function render(container) {
   let errBar = 'sd';               // 'sd' | 'se'
   let plotStyle = 'bars';          // 'bars' | 'jitter'
   let sigDisplay = 'letters';      // 'letters' | 'brackets' — Paso 4 de
-                                    // qiimelab-prompt-editor-fase-1-anotaciones-estadisticas.md
+                                    // bioincode-prompt-editor-fase-1-anotaciones-estadisticas.md
   let sort = { key: 'group', dir: 'asc' };
   let editors = []; // uno por bloque — con "agrupar por" puede haber varios a la vez
   let wasEditingAny = false; // ver cfg.startEditing en chartEditor.js — si CUALQUIER bloque
@@ -679,7 +679,7 @@ export function render(container) {
 
     // letras compactas ⇄ corchetes por pares — mismo cálculo de fisherLSD
     // (ANOVA + LSD de Fisher, alpha=0.05) ya hecho arriba, solo cambia el
-    // renderizado (Paso 4 de qiimelab-prompt-editor-fase-1-anotaciones-
+    // renderizado (Paso 4 de bioincode-prompt-editor-fase-1-anotaciones-
     // estadisticas.md). Solo tiene sentido con barras (el jitter no dibuja
     // significación hoy) y cuando hay letras que mostrar.
     if (plotStyle === 'bars' && lsd) {

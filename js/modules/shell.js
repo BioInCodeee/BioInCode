@@ -98,14 +98,14 @@ export const GROUPS = [
 // state) — lectura mínima para la insignia, sin importar el módulo entero.
 function primersHaveData() {
   try {
-    const raw = JSON.parse(localStorage.getItem('smart-175.primers') || localStorage.getItem('qiimelab.primers') || 'null');
+    const raw = JSON.parse(localStorage.getItem('bioincode.primers') || localStorage.getItem('qiimelab.primers') || 'null');
     return !!(raw && Array.isArray(raw.primers) && raw.primers.some((p) => String(p.raw || '').trim().length >= 4));
   } catch (e) { return false; }
 }
 
 function phyloHasData() {
   try {
-    const raw = JSON.parse(localStorage.getItem('smart-175.phylo') || localStorage.getItem('qiimelab.phylo') || 'null');
+    const raw = JSON.parse(localStorage.getItem('bioincode.phylo') || localStorage.getItem('qiimelab.phylo') || 'null');
     return !!(raw && typeof raw.fastaText === 'string' && raw.fastaText.trim().length > 0);
   } catch (e) { return false; }
 }
@@ -114,7 +114,7 @@ function phyloHasData() {
 // (la traza/calidad crudas viven en memoria de esa pestaña, no aquí).
 function sangerHasData() {
   try {
-    const raw = JSON.parse(localStorage.getItem('smart-175.sanger') || localStorage.getItem('qiimelab.sanger') || 'null');
+    const raw = JSON.parse(localStorage.getItem('bioincode.sanger') || localStorage.getItem('qiimelab.sanger') || 'null');
     return !!(raw && Array.isArray(raw.results) && raw.results.length > 0);
   } catch (e) { return false; }
 }

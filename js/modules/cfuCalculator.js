@@ -12,7 +12,7 @@ import { mean, stdDev, standardError } from '../lib/stats.js';
 import { registerFile, addMicrobialCountSeries } from '../state.js';
 import { DIL_MODES, num, dilutionFactor } from '../lib/cfu.js';
 
-const STORE_KEY = 'smart-175.ufcCalc';
+const STORE_KEY = 'bioincode.ufcCalc';
 const LEGACY_STORE_KEY = 'qiimelab.ufcCalc';
 
 // El modo de dilución, la conversión de volumen y la propia fórmula viven en

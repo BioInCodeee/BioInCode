@@ -1,4 +1,4 @@
-// js/lib/colorScale.js (Fase 3, Paso 1 de qiimelab-prompt-editor-fase-3-
+// js/lib/colorScale.js (Fase 3, Paso 1 de bioincode-prompt-editor-fase-3-
 // heatmaps-escalas-continuas.md): valores conocidos de interpolación OKLab,
 // dominio simétrico/asimétrico, punto medio, discretización en bandas,
 // inversión, y el nuevo par oklabToHex/oklabToUnit de paletteValidator.js

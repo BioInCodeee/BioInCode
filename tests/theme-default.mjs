@@ -26,7 +26,7 @@ const server = await ensureServer();
 
 const probe = `(() => ({
   attr: document.documentElement.getAttribute('data-theme'),
-  stored: localStorage.getItem('smart-175.theme'),
+  stored: localStorage.getItem('bioincode.theme'),
   page: getComputedStyle(document.body).backgroundColor,
   pressed: [...document.querySelectorAll('[data-seg="theme"] .ql-seg-btn[aria-pressed="true"]')].map((b) => b.textContent),
 }))()`;
@@ -47,7 +47,7 @@ for (const osDark of [false, true]) {
     check(`${os} · el selector marca «Oscuro»`, p.pressed.length === 1 && /oscuro/i.test(p.pressed[0]), JSON.stringify(p.pressed));
 
     for (const saved of ['light', 'dark']) {
-      await c.ev(`localStorage.clear(); localStorage.setItem('smart-175.theme', '${saved}')`);
+      await c.ev(`localStorage.clear(); localStorage.setItem('bioincode.theme', '${saved}')`);
       await c.goto(); await sleep(1300);
       p = await c.ev(probe);
       check(`${os} · guardado '${saved}' → se respeta tal cual`, p.attr === saved && isDark(p.page) === (saved === 'dark') && p.stored === saved, JSON.stringify(p));

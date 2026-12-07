@@ -1,6 +1,6 @@
 // tests/design-v2.mjs
 // Sistema de diseño v2 — piloto en la portada (css/tokens.css [data-ds="v2"],
-// design-system/smart-175/MASTER.md):
+// design-system/bioincode/MASTER.md):
 //   1. estático: contraste WCAG de los tokens v2 en claro y oscuro (texto
 //      ≥ 4,5:1), incluido el texto de estado --good-ink sobre su insignia
 //   1b. estático: azul de marca a ΔE OKLab ≥ 15 de todos los colores de datos
@@ -205,8 +205,8 @@ if (!findChrome()) {
         const h = await c.ev(HERO);
         const tag = `${theme === 'light' ? 'claro' : 'oscuro'} ${w}px`;
         if (!h) { check(`${tag}: hay encabezado de identidad`, false); continue; }
-        check(`${tag}: wordmark «Smart-175» en <h1>, Fira Sans 700, color de marca, ≥ 44px`,
-          h.text === 'Smart-175' && h.h1 && /^"?Fira Sans/.test(h.font) && Number(h.weight) >= 700 && h.size >= 44,
+        check(`${tag}: wordmark «BioInCode» en <h1>, Fira Sans 700, color de marca, ≥ 44px`,
+          h.text === 'BioInCode' && h.h1 && /^"?Fira Sans/.test(h.font) && Number(h.weight) >= 700 && h.size >= 44,
           JSON.stringify({ font: h.font, weight: h.weight, size: h.size, text: h.text }));
         check(`${tag}: motivo (dendrograma + nube de puntos) visible`, h.motifShown && h.tree && h.dots >= 20, JSON.stringify({ shown: h.motifShown, dots: h.dots }));
         check(`${tag}: sin scroll horizontal`, h.overflow <= 0, String(h.overflow));

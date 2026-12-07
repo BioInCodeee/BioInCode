@@ -34,7 +34,7 @@ export function createColors(ctx) {
   // personalizado a mano o por un botón de paleta; las demás siguen el
   // var() por defecto del propio módulo (fill/stroke tal como lo dibujó).
   // `styleValue` es un string hex (formato de antes de la Fase 2 —
-  // qiimelab-prompt-editor-fase-2-paletas-relleno-series.md Paso 2) o un
+  // bioincode-prompt-editor-fase-2-paletas-relleno-series.md Paso 2) o un
   // objeto RALO `{ color?, opacity?, fillType?, gradient?, pattern?,
   // border? }` — normalizeSeriesStyle() de js/lib/paletteStyle.js migra el
   // primer formato al segundo al leer, así que TODO el código de aquí en
@@ -59,7 +59,7 @@ export function createColors(ctx) {
     return paletteColorAt(paletteType, idx, { max: paletteMax }) || '#888888';
   }
 
-  // ---- <defs> de degradado/patrón (Pasos 3-4 de qiimelab-prompt-editor-
+  // ---- <defs> de degradado/patrón (Pasos 3-4 de bioincode-prompt-editor-
   // fase-2-paletas-relleno-series.md) — un <linearGradient>/<pattern> por
   // serie en modo degradado/patrón, dentro de un único <defs> al principio
   // del propio <svg>. Los ids llevan el `key` del módulo (namespaced, ver
@@ -263,7 +263,7 @@ export function createColors(ctx) {
   /** Aplica una paleta del catálogo (js/lib/palettes.js) a TODAS las series
    *  configuradas de golpe. `id` es 'app:<paletteType>' (la paleta por
    *  defecto de la app) o un id de PALETTE_CATALOG (Fase 2, Paso 1 de
-   *  qiimelab-prompt-editor-fase-2-paletas-relleno-series.md). Categóricas:
+   *  bioincode-prompt-editor-fase-2-paletas-relleno-series.md). Categóricas:
    *  un color por serie EN ORDEN (mismo comportamiento que antes). Secuencial/
    *  divergente: se muestrean equiespaciadas tantas paradas como series haya
    *  configuradas (2 "polos" siempre caen en el primer/último tono de la
@@ -320,7 +320,7 @@ export function createColors(ctx) {
    *  sentido ofrecer una rampa secuencial de 9 tonos para recolorear series
    *  discretas de un Venn) + una vista previa de swatches que se actualiza
    *  al cambiar de opción SIN aplicar todavía, y un botón "Aplicar" aparte
-   *  (Paso 1 de qiimelab-prompt-editor-fase-2-paletas-relleno-series.md —
+   *  (Paso 1 de bioincode-prompt-editor-fase-2-paletas-relleno-series.md —
    *  antes era un único botón fijo a la paleta por defecto de la app). */
   function renderPaletteChooser() {
     const wrap = document.createElement('div');
@@ -365,7 +365,7 @@ export function createColors(ctx) {
     const preview = document.createElement('div');
     preview.className = 'ce-pal-preview';
     // Nº de series "seguro" bajo daltonismo -- Paso 4 de
-    // qiimelab-prompt-editor-fase-6-presets-style-match-export-revista.md:
+    // bioincode-prompt-editor-fase-6-presets-style-match-export-revista.md:
     // mostrar el N calculado por paletteValidator (vía maxSafeN, ya
     // computado en paletteCatalog.js), no una afirmación genérica de
     // "colorblind-safe" sin más. Nota SIEMPRE visible (no solo al

@@ -8,7 +8,7 @@ export function createAxes(ctx) {
   const { T, applyCanvasMargins, cfg, figureOptionsCfg, writeStore } = ctx;
 
   // ---- estructura del gráfico (Fase 4: eje G4, orden de categorías G4,
-  // rejilla menor G5, márgenes G3 — qiimelab-prompt-editor-fase-4-ejes-
+  // rejilla menor G5, márgenes G3 — bioincode-prompt-editor-fase-4-ejes-
   // rejilla-leyenda-lienzo.md) — a diferencia del motor --fig-* (Fase 0,
   // nunca repinta) estos SÍ cambian geometría/orden de los datos, así que
   // se resuelven en cfg.onFigureOptionsChange (mismo patrón que

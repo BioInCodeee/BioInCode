@@ -21,12 +21,12 @@ posición, tamaño, orientación, ocultar).
 
 En `chartEditor.js`, junto a `getPaletteOverrides(key)` (línea 51, mismo
 patrón): una función que lee `store.__structure` del mismo objeto
-`localStorage['smart-175.chartStyle.' + key]` y devuelve un objeto tipado
+`localStorage['bioincode.chartStyle.' + key]` y devuelve un objeto tipado
 con valores por defecto sensatos cuando no hay override:
 
 ```js
 export function getFigureOptions(key) {
-  // lee localStorage['smart-175.chartStyle.' + key].__structure
+  // lee localStorage['bioincode.chartStyle.' + key].__structure
   // devuelve { axisMin, axisMax, axisLog, categoryOrder, gridMinor,
   //            legendPosition, legendVisible, panelBorder, plotBackground, ... }
   // con undefined -> valor por defecto de quien la llama, no aquí

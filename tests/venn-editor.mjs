@@ -1,4 +1,4 @@
-// Editor de gráficos en #/venn (Fase 5.4 de qiimelab-prompt-editor-fase-5-
+// Editor de gráficos en #/venn (Fase 5.4 de bioincode-prompt-editor-fase-5-
 // especificos-por-tipo.md). Hallazgo de esta fase: a diferencia de las
 // otras 5 sub-fases, aquí NO hubo que escribir código nuevo -- venn.js ya
 // llamaba a attachChartEditor con paletteSeries (data-ce-series-fill en
@@ -75,8 +75,8 @@ try {
   }))()`);
   check('ya no hay selector de forma con "Rectángulos" y el Venn dibuja círculos, ningún <rect>',
     !noRects.shapeSelector && noRects.rects === 0 && noRects.circles > 0, JSON.stringify(noRects));
-  const venn2Key = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('smart-175.chartStyle.venn')))()`);
-  check('los estilos guardados usan solo la clave "venn" (la clave venn-rect ya no existe)', !venn2Key.includes('smart-175.chartStyle.venn-rect'), JSON.stringify(venn2Key));
+  const venn2Key = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('bioincode.chartStyle.venn')))()`);
+  check('los estilos guardados usan solo la clave "venn" (la clave venn-rect ya no existe)', !venn2Key.includes('bioincode.chartStyle.venn-rect'), JSON.stringify(venn2Key));
 
   // ================= escenario B: recarga -> 4 grupos sintéticos, elipses + UpSet =================
   console.log('\n-- recarga con datos sintéticos de 4 grupos (elipses + UpSet) --');
@@ -126,9 +126,9 @@ try {
     check('mover el slider en UpSet recolorea de verdad la barra de tamaño de conjunto',
       upsetOpacityApplied.fillOpacity === '0.4', JSON.stringify(upsetOpacityApplied));
 
-    const upsetKey = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('smart-175.chartStyle.venn')))()`);
+    const upsetKey = await c.ev(`(() => Object.keys(localStorage).filter((k) => k.startsWith('bioincode.chartStyle.venn')))()`);
     check('UpSet reutiliza la clave "venn" (no una clave "upset" aparte) -- por diseño, ver comentario en venn.js',
-      upsetKey.includes('smart-175.chartStyle.venn'), JSON.stringify(upsetKey));
+      upsetKey.includes('bioincode.chartStyle.venn'), JSON.stringify(upsetKey));
   }
 
   check('sin errores de consola', c.problems.length === 0, c.problems.join('; '));

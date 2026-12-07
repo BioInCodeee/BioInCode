@@ -1,5 +1,5 @@
 // Panel "Escala de color" del editor de gráficos (Fase 3, Pasos 2-3 de
-// qiimelab-prompt-editor-fase-3-heatmaps-escalas-continuas.md), en Chrome
+// bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md), en Chrome
 // real, sobre los 2 heatmaps que comparten js/lib/colorScale.js:
 // betaDiversity.js (mapa de distancias) y correlogram.js (matriz de r, con
 // la diagonal gris fuera de la escala). (El heatmap de log2FC de
@@ -93,7 +93,7 @@ try {
   check('discretizar en 3 pasos deja como mucho 3 colores en todo el mapa de calor', stepsCheck.distinct <= 3, JSON.stringify(stepsCheck));
 
   const persisted = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.betaDiversity');
+    const raw = localStorage.getItem('bioincode.chartStyle.betaDiversity');
     return JSON.parse(raw).__colorScale;
   })()`);
   check('la escala persiste en store.__colorScale (paletteId=viridis, steps=3, sin domainMax residual tras el reset)',

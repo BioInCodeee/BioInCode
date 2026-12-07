@@ -1,4 +1,4 @@
-/* Service worker de Smart-175 — caché en tiempo de ejecución, sin lista fija.
+/* Service worker de BioInCode — caché en tiempo de ejecución, sin lista fija.
  *
  * La app es "un módulo ES por archivo" y no tiene build step: una lista de
  * precache escrita a mano se desincronizaría con cada módulo nuevo. En su
@@ -23,8 +23,8 @@
 // Súbelo a mano cuando quieras forzar un vaciado de caché (normalmente no hace
 // falta: el propio cambio de bytes de este archivo ya instala un SW nuevo).
 const VERSION = 'v5'; // v5: el shell solo se cachea con el shell (desde que existe privacidad.html
-// hay mas de una pagina HTML); v4 (Fase 4a): identidad Smart-175
-const CACHE = 'smart-175-' + VERSION;
+// hay mas de una pagina HTML); v4 (Fase 4a): identidad BioInCode
+const CACHE = 'bioincode-' + VERSION;
 
 // El shell mínimo que garantiza que la app arranca sin red la primera vez que
 // ya se visitó. Son rutas estables (no módulos de análisis): si alguna falla
@@ -58,8 +58,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    // 'qiimelab-*' = cachés del nombre heredado: también se borran (Fase 4a)
-    await Promise.all(keys.filter((k) => (k.startsWith('smart-175-') || k.startsWith('qiimelab-')) && k !== CACHE).map((k) => caches.delete(k)));
+    // 'smart-175-*' y 'qiimelab-*' = cachés de nombres heredados: también se borran
+    await Promise.all(keys.filter((k) => (k.startsWith('bioincode-') || k.startsWith('smart-175-') || k.startsWith('qiimelab-')) && k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
