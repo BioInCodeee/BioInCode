@@ -4,8 +4,8 @@
 // cuentas, sin backend, solo localStorage de este navegador (igual que
 // profile.js con el nombre local).
 //
-// Sin nada guardado, el tema es OSCURO (decisión de producto, 28 sep 2026):
-// gana aunque el sistema operativo pida claro — «automático» (seguir al SO)
+// Sin nada guardado, el tema es CLARO (decisión de producto, 7 dic 2026; hasta
+// entonces era oscuro): gana aunque el sistema operativo pida oscuro — «automático» (seguir al SO)
 // sigue disponible, pero como elección explícita, y por eso ahora se guarda
 // ('auto' en localStorage) en vez de borrarse. Quien ya tenía 'light' o
 // 'dark' guardado lo conserva tal cual. El script en línea de index.html
@@ -17,7 +17,7 @@ const VALID = new Set(['light', 'dark', 'auto']);
 const listeners = new Set();
 
 /** Tema por defecto de quien no ha elegido ninguno. */
-export const DEFAULT_THEME = 'dark';
+export const DEFAULT_THEME = 'light';
 
 /** Tema guardado, o DEFAULT_THEME si no hay elección explícita. */
 export function getTheme() {

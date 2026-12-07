@@ -1,6 +1,6 @@
 // tests/theme-default.mjs
-// Tema por defecto (28 sep 2026): quien entra sin nada guardado ve la app en
-// OSCURO aunque su sistema operativo pida claro; quien ya tenía 'light' o
+// Tema por defecto (CLARO desde el 7 dic 2026; antes oscuro): quien entra sin
+// nada guardado ve la app en claro aunque su sistema operativo pida oscuro; quien ya tenía 'light' o
 // 'dark' guardado lo conserva; «Automático» sigue existiendo como elección
 // explícita y ahora se guarda ('auto'), porque sin nada guardado ya no
 // significaría «seguir al sistema». Se prueba en Chrome con el arranque
@@ -42,9 +42,9 @@ for (const osDark of [false, true]) {
     await c.ev(`localStorage.clear()`);
     await c.goto(); await sleep(1500);
     let p = await c.ev(probe);
-    check(`${os} · sin nada guardado → oscuro (data-theme="dark")`, p.attr === 'dark' && isDark(p.page), JSON.stringify(p));
+    check(`${os} · sin nada guardado → claro (data-theme="light")`, p.attr === 'light' && !isDark(p.page), JSON.stringify(p));
     check(`${os} · sin nada guardado no se escribe nada en localStorage`, p.stored === null, String(p.stored));
-    check(`${os} · el selector marca «Oscuro»`, p.pressed.length === 1 && /oscuro/i.test(p.pressed[0]), JSON.stringify(p.pressed));
+    check(`${os} · el selector marca «Claro»`, p.pressed.length === 1 && /claro/i.test(p.pressed[0]), JSON.stringify(p.pressed));
 
     for (const saved of ['light', 'dark']) {
       await c.ev(`localStorage.clear(); localStorage.setItem('bioincode.theme', '${saved}')`);

@@ -7,7 +7,7 @@
 # tiendas. Esto lo deja reproducible.
 #
 # Cada archivo tiene su receta y NO son intercambiables:
-#   · icon-192/512          ← favicon.svg, con alfa (esquinas redondeadas rx=8)
+#   · icon-192/512          ← favicon.svg, con alfa (esquinas redondeadas rx=9)
 #   · icon-maskable-192/512 ← icon-maskable.svg, a sangre y opaco (el recorte
 #                             adaptable de Android muerde los bordes)
 #   · apple-touch-icon-180  ← favicon.svg aplanado sobre el color de marca: iOS
@@ -27,7 +27,7 @@ done
 
 # Fondo del icono de Apple: el final del degradado de favicon.svg, o sea el
 # --accent-2 del tema claro. Si cambia la paleta, cambia aquí.
-APPLE_BG='#0d4f4d'
+APPLE_BG='#4f46e5'
 
 echo "icons/icon-192.png"
 rsvg-convert -w 192 -h 192 favicon.svg -o icons/icon-192.png

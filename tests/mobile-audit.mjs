@@ -180,10 +180,18 @@ async function drawerAudit(c, route) {
   else if (!(await c.ev(`document.activeElement === document.getElementById('nav-toggle')`))) fail('al cerrar con Escape el foco no vuelve al botón');
   if (await c.ev(`document.querySelector('.ql-main-col').inert`)) fail('el contenido sigue inert tras cerrar');
 
-  // tocar fuera (el fondo queda a la derecha del panel de ≤ 320px)
+  // tocar fuera: el fondo atenuado queda DEBAJO del panel; si el panel ocupa
+  // toda la pantalla (móvil, mucho contenido) no hay «fuera» que tocar y se omite
   if (!(await open())) return bad.concat('no reabre tras Escape');
-  await clickAt(c, (await c.ev('innerWidth')) - 6, 400);
-  if (!(await until(c, IS_CLOSED))) fail('tocar fuera no cierra el panel');
+  const below = await c.ev(`Math.round(document.getElementById('sidebar').getBoundingClientRect().bottom)`);
+  const innerH = await c.ev('innerHeight');
+  if (below < innerH - 12) {
+    await clickAt(c, 200, innerH - 6);
+    if (!(await until(c, IS_CLOSED))) fail('tocar fuera no cierra el panel');
+  } else {
+    await press(c, 'Escape', 'Escape', 27);
+    if (!(await until(c, IS_CLOSED))) fail('Escape no cierra el panel (panel a pantalla completa)');
+  }
 
   // navegar: a la misma ruta (sin hashchange) y a otra distinta
   if (!(await open())) return bad.concat('no reabre tras tocar fuera');
@@ -199,17 +207,17 @@ async function drawerAudit(c, route) {
   return bad;
 }
 
-/** Por encima del breakpoint: el sidebar es el de siempre y no hay botón. */
+/** Escritorio: barra superior con botón de menú y buscador, panel plegado. */
 async function desktopAudit(c, w) {
   const bad = [];
   await c.setViewport(w, 1000);
   await c.ev(`location.hash = '#/'`);
   await sleep(700);
-  const st = await c.ev(`(() => { const s = document.getElementById('sidebar'), cs = getComputedStyle(s), r = s.getBoundingClientRect(), b = document.getElementById('nav-toggle'), bd = document.querySelector('.ql-nav-backdrop');
-    return { pos: cs.position, w: Math.round(r.width), vis: cs.visibility, tf: cs.transform, toggle: b && b.getClientRects().length ? 'se pinta' : 'none', bar: getComputedStyle(document.querySelector('.ql-navbar')).display, backdrop: bd ? getComputedStyle(bd).display : 'none', inert: document.querySelector('.ql-main-col').inert }; })()`);
-  if (st.pos !== 'sticky' || st.w !== 240 || st.vis !== 'visible' || st.tf !== 'none') bad.push('sidebar cambiado: ' + JSON.stringify(st));
-  if (st.toggle !== 'none' || st.bar !== 'none' || st.backdrop !== 'none') bad.push('botón/barra/fondo visibles en escritorio: ' + JSON.stringify(st));
-  if (st.inert) bad.push('el contenido está inert en escritorio');
+  const st = await c.ev(`(() => { const s = document.getElementById('sidebar'), cs = getComputedStyle(s), b = document.getElementById('nav-toggle'), bar = document.querySelector('.ql-navbar'), q = document.getElementById('nav-search');
+    return { pos: cs.position, vis: cs.visibility, toggle: b && b.getClientRects().length ? 'se pinta' : 'none', bar: getComputedStyle(bar).display, search: q && q.getClientRects().length ? 'se pinta' : 'none', inert: document.querySelector('.ql-main-col').inert, expanded: b && b.getAttribute('aria-expanded') }; })()`);
+  if (st.pos !== 'fixed' || st.vis !== 'hidden') bad.push('el panel no está plegado al cargar: ' + JSON.stringify(st));
+  if (st.toggle !== 'se pinta' || st.bar === 'none' || st.search !== 'se pinta') bad.push('falta barra superior, botón de menú o buscador: ' + JSON.stringify(st));
+  if (st.inert) bad.push('el contenido está inert con el menú plegado');
   return bad;
 }
 
@@ -253,19 +261,22 @@ try {
   for (const w of [861, 1280]) {
     c.setLabel('desktop @' + w);
     const bad = await desktopAudit(c, w);
-    console.log(`  ${bad.length ? '✗' : '✓'} ${String(w).padEnd(5)} sidebar fijo de 240px, sin botón de menú${bad.length ? '  ' + bad.join('; ') : ''}`);
+    console.log(`  ${bad.length ? '✗' : '✓'} ${String(w).padEnd(5)} barra superior con menú y buscador, panel plegado${bad.length ? '  ' + bad.join('; ') : ''}`);
     bad.forEach((m) => summary.rompe.push(`escritorio @${w}px: ${m}`));
   }
   {
+    // un panel abierto sigue abierto (y usable) al cambiar el ancho de la ventana
     c.setLabel('resize');
     await c.setViewport(375, 1000);
     await sleep(300);
     await c.ev(`document.getElementById('nav-toggle').click()`);
     const opened = await until(c, IS_OPEN);
     await c.setViewport(1280, 1000);
-    const closed = opened && await until(c, `!document.querySelector('.ql-main-col').inert && !document.documentElement.classList.contains('ql-nav-open')`);
-    console.log(`  ${closed ? '✓' : '✗'} panel abierto a 375px → se cierra al pasar a 1280px`);
-    if (!closed) summary.rompe.push('resize: el panel no se cierra (o no abre) al cambiar de estrecho a escritorio');
+    await sleep(300);
+    const still = opened && await c.ev(IS_OPEN);
+    console.log(`  ${still ? '✓' : '✗'} panel abierto a 375px → sigue abierto al pasar a 1280px`);
+    if (!still) summary.rompe.push('resize: el panel no sigue abierto al agrandar la ventana');
+    await c.ev(`document.getElementById('nav-toggle').click()`);
   }
 
   console.log('\n──────── RESUMEN ────────');

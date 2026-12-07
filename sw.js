@@ -22,8 +22,8 @@
 
 // Súbelo a mano cuando quieras forzar un vaciado de caché (normalmente no hace
 // falta: el propio cambio de bytes de este archivo ya instala un SW nuevo).
-const VERSION = 'v5'; // v5: el shell solo se cachea con el shell (desde que existe privacidad.html
-// hay mas de una pagina HTML); v4 (Fase 4a): identidad BioInCode
+const VERSION = 'v6'; // v5: el shell solo se cachea con el shell (desde que existe privacidad.html
+// hay mas de una pagina HTML); v6: capa visual v3 (Inter, css/bioincode.css); v4 (Fase 4a): identidad BioInCode
 const CACHE = 'bioincode-' + VERSION;
 
 // El shell mínimo que garantiza que la app arranca sin red la primera vez que
@@ -36,11 +36,11 @@ const SHELL = [
   './css/tokens.css',
   './css/base.css',
   './css/components.css',
+  './css/bioincode.css',
   './css/print.css',
   './css/fonts.css',
-  './fonts/IBMPlexSans-var.latin.woff2',
-  './fonts/IBMPlexSans-var.latin-ext.woff2',
-  './fonts/IBMPlexSerif-SemiBold.latin.woff2',
+  './fonts/Inter-var.latin.woff2',
+  './fonts/Inter-var.latin-ext.woff2',
   './fonts/IBMPlexMono-Regular.latin.woff2',
   './js/app.js',
   './manifest.json',

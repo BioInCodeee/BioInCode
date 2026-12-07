@@ -28,7 +28,7 @@ h1, h2, h3, h4 {
 p { margin: 0 0 12px; }
 p:last-child { margin-bottom: 0; }
 
-a { color: var(--accent); }
+a { color: var(--link, var(--accent)); }
 
 .mono { font-family: var(--font-mono); }
 .tabular { font-variant-numeric: tabular-nums; }
