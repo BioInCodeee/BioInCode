@@ -101,7 +101,11 @@ export function render(container) {
       ex.addEventListener('click', async () => {
         ex.disabled = true;
         ex.textContent = t('home.heroExampleBusy');
-        try { await loadRealCommunityData(); } catch (e) { ex.disabled = false; ex.textContent = t('home.heroExample'); }
+        try {
+          await loadRealCommunityData();
+          // llevar directamente a una figura: la primera impresión es el resultado
+          location.hash = '#/barplots';
+        } catch (e) { ex.disabled = false; ex.textContent = t('home.heroExample'); }
       });
       actions.appendChild(ex);
     }
