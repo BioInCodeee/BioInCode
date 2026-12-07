@@ -455,3 +455,28 @@ svg.ql-svg text.ce-title { font-family: var(--fig-font, "Inter", system-ui, sans
 .vn-region .vn-hit { fill: transparent; transition: fill var(--dur) var(--ease); }
 .vn-region:hover .vn-hit { fill: color-mix(in srgb, var(--ink) 9%, transparent); }
 svg.ql-svg .vn-set-total { font-size: 12px; }
+
+/* ============================================================
+   «Estilo publicación» (botón de la barra de cada figura, clase .ce-pub en el
+   <svg>): ejes y marcos negros de 2 px, texto en negrita (Liberation Sans, la
+   compatible con Arial), sin rejilla, relleno pastel con contorno oscuro.
+   No cambia ningún dato ni el significado de los colores.
+   ============================================================ */
+svg.ql-svg.ce-pub text,
+svg.ql-svg.ce-pub .ql-tick-label, svg.ql-svg.ce-pub .ql-axis-label, svg.ql-svg.ce-pub text.ce-title {
+  font-family: "Liberation Sans", Arial, Helvetica, sans-serif; font-weight: 700; fill: #000;
+}
+svg.ql-svg.ce-pub .ql-tick-label { font-size: 13px; }
+svg.ql-svg.ce-pub .ql-axis-label { font-size: 14px; }
+svg.ql-svg.ce-pub text.ce-title { font-size: 18px; }
+svg.ql-svg.ce-pub .ql-gridline { display: none; }
+svg.ql-svg.ce-pub .ql-baseline-line, svg.ql-svg.ce-pub .ql-panel-border { stroke: #000; stroke-width: 2.2; }
+svg.ql-svg.ce-pub [data-ce-series-fill]:not(text) { stroke: #000; stroke-width: 1.5; stroke-opacity: 1; }
+svg.ql-svg.ce-pub circle[data-ce-series-fill], svg.ql-svg.ce-pub ellipse[data-ce-series-fill] { stroke-width: 2.2; fill-opacity: .4; }
+:root[data-theme="dark"] svg.ql-svg.ce-pub text { fill: var(--ink); }
+:root[data-theme="dark"] svg.ql-svg.ce-pub .ql-baseline-line, :root[data-theme="dark"] svg.ql-svg.ce-pub [data-ce-series-fill]:not(text) { stroke: var(--ink); }
+
+/* Venn + UpSet lado a lado (a partir de 1100 px) */
+.vn-charts.is-two { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 1100px) { .vn-charts.is-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+.vn-charts > * { min-width: 0; }

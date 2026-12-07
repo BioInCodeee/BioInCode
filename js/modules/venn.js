@@ -53,9 +53,12 @@ export function render(container) {
   let setCount = null;    // cuántos conjuntos representar (null = todos) — Fase 3, C1
   let openMask = null;    // región seleccionada en la tabla
   let editor = null;
+  let editor2 = null;     // editor del UpSet que acompaña al Venn
+  let alsoUpset = true;   // mostrar también el UpSet junto al Venn (3-4 conjuntos)
 
   function paint() {
     if (editor) { editor.destroy(); editor = null; }
+    if (editor2) { editor2.destroy(); editor2 = null; }
     container.innerHTML = '';
     const header = document.createElement('header');
     header.className = 'ql-page-header';
@@ -240,6 +243,22 @@ export function render(container) {
       fView.appendChild(selView);
       cGrid.appendChild(fView);
     }
+
+    // UpSet junto al Venn (como en las figuras de artículo): solo con Venn de 3-4 conjuntos
+    if (!useUpset && groups.length >= 3 && groups.length <= 4) {
+      const fAlso = document.createElement('div');
+      fAlso.className = 'ql-field';
+      fAlso.innerHTML = '<label>' + t('venn.alsoUpsetLabel') + '</label>';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox'; chk.checked = alsoUpset; chk.id = 'vnAlsoUpset';
+      const lb = document.createElement('label');
+      lb.setAttribute('for', 'vnAlsoUpset'); lb.style.cssText = 'display:inline;font-weight:500;margin-left:8px;';
+      lb.textContent = t('venn.alsoUpsetCheck');
+      const row = document.createElement('div'); row.append(chk, lb);
+      chk.addEventListener('change', () => { alsoUpset = chk.checked; paint(); });
+      fAlso.appendChild(row);
+      cGrid.appendChild(fAlso);
+    }
     controls.appendChild(cGrid);
 
     const totalPresent = new Set();
@@ -274,9 +293,12 @@ export function render(container) {
     chartPanel.innerHTML = '<p class="ql-panel-note" style="margin-bottom:4px;">' + (useUpset ? t('venn.chartNoteUpset') + (groups.length > 7 ? ' ' + t('venn.upsetManyNote') : '') : t('venn.chartNoteVenn')) + '</p>';
     const chartWrap = document.createElement('div');
     chartWrap.className = 'ql-chartwrap scroll-x';
-    if (!useUpset) { chartWrap.style.maxWidth = '620px'; chartWrap.style.margin = '0 auto'; }
+    if (!useUpset) { chartWrap.style.maxWidth = (groups.length >= 4 ? '800px' : '620px'); chartWrap.style.margin = '0 auto'; }
     chartPanel.appendChild(chartWrap);
-    container.appendChild(chartPanel);
+    const chartsRow = document.createElement('div');
+    chartsRow.className = 'vn-charts' + ((!useUpset && groups.length === 3 && alsoUpset) ? ' is-two' : '');
+    chartsRow.appendChild(chartPanel);
+    container.appendChild(chartsRow);
 
     let chartSvg = null;
     if (groups.length < 2) {
@@ -295,6 +317,29 @@ export function render(container) {
         elements: [
           { id: 'title', create: { text: useUpset ? t('venn.chartUpset') : t('venn.chartVenn'), x: vb.x + vb.width / 2, y: vb.y + 16, anchor: 'middle', cls: 'ce-title' } },
           ...labelIds,
+        ],
+        paletteSeries: groups.map((g, i) => ({ id: 's' + i, label: g })),
+        paletteType: 'categorical',
+        onReset: () => paint(),
+      });
+    }
+
+    // ---- UpSet junto al Venn ----
+    if (!useUpset && groups.length >= 3 && groups.length <= 4 && alsoUpset) {
+      const upPanel = document.createElement('section');
+      upPanel.className = 'ql-card ql-panel';
+      upPanel.innerHTML = '<p class="ql-panel-note" style="margin-bottom:4px;">' + t('venn.chartNoteUpset') + '</p>';
+      const upWrap = document.createElement('div');
+      upWrap.className = 'ql-chartwrap scroll-x';
+      upPanel.appendChild(upWrap);
+      chartsRow.appendChild(upPanel);
+      const upSvg = drawUpset(upWrap, groups, byMask, presence, (mask) => { openMask = mask; renderTable(); }, { maxCombos: groups.length === 3 ? 12 : 20, fit: true });
+      const uvb = upSvg.viewBox.baseVal;
+      editor2 = attachChartEditor({
+        key: 'venn-upset', svg: upSvg, mount: upPanel, filename: 'upset-' + groupCol, lang: getLang(),
+        elements: [
+          { id: 'title', create: { text: t('venn.chartUpset'), x: uvb.x + uvb.width / 2, y: uvb.y + 16, anchor: 'middle', cls: 'ce-title' } },
+          ...groups.map((_, gi) => ({ id: 'set' + gi, selector: '[data-ce="set' + gi + '"]' })),
         ],
         paletteSeries: groups.map((g, i) => ({ id: 's' + i, label: g })),
         paletteType: 'categorical',
@@ -353,7 +398,7 @@ export function render(container) {
 
   paint();
   const stop = subscribe(paint);
-  return () => { stop(); if (editor) { editor.destroy(); editor = null; } };
+  return () => { stop(); if (editor) { editor.destroy(); editor = null; } if (editor2) { editor2.destroy(); editor2 = null; } };
 }
 
 // ---- construir la matriz taxón × muestra ----

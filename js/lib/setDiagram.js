@@ -3,7 +3,7 @@
 // "Comparar varias" de abundancia diferencial (allí los "conjuntos" son
 // comparaciones y los "miembros" son entidades significativas).
 
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import { CAT_VARS } from './groupBoxplot.js';
 import { svgEl } from './dom.js';
 
@@ -68,8 +68,8 @@ export const VENN_LAYOUTS = {
     labels: {
       1: [95, 245], 2: [225, 90], 4: [430, 90], 8: [560, 245],
       3: [180, 180], 12: [475, 180], 6: [330, 140],
-      5: [235, 385], 10: [420, 385], 9: [330, 410],
-      7: [250, 300], 14: [405, 300], 11: [288, 362], 13: [370, 362],
+      5: [215, 392], 10: [445, 392], 9: [330, 424],
+      7: [240, 296], 14: [420, 296], 11: [268, 366], 13: [392, 366],
       15: [330, 255],
     },
     nameAt: { 0: [70, 155], 1: [210, 45], 2: [450, 45], 3: [590, 155] },
@@ -122,10 +122,16 @@ export function drawVenn(host, groups, byMask, onRegion, opts = {}) {
     svg.appendChild(tt);
   });
 
+  // porcentaje de cada región sobre el total de taxones distintos (la unión)
+  let universe = 0;
+  byMask.forEach((members) => { universe += members.length; });
+  const fmtPct = (n) => (universe ? (100 * n / universe) : 0).toLocaleString(getLang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
   Object.keys(layout.labels).forEach((maskStr) => {
     const mask = parseInt(maskStr, 10);
-    const [x, y] = layout.labels[mask];
+    const [x, y0] = layout.labels[mask];
     const n = (byMask.get(mask) || []).length;
+    const y = y0 - 8; // el recuento sube un poco para dejar sitio al porcentaje
     const g = svgEl('g', { class: 'vn-region', 'data-mask': mask, style: 'cursor:pointer;' });
     g.appendChild(svgEl('circle', { cx: x, cy: y, r: 26, fill: 'transparent', class: 'vn-hit' }));
     const tEl = svgEl('text', {
@@ -135,6 +141,12 @@ export function drawVenn(host, groups, byMask, onRegion, opts = {}) {
     });
     tEl.textContent = n;
     g.appendChild(tEl);
+    const pEl = svgEl('text', {
+      x, y: y + 20, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'vn-pct',
+      'font-size': groups.length >= 4 ? 12 : 13, 'font-weight': 600, fill: 'var(--ink-2)',
+    });
+    pEl.textContent = '(' + fmtPct(n) + '%)';
+    g.appendChild(pEl);
     g.addEventListener('click', () => onRegion(mask));
     svg.appendChild(g);
   });
@@ -150,7 +162,7 @@ export function drawVenn(host, groups, byMask, onRegion, opts = {}) {
  */
 export function drawUpset(host, groups, byMask, presence, onRegion, opts = {}) {
   host.innerHTML = '';
-  const MAX_COMBOS = 26;
+  const MAX_COMBOS = opts.maxCombos || 26;
   const allCombos = Array.from(byMask.entries()).map(([mask, taxa]) => ({ mask, n: taxa.length }));
   const combos = allCombos.sort((a, b) => b.n - a.n || popcount(a.mask) - popcount(b.mask)).slice(0, MAX_COMBOS);
   const hidden = allCombos.length - combos.length;
@@ -166,8 +178,10 @@ export function drawUpset(host, groups, byMask, presence, onRegion, opts = {}) {
   const W = matrixX0 + combos.length * colW + 16;
   const H = matrixY0 + groups.length * rowH + 14;
   const svg = svgEl('svg', { class: 'ql-svg', viewBox: '0 -34 ' + W + ' ' + (H + 34), role: 'img', 'aria-label': opts.ariaLabel || t('a11y.chartUpset') });
-  svg.style.width = Math.max(W, 680) + 'px';
-  svg.style.maxWidth = 'none';
+  if (opts.fit) { svg.style.width = '100%'; } else {
+    svg.style.width = Math.max(W, 680) + 'px';
+    svg.style.maxWidth = 'none';
+  }
 
   groups.forEach((_, gi) => {
     if (gi % 2 === 0) svg.appendChild(svgEl('rect', { x: matrixX0 - 6, y: matrixY0 + gi * rowH, width: combos.length * colW + 6, height: rowH, fill: 'var(--page)' }));
