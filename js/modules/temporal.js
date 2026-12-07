@@ -136,7 +136,7 @@ export function render(container) {
       t(viewMode === 'individual' ? 'temporal.individualNote' : 'temporal.meanNote') + '</p>';
     const chartWrap = document.createElement('div');
     chartWrap.className = 'ql-chartwrap scroll-x';
-    const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': t('a11y.chartTemporal') });
+    const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': t('a11y.chartTemporal'), 'data-fig': 'temporal' });
     const tooltip = document.createElement('div');
     tooltip.className = 'ql-tooltip';
     chartWrap.appendChild(svg); chartWrap.appendChild(tooltip);

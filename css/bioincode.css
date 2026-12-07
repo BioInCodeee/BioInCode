@@ -52,17 +52,17 @@ input[type="number"]:focus, input[type="text"]:focus, input[type="search"]:focus
    Acotado a html.ql-has-drawer y a #sidebar: inference.js reutiliza la clase
    .ql-sidebar para su panel de controles, que no cambia.
    ============================================================ */
-html.ql-has-drawer { --ql-bar-h: 72px; scroll-padding-top: calc(var(--ql-bar-h) + 12px); }
+html.ql-has-drawer { --bc-w: 1180px; --ql-bar-h: 72px; scroll-padding-top: calc(var(--ql-bar-h) + 12px); }
 html.ql-has-drawer.ql-nav-open { overflow: hidden; }
 html.ql-has-drawer .ql-shell { display: block; min-height: 100vh; }
 html.ql-has-drawer .ql-main-col { min-height: calc(100vh - var(--ql-bar-h)); }
-html.ql-has-drawer .ql-main { width: 100%; margin: 0 auto; padding: 28px 32px 56px; max-width: 1180px; }
+html.ql-has-drawer .ql-main { width: 100%; margin: 0 auto; padding: 28px 32px 56px; max-width: var(--bc-w); }
 @media (max-width: 640px) { html.ql-has-drawer .ql-main { padding: 18px 16px 32px; } }
 
 html.ql-has-drawer .ql-navbar {
   display: flex; align-items: center; gap: 14px;
   position: sticky; top: 0; z-index: 100;
-  height: var(--ql-bar-h); padding: 0 max(20px, calc((100% - 1180px) / 2 + 32px));
+  height: var(--ql-bar-h); padding: 0 max(20px, calc((100% - var(--bc-w)) / 2 + 32px));
   background: color-mix(in srgb, var(--page) 86%, transparent);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-bottom: none;
@@ -122,7 +122,7 @@ html.ql-has-drawer .ql-shell > #sidebar {
   position: fixed; top: var(--ql-bar-h); left: 0; right: 0; bottom: auto; z-index: 95;
   width: auto; height: auto; max-height: calc(100vh - var(--ql-bar-h));
   overflow-y: auto; overscroll-behavior: contain;
-  padding: 4px max(20px, calc((100% - 1180px) / 2 + 32px)) 22px;
+  padding: 4px max(20px, calc((100% - var(--bc-w)) / 2 + 32px)) 22px;
   gap: 14px;
   background: var(--page);
   border: none; box-shadow: 0 26px 40px -28px color-mix(in srgb, var(--ink) 40%, transparent);
@@ -484,9 +484,28 @@ svg.ql-svg:has(.vn-set-total) :is(circle, ellipse)[data-ce-series-fill] { stroke
 /* figura a ancho completo y controles debajo, en dos columnas (la figura ya no
    se recorta ni se encoge por compartir fila con el panel) */
 .ql-grid-2 { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (max-width: 1399px) {
   .ql-grid-2 > .ql-panel:nth-child(2), .ql-grid-2 > .ql-card:nth-child(2) { column-count: 2; column-gap: 40px; }
   .ql-grid-2 > :nth-child(2) > h2, .ql-grid-2 > :nth-child(2) > h3, .ql-grid-2 > :nth-child(2) > .ql-panel-note { column-span: all; }
   .ql-grid-2 > :nth-child(2) .ql-field { break-inside: avoid; }
 }
 .ql-chartwrap { max-width: 1000px; margin-inline: auto; }
+
+/* pantallas anchas (≥ 1400 px): contenido más ancho; la figura a la izquierda y
+   los controles en una columna fija a la derecha que acompaña al desplazarse */
+@media (min-width: 1400px) {
+  html.ql-has-drawer { --bc-w: 1400px; }
+  .ql-grid-2 { grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+  .ql-grid-2 > :nth-child(2) {
+    position: sticky; top: calc(var(--ql-bar-h) + 16px);
+    max-height: calc(100vh - var(--ql-bar-h) - 32px); overflow-y: auto; overscroll-behavior: contain;
+  }
+}
+
+/* barplots densos (muchas muestras): separador fino claro en vez de contorno negro */
+svg.ql-svg[data-dense] rect[data-ce-series-fill] { stroke: var(--surface); stroke-width: .5; }
+
+/* evolución temporal: líneas y puntos con presencia (como en las figuras de artículo) */
+svg.ql-svg[data-fig="temporal"] polyline { stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+svg.ql-svg[data-fig="temporal"] line[stroke^="var(--cat"] { stroke-width: 2.4; stroke-linecap: round; }
+svg.ql-svg[data-fig="temporal"] circle[stroke] { r: 6px; stroke: var(--ink); stroke-width: 1.6; }

@@ -21,7 +21,7 @@ import { paletteColorAt } from '../lib/palettes.js';
 // nombre completo queda en un <title> (tooltip nativo, y se exporta en el SVG).
 // ~6 px por carácter es la anchura de .ql-tick-label (11 px, Inter).
 function fitLegendLabel(el, label, maxPx) {
-  const max = Math.max(6, Math.floor(maxPx / 6));
+  const max = Math.max(6, Math.floor(maxPx / 7));
   if (label.length <= max) { el.textContent = label; return; }
   el.textContent = label.slice(0, max - 1) + '…';
   const ti = document.createElementNS('http://www.w3.org/2000/svg', 'title');
@@ -1386,6 +1386,8 @@ export function render(container) {
     }
     legG.setAttribute('transform', 'translate(' + legTranslateX + ',' + legTranslateY + ')');
     svg.appendChild(legG);
+    // con muchas muestras los segmentos son diminutos: el contorno negro sería puro ruido
+    if (sampleOrder.length > 16) svg.setAttribute('data-dense', '1');
 
     svg.addEventListener('pointerover', (e) => {
       const target = e.target;
