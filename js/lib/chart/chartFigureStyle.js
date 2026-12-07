@@ -69,6 +69,9 @@ export function createFigureStyle(ctx) {
     // tipografía global (Fase 1): la misma fuente en TODOS los textos de la
     // figura — títulos, ejes, leyenda, etiquetas —, por encima del estilo
     // propio de cada elemento (regla con !important en chartStyles.js)
+    // «Estilo publicación» (botón de la barra de la figura): ejes y marcos negros
+    // gruesos, texto en negrita, sin rejilla (css/bioincode.css, .ce-pub)
+    svg.classList.toggle('ce-pub', !!ctx.store.__pub);
     const gf = ov.globalFont;
     svg.classList.toggle('ce-global-font', !!gf);
     if (gf) svg.style.setProperty('--fig-global-font', gf);

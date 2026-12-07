@@ -332,6 +332,17 @@ export function attachChartEditor(cfg) {
     bFull.className = 'ql-btn' + (fsHandle ? ' ce-on' : '');
     toolbar.appendChild(bFull);
 
+    // «Estilo publicación»: aspecto de revista de un clic (se guarda con la figura)
+    const bPub = mkBtn('', T.pubStyle || 'Estilo publicación', () => {
+      if (ctx.store.__pub) delete ctx.store.__pub; else ctx.store.__pub = 1;
+      ctx.applyFigureStyle();
+      ctx.writeStoreDebounced();
+      renderToolbar();
+    });
+    bPub.className = 'ql-btn ce-pub-btn' + (ctx.store.__pub ? ' ce-on' : '');
+    bPub.setAttribute('aria-pressed', String(!!ctx.store.__pub));
+    toolbar.appendChild(bPub);
+
     // exportación: un desplegable de formato + un solo botón (Fase 1). El
     // último formato elegido se recuerda por navegador, no por figura (no
     // es estilo de la figura: no debe contar para isDirty ni "Restablecer").

@@ -7,7 +7,7 @@
 const I18N = {
   es: { customize: 'Personalizar', groupData: 'Datos y estructura', groupDataHint: 'Ejes, orden, tamaños, estadística y escala de color. Estos cambios recalculan el gráfico.', groupLook: 'Apariencia', groupLookHint: 'Títulos, tipografía, colores y presets. Solo cambian cómo se ve.', done: 'Terminar', reset: 'Restablecer', downloadBtn: 'Descargar', exportFormatLabel: 'Formato de descarga', exportFormats: { svg: 'SVG (vectorial)', png: 'PNG (300 ppp)', tiff: 'TIFF (300 ppp)', pdf: 'PDF (imagen, 300 ppp)' },
         hint: 'Arrastra los textos (o enfócalos con el tabulador y muévelos con las flechas). Haz clic o pulsa Intro para cambiar su estilo.',
-        lead: 'Esta figura es editable:', leadRest: 'cambia textos, colores y posiciones, y descárgala en SVG, PNG, TIFF o PDF.',
+        pubStyle: 'Estilo publicación', lead: 'Esta figura es editable:', leadRest: 'cambia textos, colores y posiciones, y descárgala en SVG, PNG, TIFF o PDF.',
         text: 'Texto', color: 'Color', hex: 'Hex', font: 'Fuente', size: 'Tamaño', bold: 'Negrita', italic: 'Cursiva', close: 'Cerrar',
         handle: (name) => name + ', elemento arrastrable: muévelo con las flechas (Mayús = paso mayor), Intro para editar su estilo',
         paletteTitle: 'Paleta de la figura', paletteCategorical: 'Categórica', paletteSequential: 'Secuencial', paletteDivergent: 'Divergente',

@@ -70,7 +70,7 @@ try {
   console.log('\n-- sin rectángulos: el Venn son solo círculos/elipses y etiquetas --');
   const noRects = await c.ev(`(() => ({
     shapeSelector: [...document.querySelectorAll('.ql-segmented .ql-seg-btn')].some((b) => /rectángulo|rectangle/i.test(b.textContent)),
-    rects: document.querySelectorAll('svg.ql-svg rect[data-ce-series-fill]').length,
+    rects: document.querySelectorAll('svg.ql-svg:has(.vn-set-total) rect[data-ce-series-fill]').length, // solo el Venn: el UpSet que lo acompaña lleva <rect>
     circles: document.querySelectorAll('svg.ql-svg circle[data-ce-series-fill]').length,
   }))()`);
   check('ya no hay selector de forma con "Rectángulos" y el Venn dibuja círculos, ningún <rect>',
@@ -89,7 +89,7 @@ try {
 
   const fourGroupDefault = await c.ev(`(() => ({
     ellipses: document.querySelectorAll('svg.ql-svg ellipse[data-ce-series-fill]').length,
-    rects: document.querySelectorAll('svg.ql-svg rect[data-ce-series-fill]').length,
+    rects: document.querySelectorAll('svg.ql-svg:not(:has(.vn-set-total)) ~ x, svg.ql-svg:has(.vn-set-total) rect[data-ce-series-fill]').length,
     hasUpsetSelect: [...document.querySelectorAll('select')].some((s) => [...s.options].some((o) => /UpSet/i.test(o.textContent))),
   }))()`);
   // con 4 conjuntos el Venn son las 4 elipses de VENN_LAYOUTS[4]; sin rectángulos
