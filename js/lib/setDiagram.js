@@ -94,7 +94,7 @@ export function drawVenn(host, groups, byMask, onRegion, opts = {}) {
   layout.shapes.forEach((sh) => {
     const col = 'var(' + CAT_VARS[sh.ci % CAT_VARS.length] + ')';
     const common = {
-      fill: col, 'fill-opacity': fillAlpha, stroke: col, 'stroke-opacity': 0.55, 'stroke-width': 1, 'data-ce-role': 'line',
+      fill: col, 'fill-opacity': fillAlpha, stroke: col, 'stroke-opacity': 0.85, 'stroke-width': 2, 'data-ce-role': 'line',
       'data-ce-series-fill': 's' + sh.ci, 'data-ce-series-stroke': 's' + sh.ci,
     };
     if (sh.type === 'circle') svg.appendChild(svgEl('circle', { cx: sh.cx, cy: sh.cy, r: sh.r, ...common }));
@@ -105,12 +105,21 @@ export function drawVenn(host, groups, byMask, onRegion, opts = {}) {
     const at = layout.nameAt[gi];
     if (!at) return;
     const tx = svgEl('text', {
-      x: at[0], y: at[1], class: 'ql-axis-label', 'text-anchor': at[2] || 'middle',
+      x: at[0], y: at[1] - 14, class: 'ql-axis-label', 'text-anchor': at[2] || 'middle',
       'font-weight': 700, 'font-size': 14, fill: 'var(' + CAT_VARS[gi % CAT_VARS.length] + ')',
       'data-ce': 'grp' + gi, 'data-ce-series-fill': 's' + gi,
     });
     tx.textContent = g.length > 18 ? g.slice(0, 17) + '…' : g;
     svg.appendChild(tx);
+    // total de taxones del conjunto, bajo su nombre (suma de todas sus regiones)
+    let total = 0;
+    byMask.forEach((members, mask) => { if (mask & (1 << gi)) total += members.length; });
+    const tt = svgEl('text', {
+      x: at[0], y: at[1] + 2, class: 'ql-tick-label vn-set-total', 'text-anchor': at[2] || 'middle',
+      'font-size': 12, fill: 'var(--ink-muted)',
+    });
+    tt.textContent = t('venn.setTotal', { n: total });
+    svg.appendChild(tt);
   });
 
   Object.keys(layout.labels).forEach((maskStr) => {
@@ -118,10 +127,10 @@ export function drawVenn(host, groups, byMask, onRegion, opts = {}) {
     const [x, y] = layout.labels[mask];
     const n = (byMask.get(mask) || []).length;
     const g = svgEl('g', { class: 'vn-region', 'data-mask': mask, style: 'cursor:pointer;' });
-    g.appendChild(svgEl('circle', { cx: x, cy: y, r: 20, fill: 'transparent' }));
+    g.appendChild(svgEl('circle', { cx: x, cy: y, r: 26, fill: 'transparent', class: 'vn-hit' }));
     const tEl = svgEl('text', {
       x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-      'font-family': 'var(--font-display)', 'font-size': n ? 23 : 17, 'font-weight': 600,
+      'font-size': n ? 26 : 18, 'font-weight': n ? 800 : 600,
       fill: n ? 'var(--ink)' : 'var(--ink-muted)',
     });
     tEl.textContent = n;

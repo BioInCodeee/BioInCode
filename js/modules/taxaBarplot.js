@@ -16,6 +16,18 @@ import { chartTypeField } from '../lib/chartTypeSelector.js';
 import { normalizeHeader } from '../lib/csv.js';
 import { methodNotice } from '../lib/methodEquivalence.js';
 import { paletteColorAt } from '../lib/palettes.js';
+
+// Rótulo de leyenda que cabe en su columna: si no cabe se acorta con «…» y el
+// nombre completo queda en un <title> (tooltip nativo, y se exporta en el SVG).
+// ~6 px por carácter es la anchura de .ql-tick-label (11 px, Inter).
+function fitLegendLabel(el, label, maxPx) {
+  const max = Math.max(6, Math.floor(maxPx / 6));
+  if (label.length <= max) { el.textContent = label; return; }
+  el.textContent = label.slice(0, max - 1) + '…';
+  const ti = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+  ti.textContent = label;
+  el.appendChild(ti);
+}
 import {
   createSunburstRoot, insertTaxon, buildLineageIndex, lineageToPath,
   computeSunburstLayout, arcPath, polarPoint, findNodeByPath, treeMaxDepth,
@@ -938,7 +950,7 @@ export function render(container) {
         const legTranslateX = marginL;
         const legTranslateY = xLabelBase + 18;
         const legG = svgEl('g', { 'data-ce': 'legend' });
-        const colW = Math.min(260, Math.max(150, (W - legTranslateX - 12) / legCols));
+        const colW = Math.max(110, (W - legTranslateX - 8) / legCols);
         series.forEach((s, i) => {
           const col = Math.floor(i / legRows), rw = i % legRows;
           const xx = col * colW, yy = rw * 15;
@@ -949,7 +961,7 @@ export function render(container) {
             ...(s.key === '__other__' ? {} : { 'data-ce-series-fill': 's' + CAT_VARS.indexOf(s.colorVar) }),
           }));
           const lt = svgEl('text', { x: xx + 15, y: yy, class: 'ql-tick-label' });
-          lt.textContent = s.label;
+          fitLegendLabel(lt, s.label, colW - 15);
           itemG.appendChild(lt);
           itemG.addEventListener('mouseenter', () => highlightTaxon(s.key));
           itemG.addEventListener('mouseleave', clearHighlight);
@@ -1353,7 +1365,7 @@ export function render(container) {
 
     // leyenda dentro del SVG (editable + exportable), 1-3 columnas — común a las dos orientaciones
     const legG = svgEl('g', { 'data-ce': 'legend' });
-    const colW = Math.min(260, Math.max(150, (W - legTranslateX - 12) / legCols));
+    const colW = Math.max(110, (W - legTranslateX - 8) / legCols);
     series.forEach((s, i) => {
       const col = Math.floor(i / legRows), rw = i % legRows;
       const xx = col * colW, yy = rw * 15;
@@ -1363,7 +1375,7 @@ export function render(container) {
         ...(s.key === '__other__' ? {} : { 'data-ce-series-fill': 's' + CAT_VARS.indexOf(s.colorVar) }),
       }));
       const lt = svgEl('text', { x: xx + 15, y: yy, class: 'ql-tick-label' });
-      lt.textContent = s.label;
+      fitLegendLabel(lt, s.label, colW - 15);
       legG.appendChild(lt);
     });
     if (colorsRepeat) {
