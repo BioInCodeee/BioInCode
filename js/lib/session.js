@@ -12,9 +12,9 @@
 //     El objeto `report` de sequenceQC ya es JSON plano (arrays y números —
 //     ver js/lib/fastq.js); solo se descarta el `File` crudo, que no es
 //     serializable y solo hace falta para RE-analizar (no para mostrar).
-//   · Todas las claves de localStorage con prefijo "smart-175.chartStyle."
+//   · Todas las claves de localStorage con prefijo "bioincode.chartStyle."
 //     (enumeradas con Object.keys — no hay lista de módulos que mantener).
-//   · smart-175.profileName y smart-175.lang (se leen tal cual; profile.js /
+//   · bioincode.profileName y bioincode.lang (se leen tal cual; profile.js /
 //     i18n.js siguen siendo los dueños de esas claves).
 
 import {
@@ -64,15 +64,15 @@ function migrateSession(sess) {
   return { sess: cur, from, migrated, tooNew: false };
 }
 
-const CHART_STYLE_PREFIX = 'smart-175.chartStyle.';
+const CHART_STYLE_PREFIX = 'bioincode.chartStyle.';
 const LEGACY_CHART_STYLE_PREFIX = 'qiimelab.chartStyle.';
-const PROFILE_KEY = 'smart-175.profileName';
-const LANG_KEY = 'smart-175.lang';
+const PROFILE_KEY = 'bioincode.profileName';
+const LANG_KEY = 'bioincode.lang';
 
 const jclone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
 
 export function sessionFilename() {
-  return 'smart-175-sesion-' + new Date().toISOString().slice(0, 10) + '.json';
+  return 'bioincode-sesion-' + new Date().toISOString().slice(0, 10) + '.json';
 }
 
 /** Objeto JSON con toda la sesión. */
@@ -81,7 +81,7 @@ export function exportSession() {
     schemaVersion: SCHEMA_VERSION,
     sessionFormat: SCHEMA_VERSION, // histórico, para lectores viejos
     generatedAt: new Date().toISOString(),
-    app: 'Smart-175',
+    app: 'BioInCode',
     state: {},
   };
 
@@ -163,13 +163,13 @@ export function describeSession(sess) {
 export function importSession(rawSess) {
   const warnings = [];
   if (!rawSess || typeof rawSess !== 'object' || typeof rawSess.state !== 'object' || !rawSess.state) {
-    return { ok: false, warnings: ['El archivo no parece una sesión de Smart-175.'] };
+    return { ok: false, warnings: ['El archivo no parece una sesión de BioInCode.'] };
   }
 
   // migrar a la versión de esquema actual antes de tocar nada
   const { sess, from, migrated, tooNew } = migrateSession(rawSess);
   if (tooNew) {
-    warnings.push('La sesión es de una versión de Smart-175 más nueva (esquema ' + from +
+    warnings.push('La sesión es de una versión de BioInCode más nueva (esquema ' + from +
       ', esta build usa el ' + SCHEMA_VERSION + '). Se restaura lo que case por nombre de slot.');
   } else if (migrated) {
     warnings.push('Sesión migrada del esquema ' + from + ' al ' + SCHEMA_VERSION + '.');

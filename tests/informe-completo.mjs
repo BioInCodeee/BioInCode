@@ -103,7 +103,7 @@ try {
   check('ninguna figura en blanco (>1% de píxeles con tinta)', r.blank.every((f) => f > 0.01), JSON.stringify(r.blank.map((f) => f.toFixed(3))));
   check('las figuras son el SVG exportado, sin restos del editor', r.leftovers === 0, String(r.leftovers));
   check('Métodos = methodsText() tal cual', r.methodsSame && r.nParas >= 3, 'paras=' + r.nParas);
-  check('portada: datos, fecha y versión', /Datos/.test(r.cover) && /\d{4}-\d{2}-\d{2}/.test(r.cover) && /Smart-175 \d{4}\.\d{2}\.\d{2}/.test(r.cover), r.cover.slice(0, 200));
+  check('portada: datos, fecha y versión', /Datos/.test(r.cover) && /\d{4}-\d{2}-\d{2}/.test(r.cover) && /BioInCode \d{4}\.\d{2}\.\d{2}/.test(r.cover), r.cover.slice(0, 200));
   check('beta: la misma nota Nivel B que en el módulo', r.betaNotices.some((n) => n === 'B:' + betaNotice), JSON.stringify(r.betaNotices));
   check('beta: pseudo-F de PERMANOVA como Nivel A', r.betaNotices.some((n) => /^A:.*adonis2 \(pseudo-F\)/.test(n)), JSON.stringify(r.betaNotices));
   check('correlograma: Pearson → Nivel A (stats::cor)', r.corrNotices.some((n) => /^A:.*stats::cor/.test(n)), JSON.stringify(r.corrNotices));
@@ -154,7 +154,7 @@ try {
     imgs: [...document.querySelectorAll('.ql-report-img')].filter((i) => i.naturalWidth > 0).length,
   })`);
   check('mismos 3 módulos', JSON.stringify(en.modules) === '["alfa","beta","correlograma"]', JSON.stringify(en.modules));
-  check('títulos en inglés', en.doc === 'Analysis report — Smart-175' && en.titles.includes('Methods') && en.titles.includes('Alpha diversity') && en.titles.includes('Beta diversity'), JSON.stringify(en));
+  check('títulos en inglés', en.doc === 'Analysis report — BioInCode' && en.titles.includes('Methods') && en.titles.includes('Alpha diversity') && en.titles.includes('Beta diversity'), JSON.stringify(en));
   check('botón global e impresión en inglés', en.cta === 'Generate full report' && en.btn.includes('Print / Save as PDF'), JSON.stringify([en.cta, en.btn]));
   check('avisos de equivalencia en inglés', /Level B/.test(en.notice) && !/Nivel/.test(en.notice), en.notice.slice(0, 160));
   check('figuras regeneradas cargan', en.imgs >= 3, String(en.imgs));

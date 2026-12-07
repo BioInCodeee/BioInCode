@@ -134,7 +134,7 @@ console.log(`  (tamaño actual: ${sizeKB.toFixed(0)} KB)`);
 console.log('\n--- 8. Resoluciones manuales de conflictos MD2 (18 géneros, 2026-09-16) ---');
 // scripts/md2-conflicts-report.md listaba 18 géneros donde MD2 contradecía
 // la curación manual en una categoría excluyente; cada uno se revisó a mano
-// (ver qiimelab-prompt-resolver-conflictos-md2.md y el bloque de comentario
+// (ver bioincode-prompt-resolver-conflictos-md2.md y el bloque de comentario
 // en la cabecera de js/lib/phenotypes.js) y se fijó a UN valor concreto —
 // que no vuelva a moverse sin que salte este test, sea por una regeneración
 // accidental o por editar el género equivocado a mano.

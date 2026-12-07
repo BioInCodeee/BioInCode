@@ -1,5 +1,5 @@
 // "Descargar script R": piezas comunes para generar, a partir de la sesión
-// actual, un script de R que reproduce un análisis de Smart-175 con los
+// actual, un script de R que reproduce un análisis de BioInCode con los
 // paquetes de referencia (vegan, ape, stats…). Solo para los métodos de
 // Nivel A/B de methodEquivalence.js — los de Nivel C necesitan otro enfoque
 // (ejecutar la herramienta original, no traducir la aproximación) y quedan
@@ -108,7 +108,7 @@ export function rTable(varName, columns, { file, what }) {
       rStr(columns[1].type === 'str' ? 'character' : 'numeric') + ', ' + (colList.length - 1) + '))'
     : rVec(columns.map((c) => (c.type === 'str' ? 'character' : 'numeric')), 'str', '  ');
   const code = rComment(what + ' (' + nRows + ' filas). Es demasiado grande para ir dentro del script: ' +
-      'descárgalo con el botón "Descargar datos para R" de Smart-175 (junto al botón de este script) y ' +
+      'descárgalo con el botón "Descargar datos para R" de BioInCode (junto al botón de este script) y ' +
       'guárdalo en la misma carpeta que este archivo, con el nombre "' + file + '". ' +
       'Es un texto separado por tabuladores, en UTF-8, con estas columnas en este orden:') + '\n' +
     rComment(colDesc, '#   ') + '\n' +
@@ -150,7 +150,7 @@ export function validationNote(ids) {
  */
 export function rHeader(o) {
   const bar = '# ' + '='.repeat(74);
-  const out = [bar, '#  Smart-175 · script de R equivalente', '#  ' + o.title,
+  const out = [bar, '#  BioInCode · script de R equivalente', '#  ' + o.title,
     '#  Generado el ' + new Date().toISOString().slice(0, 10) + ' con los datos y opciones de la sesión.', bar, '#'];
   out.push('# QUÉ REPRODUCE', rComment(o.what), '#');
   out.push('# PAQUETES Y FUNCIONES DE R QUE USA');
@@ -158,7 +158,7 @@ export function rHeader(o) {
   out.push('#');
   const notes = validationNote(o.methodIds || []);
   if (notes.length) {
-    out.push('# NOTA DE VALIDACIÓN (el texto de Smart-175 para este método)');
+    out.push('# NOTA DE VALIDACIÓN (el texto de BioInCode para este método)');
     notes.forEach((n) => out.push(rComment(n, '#   ')));
     out.push('#');
   }

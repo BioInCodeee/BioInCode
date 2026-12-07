@@ -1,4 +1,4 @@
-// Motor centralizado de tooltips interactivos (.ql-tooltip) para Smart-175
+// Motor centralizado de tooltips interactivos (.ql-tooltip) para BioInCode
 import { escapeHtml } from './dom.js';
 
 /**

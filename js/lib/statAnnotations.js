@@ -3,7 +3,7 @@
 // microbialCounts.js y correlogram.js. Separado de pairwiseStats.js (que se
 // mantiene puro, sin DOM, igual que stats.js) y de groupBoxplot.js (que no
 // es el único consumidor). Ver Paso 1 de
-// qiimelab-prompt-editor-fase-1-anotaciones-estadisticas.md.
+// bioincode-prompt-editor-fase-1-anotaciones-estadisticas.md.
 
 import { svgEl } from './dom.js';
 import { formatPStyled } from './pFormat.js';

@@ -46,7 +46,7 @@ const c = await connect({ url: server.url + '/index.html#/diseno', label: 'disen
 try {
   await c.goto();
   await sleep(1500);
-  await c.ev(`localStorage.removeItem('smart-175.diseno')`);
+  await c.ev(`localStorage.removeItem('bioincode.diseno')`);
   await c.goto();
   await sleep(1500);
 
@@ -125,7 +125,7 @@ try {
 
   // --- el enlace con el mapa de placa --------------------------------------
   const stored = await c.ev(`(() => {
-    const d = JSON.parse(localStorage.getItem('smart-175.diseno') || '{}');
+    const d = JSON.parse(localStorage.getItem('bioincode.diseno') || '{}');
     return { labels: (d.labels || []).length, order: (d.order || []).length, first: (d.labels || [])[0] };
   })()`);
   check('el diseño queda guardado con sus etiquetas y su orden',

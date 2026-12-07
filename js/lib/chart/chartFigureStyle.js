@@ -22,7 +22,7 @@ export const FONTS = [
 ];
 
 // ---- motor de variables CSS de rol (--fig-*) — Paso 2 de
-// qiimelab-prompt-editor-fase-0-fundamentos.md. Cada entrada: la variable
+// bioincode-prompt-editor-fase-0-fundamentos.md. Cada entrada: la variable
 // CSS que escribe (con fallback ya puesto en css/components.css), de qué
 // nodo de rol lee su valor por defecto (para prellenar el control) y qué
 // propiedad computada leer. `kind` decide el tipo de control: 'color',
@@ -38,7 +38,7 @@ const FIG_STYLE_VARS = [
   { id: 'axisTitleColor', css: '--fig-axis-title-color', kind: 'color', role: '.ql-axis-label', prop: 'fill' },
   { id: 'axisTitleSize', css: '--fig-axis-title-size', kind: 'number', role: '.ql-axis-label', prop: 'fontSize', min: 9, max: 18, step: 1, unit: 'px' },
   { id: 'font', css: '--fig-font', kind: 'font' },
-  // Fase 4 (qiimelab-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md):
+  // Fase 4 (bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md):
   // G5 mostrar/ocultar rejilla, G6 ocultar leyenda, G3 marco/fondo del
   // panel — las 3 son solo variables CSS de rol (nunca repintan), igual
   // que el resto de este motor; el color/grosor de rejilla/eje ya estaba.

@@ -58,7 +58,7 @@ const c = await connect({ url: server.url + '/index.html#/mapa-placa', label: 'm
 try {
   await c.goto();
   await sleep(1500);
-  await c.ev(`localStorage.removeItem('smart-175.mapaPlaca')`);
+  await c.ev(`localStorage.removeItem('bioincode.mapaPlaca')`);
   await c.goto();
   await sleep(1500);
 
@@ -130,7 +130,7 @@ try {
   check('aplicar una etiqueta la escribe en los tres pocillos arrastrados',
     labelled.length === 3 && labelled.join(',') === 'A1,A2,A3', labelled.join(','));
 
-  const stored = await c.ev(`JSON.parse(localStorage.getItem('smart-175.mapaPlaca') || '{}').map || {}`);
+  const stored = await c.ev(`JSON.parse(localStorage.getItem('bioincode.mapaPlaca') || '{}').map || {}`);
   check('y queda guardado en localStorage', stored.A1 && stored.A1.etiqueta === 'Control',
     JSON.stringify(stored).slice(0, 120));
 

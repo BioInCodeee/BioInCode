@@ -1,8 +1,8 @@
 {
-  "name": "qiimelab",
+  "name": "bioincode",
   "private": true,
   "type": "module",
-  "description": "Smart-175 — análisis de resultados QIIME2 en el navegador. Este package.json es solo la interfaz de desarrollo: sin dependencias, sin build; la app son módulos ES nativos servidos tal cual.",
+  "description": "BioInCode — análisis de resultados QIIME2 en el navegador. Este package.json es solo la interfaz de desarrollo: sin dependencias, sin build; la app son módulos ES nativos servidos tal cual.",
   "license": "MIT",
   "scripts": {
     "serve": "python3 -m http.server 8000",

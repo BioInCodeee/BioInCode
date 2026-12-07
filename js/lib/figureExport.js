@@ -5,7 +5,7 @@
 // rasterizada al tamaño físico — no vectorial). Sin dependencias.
 //
 // Motivación — 2 bugs confirmados en el pipeline anterior de chartEditor.js
-// (ver Paso 3 de qiimelab-prompt-editor-fase-0-fundamentos.md):
+// (ver Paso 3 de bioincode-prompt-editor-fase-0-fundamentos.md):
 //  1. Exportar en modo oscuro copiaba el `style` computado tal cual → texto
 //     claro sobre el fondo blanco forzado del export, ilegible. Aquí la
 //     figura se resuelve SIEMPRE en el esquema pedido (por defecto claro),
@@ -139,7 +139,7 @@ function styleToAttrs(srcEl, dstEl) {
 }
 
 /**
- * Serializa un <svg> de Smart-175 listo para editor vectorial / revista.
+ * Serializa un <svg> de BioInCode listo para editor vectorial / revista.
  * @param {SVGSVGElement} svg
  * @param {object} [o]
  * @param {'light'|'current'} [o.scheme='light']  esquema con el que resolver los colores

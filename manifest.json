@@ -1,6 +1,6 @@
 {
-  "name": "Smart-175 — plataforma bioinformática integral",
-  "short_name": "Smart-175",
+  "name": "BioInCode — plataforma bioinformática integral",
+  "short_name": "BioInCode",
   "description": "Plataforma bioinformática que se ejecuta en tu navegador (los archivos no se envían a ningún servidor). Analiza metabarcoding, procesa cromatogramas Sanger, ejecuta alineamientos Smith-Waterman y visualiza filogenias y dinámicas temporales. Los análisis se ejecutan localmente; solo el BLAST opcional del módulo Sanger envía una secuencia a NCBI.",
   "lang": "es",
   "start_url": "./",

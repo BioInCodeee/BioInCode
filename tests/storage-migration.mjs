@@ -1,5 +1,5 @@
 // tests/storage-migration.mjs — migración de localStorage del nombre heredado
-// (qiimelab.*) al actual (smart-175.*), js/lib/storageMigration.js.
+// (smart-175.* y qiimelab.*) al actual (bioincode.*), js/lib/storageMigration.js.
 //
 // Parte 1 (sin Chrome): la función con un Storage simulado — copia, no pisa
 // una clave nueva ya existente, borra la antigua, es idempotente y no borra
@@ -37,17 +37,21 @@ console.log('--- 1. migrateLegacyStorage (Storage simulado) ---');
     'qiimelab.theme': 'dark',
     'qiimelab.chartStyle.alphaDiversity': '{"title":{"bold":true}}',
     'qiimelab.lang': 'en',
-    'smart-175.lang': 'de', // ya hay una nueva: manda la nueva
+    'bioincode.lang': 'de', // ya hay una nueva: manda la nueva
+    'smart-175.profileName': 'Beto', // prefijo del nombre anterior (hasta dic 2026)
+    'smart-175.sanger': 'nuevo', 'qiimelab.sanger': 'viejo', // dos antiguas: gana la más reciente
     'otra.app.clave': 'x',
   });
   const rep = migrateLegacyStorage(st);
   const d = st.dump();
-  check('copia qiimelab.theme → smart-175.theme con el mismo valor', d['smart-175.theme'] === 'dark');
-  check('copia las claves con sufijo (chartStyle.<figura>)', d['smart-175.chartStyle.alphaDiversity'] === '{"title":{"bold":true}}');
-  check('si la clave nueva ya existe no la pisa (smart-175.lang sigue "de")', d['smart-175.lang'] === 'de');
-  check('borra TODAS las claves antiguas', !Object.keys(d).some((k) => k.startsWith('qiimelab.')), JSON.stringify(Object.keys(d)));
+  check('copia qiimelab.theme → bioincode.theme con el mismo valor', d['bioincode.theme'] === 'dark');
+  check('copia smart-175.profileName → bioincode.profileName', d['bioincode.profileName'] === 'Beto');
+  check('entre smart-175.* y qiimelab.* gana la más reciente (smart-175)', d['bioincode.sanger'] === 'nuevo');
+  check('copia las claves con sufijo (chartStyle.<figura>)', d['bioincode.chartStyle.alphaDiversity'] === '{"title":{"bold":true}}');
+  check('si la clave nueva ya existe no la pisa (bioincode.lang sigue "de")', d['bioincode.lang'] === 'de');
+  check('borra TODAS las claves antiguas', !Object.keys(d).some((k) => k.startsWith('qiimelab.') || k.startsWith('smart-175.')), JSON.stringify(Object.keys(d)));
   check('no toca claves ajenas', d['otra.app.clave'] === 'x');
-  check('informe: 2 movidas, 1 conservada', rep.moved.length === 2 && rep.kept.length === 1, JSON.stringify(rep));
+  check('informe: 4 movidas, 2 conservadas', rep.moved.length === 4 && rep.kept.length === 2, JSON.stringify(rep));
   const again = migrateLegacyStorage(st);
   check('idempotente: una segunda pasada no hace nada', again.moved.length + again.kept.length + again.failed.length === 0);
   const full = fakeStorage({ 'qiimelab.profileName': 'Ana' }, { failSet: true });
@@ -83,8 +87,8 @@ try {
   const after = await c.ev(`(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; })()`);
   const oldLeft = Object.keys(after).filter((k) => k.startsWith('qiimelab.'));
   check('ninguna clave qiimelab.* sobrevive a la recarga', oldLeft.length === 0, oldLeft.join(', '));
-  const same = Object.entries(OLD).filter(([k, v]) => after['smart-175.' + k.slice('qiimelab.'.length)] !== v).map(([k]) => k);
-  check('las 6 aparecen bajo smart-175.* con el mismo valor (incluida una que el código ya no conoce)', same.length === 0, same.join(', '));
+  const same = Object.entries(OLD).filter(([k, v]) => after['bioincode.' + k.slice('qiimelab.'.length)] !== v).map(([k]) => k);
+  check('las 6 aparecen bajo bioincode.* con el mismo valor (incluida una que el código ya no conoce)', same.length === 0, same.join(', '));
 
   const ui = await c.ev(`({ theme: document.documentElement.getAttribute('data-theme'), lang: document.documentElement.lang, nav: (document.querySelector('nav') || document.body).innerText })`);
   check('la app aplica el tema migrado (data-theme="light", no el oscuro por defecto)', ui.theme === 'light', String(ui.theme));

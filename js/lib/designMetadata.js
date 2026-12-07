@@ -1,4 +1,4 @@
-// Del diseño expandido a la tabla de metadatos que el resto de Smart-175 ya
+// Del diseño expandido a la tabla de metadatos que el resto de BioInCode ya
 // sabe leer.
 //
 // Esta es la pieza que une las dos puntas de la app: el usuario planifica el

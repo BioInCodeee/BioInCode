@@ -1,5 +1,5 @@
 // chartState.js — lectura del estilo persistido de cada figura
-// (localStorage smart-175.chartStyle.<key>, con fallback al prefijo antiguo
+// (localStorage bioincode.chartStyle.<key>, con fallback al prefijo antiguo
 // qiimelab.*). Los módulos lo leen ANTES de pintar: paleta, opciones de
 // estructura, geometría, estilo, estadística y escala de color.
 //
@@ -8,7 +8,7 @@
 
 // prefijos de la clave localStorage de cada figura (<prefijo><key>); el
 // antiguo solo se lee y se limpia, nunca se escribe
-export const CHARTSTYLE_PREFIX = 'smart-175.chartStyle.';
+export const CHARTSTYLE_PREFIX = 'bioincode.chartStyle.';
 export const LEGACY_CHARTSTYLE_PREFIX = 'qiimelab.chartStyle.';
 
 function readChartStyleRaw(key) {
@@ -28,7 +28,7 @@ export function getPaletteOverrides(key) {
 }
 
 /** Las opciones estructurales (Fase 4: eje G4, rejilla menor G5, leyenda
- *  G6, lienzo G3 — qiimelab-prompt-editor-fase-4-ejes-rejilla-leyenda-
+ *  G6, lienzo G3 — bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-
  *  lienzo.md Paso 1) persistidas para `key` —
  *  `{ axisMin?, axisMax?, axisLog?, tickFormat?, categoryOrder?, gridMinor?,
  *  legendSwatchSize?, marginExtra?: {top,right,bottom,left} }`. Función
@@ -50,7 +50,7 @@ export function getFigureGeometry(key) {
 }
 
 /** Los valores del motor de variables CSS de rol (rejilla, eje, marcas,
- *  título de eje, fuente — ver Paso 2 de qiimelab-prompt-editor-fase-0-
+ *  título de eje, fuente — ver Paso 2 de bioincode-prompt-editor-fase-0-
  *  fundamentos.md) persistidos para `key` — { varId: valor }. Función pura,
  *  sin DOM: mismo patrón que getPaletteOverrides/getFigureGeometry, aunque
  *  hoy ningún módulo necesita leerla antes del primer pintado (los `--fig-*`
@@ -61,7 +61,7 @@ export function getFigureStyle(key) {
 
 /** Las opciones de anotación estadística (modo asteriscos/p-exacto, estilo
  *  Prism, umbral de significación, método de ajuste de p) persistidas para
- *  `key` — ver Paso 3 de qiimelab-prompt-editor-fase-1-anotaciones-
+ *  `key` — ver Paso 3 de bioincode-prompt-editor-fase-1-anotaciones-
  *  estadisticas.md. Función pura, sin DOM: el módulo la lee ANTES de
  *  calcular los pares significativos (mannWhitneyU/dunnTest dependen de
  *  qué método de ajuste y umbral haya elegido el usuario), igual que
@@ -74,7 +74,7 @@ export function getStatsOptions(key) {
 
 /** Las opciones de escala de color continua (paleta, dominio, punto medio,
  *  pasos discretos, invertir) persistidas para `key` — Paso 3 de
- *  qiimelab-prompt-editor-fase-3-heatmaps-escalas-continuas.md. Función
+ *  bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md. Función
  *  pura, sin DOM: los 3 consumidores (betaDiversity/correlogram/
  *  differentialAbundance heatmap) la leen ANTES de construir su
  *  `makeColorScale()` (js/lib/colorScale.js), mismo patrón que

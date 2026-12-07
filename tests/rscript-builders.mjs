@@ -27,7 +27,7 @@ let failed = false;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (extra ? '  ' + extra : '')); if (!ok) failed = true; };
 
 function runWithData(s, exprs) {
-  const dir = mkdtempSync(join(tmpdir(), 'smart175-rbuild-'));
+  const dir = mkdtempSync(join(tmpdir(), 'bioincode-rbuild-'));
   writeFileSync(join(dir, 'script.R'), s.text);
   s.dataFiles.forEach((f) => writeFileSync(join(dir, f.filename), f.text));
   execFileSync('Rscript', ['script.R'], { cwd: dir, stdio: ['ignore', 'ignore', 'pipe'], maxBuffer: 64 << 20 });

@@ -14,7 +14,7 @@
 // los números no deberían moverse.
 //
 // OJO con `type`: el valor por defecto de vegan es "median" (mediana
-// espacial); Smart-175 implementa el centroide aritmético, así que el script
+// espacial); BioInCode implementa el centroide aritmético, así que el script
 // R pide type = "centroid" explícitamente.
 
 import { APP_ROOT, verify, tmp, done, hasR, hasRPackage } from './_shared.mjs';

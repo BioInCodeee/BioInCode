@@ -46,7 +46,7 @@ try {
   await sleep(1500);
   // el título de alfa arranca con una fuente PROPIA (monoespaciada), puesta
   // elemento a elemento: la global debe poder con ella
-  await c.ev(`localStorage.setItem('smart-175.chartStyle.alphaDiversity', JSON.stringify({ title: { font: ${JSON.stringify(MONO)} } }))`);
+  await c.ev(`localStorage.setItem('bioincode.chartStyle.alphaDiversity', JSON.stringify({ title: { font: ${JSON.stringify(MONO)} } }))`);
 
   for (const [route, , tab] of VIEWS) {
     console.log(`\n-- ${route} --`);
@@ -73,7 +73,7 @@ try {
         return { n: fams.length, allSerif: fams.length > 0 && fams.every((f) => /Georgia/.test(f)) };
       })()`);
       check('el SVG exportado lleva la fuente global en todos sus <text>', exp.allSerif, JSON.stringify(exp));
-      const stored = await c.ev(`JSON.parse(localStorage.getItem('smart-175.chartStyle.alphaDiversity') || '{}').__figureStyle`);
+      const stored = await c.ev(`JSON.parse(localStorage.getItem('bioincode.chartStyle.alphaDiversity') || '{}').__figureStyle`);
       check('se guarda en store.__figureStyle.globalFont (viaja con presets, se borra con Restablecer)', stored && stored.globalFont === SERIF, JSON.stringify(stored));
     }
   }

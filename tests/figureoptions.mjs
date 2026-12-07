@@ -1,5 +1,5 @@
 // getFigureOptions(key) + sección "Estructura" del editor (Fase 4 de
-// qiimelab-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md): orden de
+// bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md): orden de
 // categorías (G4), rango de eje manual (G4), rejilla menor (G5), mostrar/
 // ocultar rejilla y leyenda (G5/G6, motor --fig-*), posiciones predefinidas
 // de leyenda (G6). Piloto: js/lib/groupBoxplot.js (drawGroupBoxplot/
@@ -26,9 +26,9 @@ globalThis.localStorage = (() => {
 {
   const { getFigureOptions } = await import(APP_ROOT + '/js/lib/chartEditor.js');
   check('localStorage vacío -> {} sin lanzar', JSON.stringify(getFigureOptions('nope')) === '{}');
-  localStorage.setItem('smart-175.chartStyle.foo', 'esto no es JSON{{{');
+  localStorage.setItem('bioincode.chartStyle.foo', 'esto no es JSON{{{');
   check('localStorage corrupto -> {} sin lanzar', JSON.stringify(getFigureOptions('foo')) === '{}');
-  localStorage.setItem('smart-175.chartStyle.bar', JSON.stringify({ __structure: { categoryOrder: 'alpha-asc' } }));
+  localStorage.setItem('bioincode.chartStyle.bar', JSON.stringify({ __structure: { categoryOrder: 'alpha-asc' } }));
   check('lee __structure ya guardado', getFigureOptions('bar').categoryOrder === 'alpha-asc');
 }
 
@@ -97,7 +97,7 @@ try {
     const nums = [...document.querySelectorAll('.ce-cs-domain input[type=number]')];
     nums[1].value = '999'; // máximo del eje muy alto -> el rango de valores visible cambia
     nums[1].dispatchEvent(new Event('change', { bubbles: true }));
-    const raw = localStorage.getItem('smart-175.chartStyle.alphaDiversity');
+    const raw = localStorage.getItem('bioincode.chartStyle.alphaDiversity');
     return JSON.parse(raw).__structure;
   })()`);
   check('el rango de eje manual persiste en store.__structure', axisTest && axisTest.axisMax === 999, JSON.stringify(axisTest));

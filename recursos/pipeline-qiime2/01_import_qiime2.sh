@@ -46,5 +46,5 @@ qiime demux summarize \
   --o-visualization "${RES_DIR}/demux_seqs.qzv"
 
 echo "Hecho: ${RES_DIR}/demux_seqs.qza"
-echo "  · el .qzv se ve en https://view.qiime2.org o subiéndolo a Smart-175:"
+echo "  · el .qzv se ve en https://view.qiime2.org o subiéndolo a BioInCode:"
 echo "    https://bioincodeee.github.io/qiimelab/"

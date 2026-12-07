@@ -26,8 +26,8 @@ import { toDelimitedText, parseTable } from '../lib/csv.js';
 import { CATEGORICAL } from '../lib/palettes.js';
 import { reactionPlan, qpcrLayout } from '../lib/qpcrPlan.js';
 
-const STORE_KEY = 'smart-175.mapaPlaca';
-const DESIGN_KEY = 'smart-175.diseno';
+const STORE_KEY = 'bioincode.mapaPlaca';
+const DESIGN_KEY = 'bioincode.diseno';
 const FORMATS = Object.keys(PLATE_FORMATS).map(Number).sort((a, b) => a - b);
 
 // ---------------------------------------------------------------- estado ---

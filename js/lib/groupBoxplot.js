@@ -3,7 +3,7 @@
 // post-hoc (+ ajuste de p elegido en el editor) con ≥3. Componente
 // compartido por Diversidad alfa, Índices funcionales y Abundancia
 // diferencial (vista cajas) — misma figura para no reescribirla tres veces.
-// Ver Paso 2 de qiimelab-prompt-editor-fase-1-anotaciones-estadisticas.md.
+// Ver Paso 2 de bioincode-prompt-editor-fase-1-anotaciones-estadisticas.md.
 
 import { kruskalWallis, quartiles, oneWayAnova, gaussianKDE } from './stats.js';
 import { mannWhitneyU, studentT, welchT, dunnTest } from './pairwiseStats.js';
@@ -75,7 +75,7 @@ function computeSignificancePairs(groupNames, groupData, method, testOverride) {
   return { sigPairs, diagnostic, testChoice };
 }
 
-/** Orden de categorías (Paso 2/G4 de qiimelab-prompt-editor-fase-4-ejes-
+/** Orden de categorías (Paso 2/G4 de bioincode-prompt-editor-fase-4-ejes-
  *  rejilla-leyenda-lienzo.md) — 'original' (por defecto, tal como llega
  *  `groupNames`), alfabético A-Z/Z-A, o por la MEDIANA del grupo ascendente/
  *  descendente (no la media: mismo criterio robusto a outliers que ya usa
@@ -153,7 +153,7 @@ export function drawGroupBoxplot(o) {
     title, xTitle, yTitle, valueLabel,
   } = o;
   const decimals = o.valueDecimals != null ? o.valueDecimals : 3;
-  // Paso 2/G4 de qiimelab-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md
+  // Paso 2/G4 de bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md
   const structOpts = getFigureOptions(o.key);
   const groupNames = applyCategoryOrder(o.groupNames, groupData, structOpts.categoryOrder);
 
@@ -299,7 +299,7 @@ export function drawGroupBoxplot(o) {
 
   return {
     kw, W, H, ceElements, paletteSeries, statsControls: { hasMultiGroup: groupNames.length >= 3, diagnostic, testChoice },
-    // Paso 4/G4-G5-G6 (qiimelab-prompt-editor-fase-4-ejes-rejilla-leyenda-
+    // Paso 4/G4-G5-G6 (bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-
     // lienzo.md): el módulo que llama solo tiene que repartir esto en su
     // attachChartEditor({ ...figureOptions, legendPositions: ... }) — no
     // hace falta más código en cada uno de los 4 consumidores.

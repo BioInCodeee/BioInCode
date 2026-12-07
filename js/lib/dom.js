@@ -1,4 +1,4 @@
-// Utilidades DOM y SVG compartidas para Smart-175
+// Utilidades DOM y SVG compartidas para BioInCode
 
 /**
  * Escapa caracteres especiales de HTML para inserción segura en el DOM.

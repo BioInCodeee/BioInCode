@@ -95,7 +95,7 @@ export async function connect({ dark = false, theme, url = 'http://127.0.0.1:893
   if (dark) await rpc('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId);
   if (theme) {
     await rpc('Page.addScriptToEvaluateOnNewDocument', {
-      source: `try { if (location.protocol.startsWith('http') && !localStorage.getItem('smart-175.theme') && !localStorage.getItem('qiimelab.theme')) localStorage.setItem('smart-175.theme', ${JSON.stringify(theme)}); } catch (e) {}`,
+      source: `try { if (location.protocol.startsWith('http') && !localStorage.getItem('bioincode.theme') && !localStorage.getItem('qiimelab.theme')) localStorage.setItem('bioincode.theme', ${JSON.stringify(theme)}); } catch (e) {}`,
     }, sessionId);
   }
 

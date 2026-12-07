@@ -10,7 +10,7 @@ import { isValidHex } from '../paletteValidator.js';
 export function createColorScale(ctx) {
   const { T, cfg, colorScaleCfg, writeStore } = ctx;
 
-  // ---- escala de color continua (Paso 3 de qiimelab-prompt-editor-fase-3-
+  // ---- escala de color continua (Paso 3 de bioincode-prompt-editor-fase-3-
   // heatmaps-escalas-continuas.md) — igual que estadística: un cambio aquí
   // obliga a RECALCULAR el color de cada celda con js/lib/colorScale.js
   // (repintado completo, justificado a diferencia del motor --fig-*, que
@@ -123,7 +123,7 @@ export function createColorScale(ctx) {
     invertChk.addEventListener('change', () => setColorScaleValue('invert', invertChk.checked ? true : ''));
     rows.appendChild(colorScaleRow(T.csInvert, invertChk));
 
-    // ---- controles de celda (Paso 4 de qiimelab-prompt-editor-fase-3-
+    // ---- controles de celda (Paso 4 de bioincode-prompt-editor-fase-3-
     // heatmaps-escalas-continuas.md) — universales para los 3 heatmaps,
     // aunque el valor por defecto de "valor en celda" lo decide cada
     // módulo (`colorScaleCfg.defaultShowValue`: correlograma/diferencial ya

@@ -24,9 +24,9 @@ import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { markExternal } from '../lib/reportLog.js';
 import { downloadText } from '../lib/rScript.js';
 
-const STORE_KEY = 'smart-175.sanger';
+const STORE_KEY = 'bioincode.sanger';
 const LEGACY_STORE_KEY = 'qiimelab.sanger';
-const PRIMERS_STORE_KEY = 'smart-175.primers';
+const PRIMERS_STORE_KEY = 'bioincode.primers';
 const LEGACY_PRIMERS_STORE_KEY = 'qiimelab.primers';
 
 // Sin asignación previa de color base A/C/G/T en el resto de la app — se usan
@@ -180,7 +180,7 @@ export function buildOverlapData(fwdOrData, revCompSeq, consensus, opts = {}) {
   let isOverlap = colsA.length > 0 && fStart >= 0;
 
   if (!isOverlap && fwdSeq && rcSeq) {
-    // 1. Intentar ancla por semillas (modelo Sanger de Smart-175)
+    // 1. Intentar ancla por semillas (modelo Sanger de BioInCode)
     const anchor = findSeedAnchor(fwdSeq, rcSeq);
     if (anchor && anchor.reliable) {
       const dEstimate = Math.max(0, Math.min(fwdSeq.length, anchor.diagonal));

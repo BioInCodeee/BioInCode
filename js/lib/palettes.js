@@ -79,7 +79,7 @@ export function paletteColorAt(name, i, { max } = {}) {
 }
 
 // ---------------------------------------------------------------------
-// Catálogo ampliado (Fase 2, Paso 1 de qiimelab-prompt-editor-fase-2-
+// Catálogo ampliado (Fase 2, Paso 1 de bioincode-prompt-editor-fase-2-
 // paletas-relleno-series.md) — 40 paletas adicionales seleccionables desde
 // el editor de gráficos, además de las 3 de arriba (que siguen siendo LA
 // paleta por defecto: la que se usa si el usuario no toca nada). Ver

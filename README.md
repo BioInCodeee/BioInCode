@@ -1,12 +1,11 @@
-# Smart-175
+# BioInCode
 
-> **Producto: Smart-175. Repositorio: `qiimelab`, sin cambios (decisión deliberada).** "QiimeLab" es el nombre
-> heredado: ya no aparece en nada de lo que ve el usuario. El repo, la URL de GitHub Pages
-> (`bioincodeee.github.io/qiimelab/` desde el traslado del repo a `BioInCodeee` el 28 sep 2026;
-> la antigua `lucadoktor.github.io/qiimelab/` da 404), la carpeta y el `name` de `package.json` se quedan como están
-> a propósito — renombrarlos rompería enlaces y forks sin aportar nada a quien usa la app.
-> Las claves antiguas `qiimelab.*` de localStorage se migran solas a `smart-175.*` al arrancar
-> (`js/lib/storageMigration.js`).
+> **Producto: BioInCode (antes «Smart-175»; «QiimeLab» es un nombre aún anterior).** Ninguno de los dos
+> nombres antiguos aparece ya en lo que ve el usuario. El repositorio en GitHub sigue llamándose `qiimelab`
+> (URL de Pages `bioincodeee.github.io/qiimelab/`; la antigua `lucadoktor.github.io/qiimelab/` da 404) hasta que
+> se renombre en Settings → General; ver `CLAUDE.md`.
+> Las claves de localStorage de nombres anteriores (`smart-175.*`, `qiimelab.*`) se migran solas a
+> `bioincode.*` al arrancar (`js/lib/storageMigration.js`).
 
 [![verify](https://github.com/BioInCodeee/qiimelab/actions/workflows/verify.yml/badge.svg)](https://github.com/BioInCodeee/qiimelab/actions/workflows/verify.yml)
 

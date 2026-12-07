@@ -1,11 +1,11 @@
 # design-system/
 
-`smart-175/MASTER.md` lo genera el plugin **UI UX Pro Max**
+`bioincode/MASTER.md` lo genera el plugin **UI UX Pro Max**
 (github.com/nextlevelbuilder/ui-ux-pro-max-skill), 28 sep 2026:
 
 ```bash
 python3 search.py "analytics dashboard data-dense scientific research data tables charts microbiome" \
-  --design-system --persist --force -p "Smart-175" --density 6 --output-dir <raíz del repo>
+  --design-system --persist --force -p "BioInCode" --density 6 --output-dir <raíz del repo>
 ```
 
 Es la segunda consulta. La primera, «scientific bioinformatics microbiome analysis
@@ -36,7 +36,7 @@ Tras aprobarse el piloto de la portada, v2 se aplica a toda la app:
 - `data-ds="v2"` en `<body>` (index.html y el HTML autocontenido del informe).
 - Tema **oscuro por defecto** sin preferencia guardada, aunque el SO pida claro
   (`js/lib/theme.js`); «Automático» sigue disponible y ahora se guarda.
-- Encabezado de identidad: wordmark «Smart-175» (Fira Sans 700, azul de marca)
+- Encabezado de identidad: wordmark «BioInCode» (Fira Sans 700, azul de marca)
   + el motivo de siempre (dendrograma + nube PCoA, `js/lib/motif.js`) —
   `js/lib/brand.js`. El mismo wordmark en barra lateral, cajón móvil y pie.
 - Colores de estado como texto: nunca `--good`/`--warning` a secas; sus tonos

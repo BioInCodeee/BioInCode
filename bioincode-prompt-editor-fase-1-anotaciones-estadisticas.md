@@ -1,6 +1,6 @@
 # Prompt Fase 1: anotaciones estadísticas — asteriscos ⇄ p-valor, corchetes por pares
 
-> Continúa la Fase 0 (`qiimelab-prompt-editor-fase-0-fundamentos.md`) —
+> Continúa la Fase 0 (`bioincode-prompt-editor-fase-0-fundamentos.md`) —
 > **requiere que `js/lib/pairwiseStats.js` y el formateador de p ya existan y
 > tengan tests en verde**. Contexto completo:
 > `Claude outputs/estudio-editor-graficas-nivel-biorender.md` (sección 4.3) y
@@ -79,7 +79,7 @@ múltiples:
   alternativas).
 
 Persistir en `store.__stats` (mismo objeto `store` de siempre,
-`localStorage['smart-175.chartStyle.' + key]`).
+`localStorage['bioincode.chartStyle.' + key]`).
 
 ## Paso 4 — `js/modules/microbialCounts.js`: letras ⇄ corchetes ⇄ p
 

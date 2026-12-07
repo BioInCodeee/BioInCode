@@ -196,7 +196,7 @@ console.log('\n--- 9. Motor de Diluciones (C1 × V1 = C2 × V2) ---');
   check('Detección de dilución inválida (C2 > C1): isValidDilution=false', dilInvalid.ok && dilInvalid.isValidDilution === false);
 }
 
-console.log('\n--- 10. Integración en el Enrutador y Shell de Smart-175 ---');
+console.log('\n--- 10. Integración en el Enrutador y Shell de BioInCode ---');
 {
   const calcRoute = ROUTES.find(r => r.id === 'calculadora');
   check('Ruta "calculadora" registrada en ROUTES de shell.js', !!calcRoute);

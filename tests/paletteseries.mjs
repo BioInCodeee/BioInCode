@@ -1,6 +1,6 @@
 // Editor de gráficos — Fase 2 ("relleno de serie": paletas ampliadas,
 // opacidad, degradado, patrón, borde independiente), ver
-// qiimelab-prompt-editor-fase-2-paletas-relleno-series.md. Verificación en
+// bioincode-prompt-editor-fase-2-paletas-relleno-series.md. Verificación en
 // Chrome real (no el mock DOM de tests/charteditor.mjs): necesita <svg>
 // real, getComputedStyle real y <defs>/<pattern>/<linearGradient> reales.
 //
@@ -81,7 +81,7 @@ try {
     JSON.stringify(after) === JSON.stringify(okabeHexes), 'antes=' + JSON.stringify(before) + ' después=' + JSON.stringify(after));
 
   const persistedChoice = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.taxaBarplot');
+    const raw = localStorage.getItem('bioincode.chartStyle.taxaBarplot');
     const s = raw ? JSON.parse(raw) : null;
     return s ? { choice: s.__paletteChoice, s0: s.__palette && s.__palette.s0 } : null;
   })()`);
@@ -116,7 +116,7 @@ try {
   check('mover el slider a 40% escribe fill-opacity:0.4 en el nodo', opacityApplied.fillOpacity === '0.4', JSON.stringify(opacityApplied));
 
   const opacityPersisted = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.taxaBarplot');
+    const raw = localStorage.getItem('bioincode.chartStyle.taxaBarplot');
     const s = JSON.parse(raw);
     return { opacity: s.__palette.s0.opacity, colorStillThere: s.__palette.s0.color };
   })()`);
@@ -128,7 +128,7 @@ try {
     const range = document.querySelector('.ce-pal-opacity input[type=range]');
     range.value = '100';
     range.dispatchEvent(new Event('change', { bubbles: true }));
-    const raw = localStorage.getItem('smart-175.chartStyle.taxaBarplot');
+    const raw = localStorage.getItem('bioincode.chartStyle.taxaBarplot');
     const s = JSON.parse(raw);
     return { hasOpacityKey: 'opacity' in (s.__palette.s0 || {}), fillOpacity: getComputedStyle(document.querySelector('[data-ce-series-fill="s0"]')).fillOpacity };
   })()`);
@@ -234,7 +234,7 @@ try {
     borderSetup.tag === 'rect' && borderSetup.rx === '8px', JSON.stringify(borderSetup));
 
   const borderPersisted = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.taxaBarplot');
+    const raw = localStorage.getItem('bioincode.chartStyle.taxaBarplot');
     const s = JSON.parse(raw);
     return s.__palette.s0.border;
   })()`);

@@ -7,7 +7,7 @@
 export function createStats(ctx) {
   const { T, cfg, statsControls, writeStore } = ctx;
 
-  // ---- significación estadística (Paso 3 de qiimelab-prompt-editor-fase-1-
+  // ---- significación estadística (Paso 3 de bioincode-prompt-editor-fase-1-
   // anotaciones-estadisticas.md) — a diferencia de estilo/paleta/geometría,
   // un cambio aquí obliga a RECALCULAR qué pares son significativos (no solo
   // repintar), así que se resuelve entero en cfg.onStatsChange (mismo

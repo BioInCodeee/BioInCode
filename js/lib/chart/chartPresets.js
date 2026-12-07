@@ -5,13 +5,13 @@
 // Parte del editor de figuras troceado desde js/lib/chartEditor.js (Fase 0b,
 // sin cambios de comportamiento). Reparto y patrón `ctx`: js/lib/chart/chartEditor.js.
 
-// ---- Presets (Fase 6, Paso 1 y 3 de qiimelab-prompt-editor-fase-6-
+// ---- Presets (Fase 6, Paso 1 y 3 de bioincode-prompt-editor-fase-6-
 // presets-style-match-export-revista.md): un preset es "una foto del
 // store" -- el mismo objeto que ya se guarda en
-// localStorage['smart-175.chartStyle.'+key], más name/seriesOrder. Se
+// localStorage['bioincode.chartStyle.'+key], más name/seriesOrder. Se
 // guardan en una clave APARTE, compartida entre TODAS las gráficas (no
 // por `key`), porque un preset debe poder aplicarse a cualquier gráfico. */
-const PRESETS_LSKEY = 'smart-175.chartPresets';
+const PRESETS_LSKEY = 'bioincode.chartPresets';
 
 /** Función pura, sin DOM -- mismo patrón que getPaletteOverrides/etc. */
 export function readPresets() {

@@ -12,7 +12,7 @@ import { NS } from './chartStyles.js';
 /**
  * Sanitiza nombres de archivo para descargas de figuras científicas.
  */
-export function sanitizeFilename(filename, defaultName = 'smart175_figura') {
+export function sanitizeFilename(filename, defaultName = 'bioincode_figura') {
   if (!filename || typeof filename !== 'string') return defaultName;
   let name = filename.trim().replace(/\.(svg|png)$/i, '');
   const clean = name.replace(/[^a-z0-9_\u00C0-\u024F-]+/gi, '_').replace(/^_+|_+$/g, '');
@@ -132,15 +132,15 @@ export function serializeSvg(svgEl) {
  * Exporta un elemento SVG a archivo vectorial .svg con descarga automática en el navegador.
  *
  * @param {SVGElement} svgEl - Elemento SVG a exportar
- * @param {string} [filename='smart175_figura'] - Nombre de archivo
+ * @param {string} [filename='bioincode_figura'] - Nombre de archivo
  * @returns {{ str: string, filename: string, blob: Blob|null }}
  */
-export function exportSvg(svgEl, filename = 'smart175_figura') {
+export function exportSvg(svgEl, filename = 'bioincode_figura') {
   if (!svgEl) {
     throw new Error('No SVG element provided for exportSvg');
   }
   const str = serializeSvg(svgEl);
-  const downloadName = sanitizeFilename(filename, 'smart175_figura') + '.svg';
+  const downloadName = sanitizeFilename(filename, 'bioincode_figura') + '.svg';
   let blob = null;
 
   try {
@@ -172,11 +172,11 @@ export function exportSvg(svgEl, filename = 'smart175_figura') {
  * renderizando en un <canvas> escalado en memoria con fondo blanco sólido (#ffffff).
  *
  * @param {SVGElement} svgEl - Elemento SVG a exportar
- * @param {string} [filename='smart175_figura'] - Nombre de archivo
+ * @param {string} [filename='bioincode_figura'] - Nombre de archivo
  * @param {number} [scale=4] - Factor de escala para 300+ dpi (por defecto 4x)
  * @returns {Promise<{ canvas: HTMLCanvasElement, dataUrl: string, filename: string, width: number, height: number, scale: number }>}
  */
-export function exportPng(svgEl, filename = 'smart175_figura', scale = 4) {
+export function exportPng(svgEl, filename = 'bioincode_figura', scale = 4) {
   return new Promise((resolve, reject) => {
     try {
       if (!svgEl) {
@@ -206,7 +206,7 @@ export function exportPng(svgEl, filename = 'smart175_figura', scale = 4) {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      const downloadName = sanitizeFilename(filename, 'smart175_figura') + '.png';
+      const downloadName = sanitizeFilename(filename, 'bioincode_figura') + '.png';
       const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
       const url = (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
         ? URL.createObjectURL(blob)
@@ -277,11 +277,11 @@ export function createExport(ctx) {
   const { T, filename, svg, writeStoreDebounced } = ctx;
 
   // ---- exportar SVG/PNG/TIFF vía js/lib/figureExport.js (Paso 3 de
-  // qiimelab-prompt-editor-fase-0-fundamentos.md): siempre en esquema claro
+  // bioincode-prompt-editor-fase-0-fundamentos.md): siempre en esquema claro
   // y sin var()/color() residual, con independencia del tema activo. SVG es
   // síncrono (solo serialización DOM); PNG/TIFF son async (decodifican la
   // figura en un <canvas> antes de poder leer sus bytes).
-  function downloadFilename(ext) { return sanitizeFilename(filename, 'smart175_figura') + '.' + ext; }
+  function downloadFilename(ext) { return sanitizeFilename(filename, 'bioincode_figura') + '.' + ext; }
 
   function triggerDownload(data, mime, name) {
     try {

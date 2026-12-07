@@ -1,4 +1,4 @@
-// Identidad de marca: el wordmark «Smart-175» y el encabezado de la portada.
+// Identidad de marca: el wordmark «BioInCode» y el encabezado de la portada.
 // Un solo sitio para el nombre y su tratamiento tipográfico (Fira Sans 700 en
 // el azul de marca, clase .ql-wordmark en css/components.css): lo usan la
 // portada (grande, con el motivo detrás), la barra lateral, la barra superior
@@ -12,7 +12,7 @@
 
 import { domainMotif } from './motif.js';
 
-export const BRAND_NAME = 'Smart-175';
+export const BRAND_NAME = 'BioInCode';
 
 /** HTML del wordmark. `cls` añade clases (p. ej. el tamaño de la portada). */
 export function wordmarkHtml(cls = '') {

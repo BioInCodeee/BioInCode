@@ -4,7 +4,7 @@
 // usuario ha ejecutado de verdad en esta sesión: cada vez que sale de un
 // módulo de análisis, app.js guarda una instantánea de lo que había en
 // pantalla (js/lib/reportLog.js). El informe ensambla esas instantáneas:
-//   · portada: datos cargados, fecha, versión de Smart-175
+//   · portada: datos cargados, fecha, versión de BioInCode
 //   · Métodos: methodsText() (js/lib/methodsText.js) tal cual, para los
 //     módulos incluidos
 //   · Resultados: por módulo, sus avisos de equivalencia (methodNoticeHtml de
@@ -179,14 +179,14 @@ async function buildReport(snaps, includeMethods) {
 
   // ---- portada ----
   const cover = el('section', 'ql-report-cover');
-  cover.appendChild(el('p', 'ql-report-brand', 'Smart-175'));
+  cover.appendChild(el('p', 'ql-report-brand', 'BioInCode'));
   cover.appendChild(el('h1', 'ql-report-title', t('informe.docTitle')));
   const meta = el('dl', 'ql-report-meta');
   const addMeta = (k, v) => { if (!v) return; meta.appendChild(el('dt', null, k)); meta.appendChild(el('dd', null, v)); };
   addMeta(t('informe.coverDataset'), datasetLabel());
   addMeta(t('informe.coverAuthor'), getProfileName());
   addMeta(t('informe.coverDate'), dateStr);
-  addMeta(t('informe.coverVersion'), 'Smart-175 ' + APP_VERSION);
+  addMeta(t('informe.coverVersion'), 'BioInCode ' + APP_VERSION);
   addMeta(t('informe.coverLang'), (LANGS.find((l) => l.code === lang) || {}).label || lang);
   cover.appendChild(meta);
   cover.appendChild(el('h2', 'ql-report-toc-title', t('informe.coverContents')));
@@ -363,7 +363,7 @@ export function render(container) {
     htmlBtn.addEventListener('click', async () => {
       htmlBtn.disabled = true;
       const html = await buildStandaloneHtml(report, getLang());
-      download('informe-smart-175-' + dateStr + '.html', html, 'text/html;charset=utf-8');
+      download('informe-bioincode-' + dateStr + '.html', html, 'text/html;charset=utf-8');
       htmlBtn.disabled = false;
     });
     actions.appendChild(printBtn);

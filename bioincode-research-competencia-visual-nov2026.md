@@ -1,9 +1,9 @@
 # Cómo se ven las apps parecidas en 2026 — research visual/UX (16 nov 2026)
 
-Tercera pasada de research. Las dos anteriores: `qiimelab-analisis-competencia.md`
+Tercera pasada de research. Las dos anteriores: `bioincode-analisis-competencia.md`
 (sep 2026, MicrobiomeAnalyst/q2view/Qiita — todo su "quick wins" ya está hecho:
 rarefacción, carga nativa `.qza`, informe exportable, RDA/CCA, PCoA 3D) y
-`qiimelab-mejoras-research-nov2026.md` (14 nov, colonias/heat-tree/STORMS/WASM).
+`bioincode-mejoras-research-nov2026.md` (14 nov, colonias/heat-tree/STORMS/WASM).
 Esta es distinta: **no pregunta qué funciones faltan, sino cómo se ven y se
 sienten las herramientas comparables en 2026**, y qué patrones visuales/UX
 merece adoptar Smart-175. Verificación en vivo de webs el 16 nov 2026.
@@ -27,7 +27,7 @@ la pasada visual sino piezas nuevas de producto:
 - Últimos sitios pre-Agar (favicon, icono maskable, política de privacidad) —
   hechos en `14df050` ("lo último que seguía en azul").
 
-Lo que queda del sistema de diseño, según `design-system/smart-175/AGAR.md`
+Lo que queda del sistema de diseño, según `design-system/bioincode/AGAR.md`
 §"Lo que falta", todo nuevo (no es retoque del cromado):
 
 1. **Mascota (Tardi)** con sus seis estados + «modo sobrio»: no implementada.

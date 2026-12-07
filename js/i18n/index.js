@@ -20,7 +20,7 @@ import it from './it.js';
 import de from './de.js';
 import zh from './zh.js';
 
-const STORAGE_KEY = 'smart-175.lang';
+const STORAGE_KEY = 'bioincode.lang';
 const DEFAULT_LANG = 'es';
 
 // Autónimos (el nombre de cada idioma en ese mismo idioma), sin banderas.

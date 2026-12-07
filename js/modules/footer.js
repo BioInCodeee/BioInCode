@@ -15,7 +15,6 @@ export function renderFooter(el) {
     '<div class="ql-footer-inner">' +
     wordmarkHtml('ql-footer-brand') +
     '<span class="ql-footer-sep" aria-hidden="true">·</span>' +
-    '<span class="ql-footer-by">' + t('footer.by') + ' <strong>BioInCode</strong></span>' +
     '<a class="ql-footer-link" href="mailto:' + CONTACT + '">' + CONTACT + '</a>' +
     '<a class="ql-footer-link" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + t('footer.source') + '</a>' +
     '</div>';

@@ -68,7 +68,7 @@ try {
   })()`);
   await sleep(500);
   const persisted = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.alphaDiversity');
+    const raw = localStorage.getItem('bioincode.chartStyle.alphaDiversity');
     const store = raw ? JSON.parse(raw) : null;
     return { testOverride: store && store.__stats && store.__stats.testOverride };
   })()`);
@@ -83,7 +83,7 @@ try {
   })()`);
   await sleep(500);
   const cleared = await c.ev(`(() => {
-    const raw = localStorage.getItem('smart-175.chartStyle.alphaDiversity');
+    const raw = localStorage.getItem('bioincode.chartStyle.alphaDiversity');
     const store = raw ? JSON.parse(raw) : null;
     return { hasOverrideKey: !!(store && store.__stats && ('testOverride' in store.__stats)) };
   })()`);

@@ -3,7 +3,7 @@
 // sin contraseñas, sin backend, sin telemetría. Si no lo rellena, la app
 // funciona exactamente igual. Se usa nada más para un "Hola, X" discreto.
 
-const KEY = 'smart-175.profileName';
+const KEY = 'bioincode.profileName';
 const LEGACY_KEY = 'qiimelab.profileName';
 const MAX = 40;
 const listeners = new Set();

@@ -24,7 +24,7 @@ import { token } from '../lib/dom.js';
 import { toDelimitedText } from '../lib/csv.js';
 import { suggestRoi, toGrayscale } from '../lib/colonyCount.js';
 
-const STORE_KEY = 'smart-175.antagonismo';
+const STORE_KEY = 'bioincode.antagonismo';
 const CANVAS_MAX = 640;
 
 function defaultState() {

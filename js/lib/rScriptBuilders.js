@@ -106,7 +106,7 @@ export function alphaScript(o) {
   const params = [
     ['Métrica', o.metricName + (idx ? ' (' + idx.label + ', calculada a partir de la tabla de conteos)' : ' (valores tal como vienen en el archivo cargado)')],
     ['Agrupación', 'columna "' + o.groupCol + '" de los metadatos (' + k + ' grupos, ' + o.rows.length + ' muestras)'],
-    ['Test por pares', TEST_NAME[test] + (o.overridden ? ' — elegido a mano en Smart-175' : ' — elegido automáticamente')],
+    ['Test por pares', TEST_NAME[test] + (o.overridden ? ' — elegido a mano en BioInCode' : ' — elegido automáticamente')],
   ];
   if (test === 'kruskal-dunn') params.push(['Ajuste por comparaciones múltiples', o.adjust]);
   params.push(['Nivel de significancia', String(o.threshold)]);
@@ -114,8 +114,8 @@ export function alphaScript(o) {
   const header = rHeader({
     title: 'Diversidad alfa: ' + o.metricName + ' por "' + o.groupCol + '"',
     what: (idx ? 'Calcula el índice ' + idx.label + ' de cada muestra a partir de la tabla de conteos y compara sus valores'
-      : 'Compara los valores de "' + o.metricName + '"') + ' entre los grupos de "' + o.groupCol + '": elige el test como Smart-175 (según la normalidad, Shapiro-Wilk, y la homogeneidad de varianzas, ' +
-      'Levene), hace la prueba global que Smart-175 muestra en el cuadro de estadística y después las comparaciones ' +
+      : 'Compara los valores de "' + o.metricName + '"') + ' entre los grupos de "' + o.groupCol + '": elige el test como BioInCode (según la normalidad, Shapiro-Wilk, y la homogeneidad de varianzas, ' +
+      'Levene), hace la prueba global que BioInCode muestra en el cuadro de estadística y después las comparaciones ' +
       'por pares de los corchetes del gráfico.',
     functions, methodIds, params,
   });
@@ -139,7 +139,7 @@ export function alphaScript(o) {
       '# Las muestras donde el índice no está definido (p. ej. Pielou con un solo taxón) se descartan\n' +
       'datos <- datos[is.finite(datos$valor), ]');
   } else {
-    parts.push(rComment('Los valores de "' + o.metricName + '" vienen tal cual del archivo que cargaste en Smart-175 ' +
+    parts.push(rComment('Los valores de "' + o.metricName + '" vienen tal cual del archivo que cargaste en BioInCode ' +
       '(p. ej. la salida de QIIME 2), así que aquí no se recalculan: el script solo repite la estadística.'));
     parts.push(rTable('datos', [
       { name: 'muestra', values: o.rows.map((r) => r.sampleId), type: 'str' },
@@ -147,13 +147,13 @@ export function alphaScript(o) {
       { name: 'valor', values: o.rows.map((r) => r.value), type: 'num' },
     ], { file: 'alfa_' + safeName(o.metricName) + '.tsv', what: 'Valor de "' + o.metricName + '" y grupo de cada muestra' }));
   }
-  parts.push('\n# Mismo orden de grupos que en el gráfico de Smart-175\n' +
+  parts.push('\n# Mismo orden de grupos que en el gráfico de BioInCode\n' +
     'datos$grupo <- factor(datos$grupo, levels = ' + rVec(o.groupOrder, 'str') + ')\n' +
     'nivel_significancia <- ' + rNum(o.threshold) + '\n' +
     'print(table(datos$grupo))');
 
   parts.push(rSection('2. Elección automática del test'));
-  parts.push(rComment('Mismo árbol de decisión que Smart-175: si algún grupo no es normal (Shapiro-Wilk, p ≤ 0,05) ' +
+  parts.push(rComment('Mismo árbol de decisión que BioInCode: si algún grupo no es normal (Shapiro-Wilk, p ≤ 0,05) ' +
     'o no tiene al menos 3 valores para comprobarlo → test no paramétrico; si todos son normales pero las varianzas ' +
     'difieren (Levene/Brown-Forsythe, p ≤ 0,05) → versión de Welch; si no → test paramétrico clásico.'));
   parts.push([
@@ -179,9 +179,9 @@ export function alphaScript(o) {
     'cat("Levene (Brown-Forsythe) p =", signif(levene_p, 4), "\\n")',
     'cat("Test recomendado:", test_recomendado, "\\n")',
     'test_usado <- ' + rStr(TEST_R[test]) + (o.overridden
-      ? '  # elegido a mano en Smart-175 (puede no coincidir con el recomendado)'
-      : '  # el que eligió Smart-175 automáticamente'),
-    o.overridden ? '' : 'if (test_recomendado != test_usado) warning("El test recomendado en R no coincide con el que eligió Smart-175")',
+      ? '  # elegido a mano en BioInCode (puede no coincidir con el recomendado)'
+      : '  # el que eligió BioInCode automáticamente'),
+    o.overridden ? '' : 'if (test_recomendado != test_usado) warning("El test recomendado en R no coincide con el que eligió BioInCode")',
   ].filter(Boolean).join('\n'));
 
   parts.push(rSection('3. Prueba global: ¿hay alguna diferencia entre grupos?'));
@@ -191,7 +191,7 @@ export function alphaScript(o) {
       '# con 2 grupos la prueba global y la comparación por pares son la misma',
       'x <- por_grupo[[1]]',
       'y <- por_grupo[[2]]',
-      test === 'mannwhitney' ? '# con pocos datos y sin empates R usa el p exacto; si no, la aproximación normal (igual que Smart-175)' : '',
+      test === 'mannwhitney' ? '# con pocos datos y sin empates R usa el p exacto; si no, la aproximación normal (igual que BioInCode)' : '',
       'global <- ' + call,
       'print(global)',
     ].filter(Boolean).join('\n'));
@@ -256,7 +256,7 @@ export function alphaScript(o) {
   parts.push(rSection('5. Gráfico rápido (opcional)'));
   parts.push('boxplot(valor ~ grupo, data = datos, las = 2, xlab = "", ylab = ' + rStr(o.metricName) + ',\n' +
     '        main = ' + rStr(o.metricName + ' por ' + o.groupCol) + ')\nstripchart(valor ~ grupo, data = datos, vertical = TRUE, add = TRUE, pch = 16, method = "jitter")');
-  return assembleScript('smart175_alfa_' + safeName(o.metricName) + '.R', parts);
+  return assembleScript('bioincode_alfa_' + safeName(o.metricName) + '.R', parts);
 }
 
 // --------------------------------------------------------------------------
@@ -273,7 +273,7 @@ export function permanovaScript(o) {
     title: 'PERMANOVA + PERMDISP: ' + o.metricName + ' ~ "' + o.groupCol + '"',
     what: 'Comprueba si la composición de las comunidades (resumida en la matriz de distancias "' + o.metricName +
       '") difiere entre los grupos de "' + o.groupCol + '", y si los grupos se dispersan por igual alrededor ' +
-      'de su propio centro. Son las dos tablas de la página de diversidad beta de Smart-175: PERMANOVA ' +
+      'de su propio centro. Son las dos tablas de la página de diversidad beta de BioInCode: PERMANOVA ' +
       '(gl, sumas de cuadrados, R², pseudo-F y p por permutaciones) y PERMDISP (F y p sobre las distancias ' +
       'al centroide). Hay que leerlas juntas: ver la nota del final.',
     functions: [
@@ -285,11 +285,11 @@ export function permanovaScript(o) {
       ['Matriz de distancias', o.metricName + ' (' + n + ' muestras)'],
       ['Agrupación', 'columna "' + o.groupCol + '" de los metadatos' + (o.nDropped ? ' (' + o.nDropped + ' muestras sin valor en esa columna se han quitado, igual que en la app)' : '')],
       ['Permutaciones', String(o.permutations)],
-      ['Semilla', String(o.seed) + ' (la misma que usa Smart-175)'],
+      ['Semilla', String(o.seed) + ' (la misma que usa BioInCode)'],
     ],
     notes: ['Sobre el p-valor: sale de permutaciones al azar. La semilla fija hace que R dé siempre el mismo p, ' +
       'pero el generador de números aleatorios de R no es el del navegador, así que el p puede diferir ligeramente ' +
-      'del de Smart-175 (es el error propio de estimar un p por permutaciones, que se reduce al usar más). Los grados ' +
+      'del de BioInCode (es el error propio de estimar un p por permutaciones, que se reduce al usar más). Los grados ' +
       'de libertad, las sumas de cuadrados, R² y el pseudo-F no dependen del azar y deben coincidir exactamente.'],
   });
   const parts = [header, rPackages(['vegan']), rSection('1. Datos')];
@@ -315,8 +315,8 @@ export function permanovaScript(o) {
   parts.push(rComment('PERMANOVA es sensible a la dispersión: si los grupos difieren mucho en su ' +
     'variabilidad interna, un p significativo puede deberse a eso y no a un cambio de "centro". ' +
     'PERMDISP (Anderson 2006) es la comprobación que falta, y es la segunda tabla de la página de ' +
-    'diversidad beta de Smart-175.\n' +
-    'OJO con type: el valor por defecto de vegan es "median" (mediana espacial). Smart-175 usa el ' +
+    'diversidad beta de BioInCode.\n' +
+    'OJO con type: el valor por defecto de vegan es "median" (mediana espacial). BioInCode usa el ' +
     'centroide aritmético, así que para reproducir sus números hay que pedir type = "centroid".') +
     '\nset.seed(' + o.seed + ')\n' +
     'disp <- betadisper(as.dist(D), metadatos$grupo, type = "centroid")\n' +
@@ -336,7 +336,7 @@ export function permanovaScript(o) {
     'PERMANOVA no significativo + PERMDISP significativo → mismo centro, distinta variabilidad interna ' +
     '(resultado interpretable por sí mismo).\n' +
     'Ninguno significativo → no hay evidencia de diferencia ni en centro ni en dispersión.'));
-  return assembleScript('smart175_permanova_' + safeName(o.metricName) + '.R', parts);
+  return assembleScript('bioincode_permanova_' + safeName(o.metricName) + '.R', parts);
 }
 
 // --------------------------------------------------------------------------
@@ -364,12 +364,12 @@ export function constrainedScript(o) {
     'vegan::' + fn + ' — ' + (o.method === 'cca' ? 'análisis de correspondencias canónico (ter Braak 1986)' : 'análisis de redundancia (Legendre & Legendre, §11.1)'),
   ];
   if (o.method === 'rda' && o.hellinger) functions.push('vegan::decostand(method = "hellinger") — transformación de Hellinger');
-  functions.push('stats::cor — correlación de cada variable explicativa con los ejes (las flechas del biplot de Smart-175)');
+  functions.push('stats::cor — correlación de cada variable explicativa con los ejes (las flechas del biplot de BioInCode)');
   const header = rHeader({
     title: M + ' (ordenación restringida)',
     what: 'Ordenación restringida de la abundancia relativa de los ' + o.taxa.length + ' taxones más abundantes por las ' +
       'variables de metadatos elegidas: cuánta variación explican (autovalores y % de cada eje), las coordenadas de ' +
-      'cada muestra y la correlación de cada variable con los ejes, tal como las muestra Smart-175 en la pestaña RDA/CCA.',
+      'cada muestra y la correlación de cada variable con los ejes, tal como las muestra BioInCode en la pestaña RDA/CCA.',
     functions,
     methodIds: [o.method],
     params: [
@@ -378,8 +378,8 @@ export function constrainedScript(o) {
       ['Variables explicativas', o.vars.map((v) => v.name + (v.type === 'cat' ? ' (categórica)' : ' (numérica)')).join(', ')],
       ['Muestras', o.sampleIds.length + (o.nDropped ? ' (' + o.nDropped + ' sin dato en alguna variable se han quitado, igual que en la app)' : '')],
     ],
-    notes: ['Sobre las coordenadas: el signo de cada eje es arbitrario en cualquier ordenación (R y Smart-175 pueden ' +
-      'devolver el mismo eje "dado la vuelta"; es la misma solución reflejada). Smart-175 dibuja la proyección directa de ' +
+    notes: ['Sobre las coordenadas: el signo de cada eje es arbitrario en cualquier ordenación (R y BioInCode pueden ' +
+      'devolver el mismo eje "dado la vuelta"; es la misma solución reflejada). BioInCode dibuja la proyección directa de ' +
       'los datos sobre cada eje y las flechas como correlaciones; plot() de vegan usa otro escalado ("scaling = 2"), ' +
       'así que su dibujo tiene otras proporciones pero los ejes y los autovalores son los mismos.'],
   });
@@ -398,7 +398,7 @@ export function constrainedScript(o) {
   }
   lines.push('X <- explicativas[, -1, drop = FALSE]');
   cats.forEach((v) => {
-    lines.push('# categórica: el primer nivel es la referencia (igual que en Smart-175)',
+    lines.push('# categórica: el primer nivel es la referencia (igual que en BioInCode)',
       'X[[' + rStr(v.name) + ']] <- factor(X[[' + rStr(v.name) + ']], levels = ' + rVec(v.levels, 'str') + ')');
   });
   parts.push(lines.join('\n'));
@@ -414,11 +414,11 @@ export function constrainedScript(o) {
   parts.push(rSection('3. Coordenadas de las muestras y flechas de las variables'));
   parts.push(o.method === 'cca'
     ? '# Proyección de la tabla de residuos de chi-cuadrado sobre cada eje (autovectores\n' +
-      '# normalizados a longitud 1): las mismas coordenadas que la tabla de Smart-175\n' +
+      '# normalizados a longitud 1): las mismas coordenadas que la tabla de BioInCode\n' +
       'ejes <- sweep(modelo$CCA$v[, 1:n_ejes, drop = FALSE], 1, sqrt(modelo$colsum), "*")\n' +
       'sitios <- ordiYbar(modelo, "initial") %*% ejes'
     : '# Proyección de los datos centrados sobre cada eje: las mismas coordenadas que la\n' +
-      '# tabla de Smart-175\n' +
+      '# tabla de BioInCode\n' +
       'sitios <- scale(Y, center = TRUE, scale = FALSE) %*% modelo$CCA$v[, 1:n_ejes, drop = FALSE]');
   parts.push('print(round(sitios, 4))\n\n' +
     '# Flechas: correlación de Pearson de cada variable (las categóricas como 0/1 por nivel,\n' +
@@ -428,7 +428,7 @@ export function constrainedScript(o) {
     'correlaciones <- cor(Xd, sitios)\nprint(round(correlaciones, 3))');
   parts.push(rSection('4. Biplot de vegan (opcional)'));
   parts.push('plot(modelo, scaling = 2, display = c("sites", "bp"), main = ' + rStr(M) + ')');
-  return assembleScript('smart175_' + o.method + '.R', parts);
+  return assembleScript('bioincode_' + o.method + '.R', parts);
 }
 
 // --------------------------------------------------------------------------
@@ -444,7 +444,7 @@ export function correlogramScript(o) {
   const methodIds = o.methods.slice();
   const header = rHeader({
     title: 'Correlograma (' + o.methods.map((m) => NAME[m]).join(' + ') + ')',
-    what: 'Correlación entre cada pareja de las ' + o.vars.length + ' variables elegidas en el correlograma de Smart-175 ' +
+    what: 'Correlación entre cada pareja de las ' + o.vars.length + ' variables elegidas en el correlograma de BioInCode ' +
       '(r, p y nº de muestras con dato en las dos variables), ordenadas de mayor a menor |r| como la tabla de la app.',
     functions: ['stats::cor.test — correlación y su p-valor para cada pareja de variables'],
     methodIds,
@@ -456,7 +456,7 @@ export function correlogramScript(o) {
         ? [['Aristas de la red', '|r| ≥ ' + o.rMin + ' y p ≤ ' + o.threshold]]
         : [['Nivel de significancia (asteriscos de la matriz)', String(o.threshold)]]),
     ],
-    notes: o.methods.includes('spearman') ? ['Spearman: Smart-175 calcula el p con la aproximación t (Pearson sobre los rangos), ' +
+    notes: o.methods.includes('spearman') ? ['Spearman: BioInCode calcula el p con la aproximación t (Pearson sobre los rangos), ' +
       'que es lo que hace cor.test(..., method = "spearman", exact = FALSE). Con exact = TRUE, R usaría el p exacto ' +
       'para muestras pequeñas sin empates y podría diferir un poco.'] : [],
   });
@@ -489,9 +489,9 @@ export function correlogramScript(o) {
     'resultados <- correlacion_por_pares(variables, ' + rStr(o.methods[0]) + ')',
     o.methods[1] ? 'resultados$r_' + o.methods[1] + ' <- correlacion_por_pares(variables, ' + rStr(o.methods[1]) + ')$r' : '',
     'resultados$significativa <- !is.na(resultados$p) & resultados$p <= nivel_significancia',
-    o.rMin != null ? '# aristas de la vista "Red" de Smart-175: |r| mínimo y p máximo\nr_minimo <- ' + rNum(o.rMin) +
+    o.rMin != null ? '# aristas de la vista "Red" de BioInCode: |r| mínimo y p máximo\nr_minimo <- ' + rNum(o.rMin) +
       '\nresultados$arista_en_red <- resultados$significativa & abs(resultados$r) >= r_minimo' : '',
-    '# mismo orden que la tabla de Smart-175: de mayor a menor |r|',
+    '# mismo orden que la tabla de BioInCode: de mayor a menor |r|',
     'resultados <- resultados[order(-abs(resultados$r)), ]',
     'print(resultados, digits = 4, row.names = FALSE)',
   ].filter(Boolean).join('\n'));
@@ -500,7 +500,7 @@ export function correlogramScript(o) {
     'for (i in seq_len(nrow(resultados))) {\n' +
     '  a <- match(resultados$variable_a[i], names(variables)); b <- match(resultados$variable_b[i], names(variables))\n' +
     '  matriz_r[a, b] <- matriz_r[b, a] <- resultados$r[i]\n}\nprint(round(matriz_r, 3))');
-  return assembleScript('smart175_correlograma_' + o.methods[0] + '.R', parts);
+  return assembleScript('bioincode_correlograma_' + o.methods[0] + '.R', parts);
 }
 
 // --------------------------------------------------------------------------
@@ -517,57 +517,57 @@ export function phyloScript(o) {
   const functions = [
     'ape::dist.dna(model = "' + (jc ? 'JC69' : 'raw') + '", pairwise.deletion = TRUE) — matriz de distancias',
     'ape::nj — árbol por Neighbor-Joining (Saitou & Nei 1987)',
-    'ape::dist.topo y ape::cophenetic.phylo — comparación con el árbol de Smart-175',
+    'ape::dist.topo y ape::cophenetic.phylo — comparación con el árbol de BioInCode',
   ];
   if (o.rooting === 'reference') functions.push('ape::root — enraizado en la secuencia de referencia');
   if (o.rooting === 'midpoint') functions.push('phangorn::midpoint — enraizado en el punto medio (opcional: solo si tienes phangorn)');
   const header = rHeader({
     title: 'Árbol filogenético (Neighbor-Joining)',
-    what: 'Parte del alineamiento múltiple que hizo Smart-175, calcula la matriz de distancias ' +
+    what: 'Parte del alineamiento múltiple que hizo BioInCode, calcula la matriz de distancias ' +
       (jc ? 'con la corrección de Jukes-Cantor (JC69)' : 'p (proporción de sitios distintos)') +
-      ' y construye el árbol por Neighbor-Joining con ape. Al final lo compara con el árbol que dibuja Smart-175.',
+      ' y construye el árbol por Neighbor-Joining con ape. Al final lo compara con el árbol que dibuja BioInCode.',
     functions,
     methodIds: ['nj', 'msa-progressive'],
     params: [
       ['Secuencias', String(o.names.length)],
       ['Distancia', jc ? 'Jukes-Cantor (JC69)' : 'p-distance (sin corrección)'],
       ['Huecos', 'se excluyen por parejas (pairwise deletion)'],
-      ['Mejora NNI', o.nni ? 'activada en Smart-175 (no se reproduce aquí, ver nota)' : 'desactivada'],
+      ['Mejora NNI', o.nni ? 'activada en BioInCode (no se reproduce aquí, ver nota)' : 'desactivada'],
       ['Enraizado', o.rooting === 'midpoint' ? 'punto medio' : o.rooting === 'reference' ? 'en "' + o.referenceLeaf + '"' : 'sin enraizar'],
     ],
-    notes: ['El alineamiento NO se rehace en R: es el de Smart-175 (Nivel C, ver la nota de arriba), incluido tal cual en ' +
+    notes: ['El alineamiento NO se rehace en R: es el de BioInCode (Nivel C, ver la nota de arriba), incluido tal cual en ' +
       'el script. Lo que se reproduce con las funciones de referencia es lo de Nivel B: distancias + Neighbor-Joining. ' +
       'Si prefieres alinear con MAFFT o MUSCLE, sustituye el bloque de datos por tu alineamiento en FASTA ' +
       '(ape::read.dna("archivo.fasta", format = "fasta")).']
-      .concat(o.nni ? ['NNI: la mejora por intercambio de vecinos de Smart-175 es un paso propio sin equivalente directo en ape, ' +
-        'así que este script compara con el árbol NJ de Smart-175 antes de aplicar NNI.'] : []),
+      .concat(o.nni ? ['NNI: la mejora por intercambio de vecinos de BioInCode es un paso propio sin equivalente directo en ape, ' +
+        'así que este script compara con el árbol NJ de BioInCode antes de aplicar NNI.'] : []),
   });
-  const parts = [header, rPackages(['ape']), rSection('1. Alineamiento de Smart-175')];
+  const parts = [header, rPackages(['ape']), rSection('1. Alineamiento de BioInCode')];
   parts.push(rTable('alineamiento', [
     { name: 'nombre', values: o.names, type: 'str' },
     { name: 'secuencia', values: o.aligned, type: 'str' },
-  ], { file: 'alineamiento_smart175.tsv', what: 'Secuencias alineadas ("-" = hueco)' }));
+  ], { file: 'alineamiento_bioincode.tsv', what: 'Secuencias alineadas ("-" = hueco)' }));
   parts.push('adn <- as.DNAbin(setNames(strsplit(tolower(alineamiento$secuencia), ""), alineamiento$nombre))\nprint(adn)');
   parts.push(rSection('2. Matriz de distancias'));
   parts.push('distancias <- dist.dna(adn, model = ' + rStr(jc ? 'JC69' : 'raw') + ', pairwise.deletion = TRUE, as.matrix = TRUE)\n' +
     (jc
       ? '# JC69 no está definida si p >= 0,75 (secuencias "saturadas") o si no queda ningún sitio\n' +
-        '# comparable: Smart-175 usa 3 como distancia de reserva en esos casos; aquí se hace lo mismo\n' +
+        '# comparable: BioInCode usa 3 como distancia de reserva en esos casos; aquí se hace lo mismo\n' +
         'print(sum(!is.finite(distancias[upper.tri(distancias)])))  # nº de parejas saturadas\n' +
         'distancias[!is.finite(distancias)] <- 3'
-      : '# si una pareja no comparte ningún sitio sin hueco, Smart-175 usa distancia 0\n' +
+      : '# si una pareja no comparte ningún sitio sin hueco, BioInCode usa distancia 0\n' +
         'distancias[!is.finite(distancias)] <- 0') +
     '\nprint(round(distancias, 4))');
   parts.push(rSection('3. Neighbor-Joining'));
   parts.push('arbol <- nj(distancias)\nprint(arbol)');
-  parts.push(rSection('4. Comparación con el árbol de Smart-175'));
-  parts.push(rComment('Árbol NJ que calculó Smart-175 (formato Newick, longitudes redondeadas a 6 decimales). ' +
+  parts.push(rSection('4. Comparación con el árbol de BioInCode'));
+  parts.push(rComment('Árbol NJ que calculó BioInCode (formato Newick, longitudes redondeadas a 6 decimales). ' +
     'Un árbol NJ no tiene raíz: se comparan la topología (distancia de Robinson-Foulds, 0 = idéntica) y las ' +
     'distancias entre cada par de hojas a lo largo del árbol.') + '\n' +
-    'arbol_smart175 <- read.tree(text = ' + rStr(o.newickNJ) + ')\n' +
+    'arbol_bioincode <- read.tree(text = ' + rStr(o.newickNJ) + ')\n' +
     'hojas <- sort(arbol$tip.label)\n' +
-    'diferencia_topologia <- as.numeric(dist.topo(unroot(arbol), unroot(arbol_smart175)))\n' +
-    'diferencia_longitudes <- max(abs(cophenetic(arbol)[hojas, hojas] - cophenetic(arbol_smart175)[hojas, hojas]))\n' +
+    'diferencia_topologia <- as.numeric(dist.topo(unroot(arbol), unroot(arbol_bioincode)))\n' +
+    'diferencia_longitudes <- max(abs(cophenetic(arbol)[hojas, hojas] - cophenetic(arbol_bioincode)[hojas, hojas]))\n' +
     'cat("Diferencia de topología (0 = misma):", diferencia_topologia, "\\n")\n' +
     'cat("Máxima diferencia entre distancias por el árbol:", signif(diferencia_longitudes, 3), "\\n")');
   const rootLines = [];
@@ -580,5 +580,5 @@ export function phyloScript(o) {
   parts.push(rSection('5. Dibujo y exportación'));
   parts.push((rootLines.length ? rootLines.join('\n') + '\n' : '') +
     'plot(arbol, cex = 0.8)\nadd.scale.bar()\nwrite.tree(arbol)  # Newick en la consola; write.tree(arbol, "arbol.nwk") lo guarda en un archivo');
-  return assembleScript('smart175_arbol_nj.R', parts);
+  return assembleScript('bioincode_arbol_nj.R', parts);
 }

@@ -260,7 +260,7 @@ check('Psychrobacter es extremófilo', psychroTraits.has('extremophile'));
 
 const haloTraits = inference.findFunctionsForTaxon('g__Halomonas', phenoIndex);
 // Resolución manual de conflicto MD2 (2026-09-16, ver
-// scripts/md2-conflicts-report.md y qiimelab-prompt-resolver-conflictos-md2.md):
+// scripts/md2-conflicts-report.md y bioincode-prompt-resolver-conflictos-md2.md):
 // Halomonas es EL ejemplo de tolerancia salina de rango amplísimo en
 // microbiología ambiental, no de halofilia obligada — pasó de halophile
 // (curación manual original) a halotolerant.
