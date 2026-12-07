@@ -1637,6 +1637,7 @@ export default {
     noRows: 'Sin filas — revisa el mapeo de columnas.',
   },
   venn: {
+    setTotal: '{n} en total',
     setCountLabel: 'Conjuntos a mostrar',
     setCountHelp: 'Los primeros de los {n} grupos, en orden alfabético. Con 2–4 se dibuja un Venn; con 5 o más, UpSet, porque un Venn de 5+ conjuntos tendría 31 o más regiones y sería ilegible. Las regiones siempre son las intersecciones reales de los conjuntos elegidos.',
     exTenLabel: 'Ejemplo sintético con 10 grupos',

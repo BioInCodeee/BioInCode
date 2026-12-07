@@ -427,3 +427,31 @@ input[type="range"] { accent-color: var(--ink); }
 /* tema oscuro: el subrayado del titular no tapa el texto claro */
 :root[data-theme="dark"] .bc-hero mark { background: linear-gradient(transparent 62%, rgba(52, 211, 153, .38) 62%); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bc-hero mark { background: linear-gradient(transparent 62%, rgba(52, 211, 153, .38) 62%); } }
+
+/* ============================================================
+   FASE D1 — figuras: una sola tipografía y barra de acciones discreta
+   Las figuras seguían en IBM Plex (mono en los ejes, serif en los títulos).
+   Ahora el texto por defecto es Inter con cifras tabulares; la elección de
+   fuente del editor de figuras (--fig-font) sigue mandando. Los colores de
+   DATOS no se tocan.
+   ============================================================ */
+svg.ql-svg text, .ql-svg text { font-family: var(--fig-font, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif); font-variant-numeric: tabular-nums; }
+svg.ql-svg .ql-tick-label { font-family: var(--fig-font, "Inter", system-ui, sans-serif); }
+svg.ql-svg .ql-axis-label { font-family: var(--fig-font, "Inter", system-ui, sans-serif); font-weight: 600; }
+svg.ql-svg text.ce-title { font-family: var(--fig-font, "Inter", system-ui, sans-serif); font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+
+/* barra de acciones de cada figura: discreta, a la derecha, sin botones grandes */
+.ce-toolbar { border-top: 1px solid var(--border); gap: 6px; margin-top: 12px; padding-top: 12px; }
+.ce-toolbar .ce-lead { font-size: 12.5px; color: var(--ink-muted); }
+.ce-toolbar .ql-btn, .ce-toolbar button, .ce-toolbar select {
+  padding: 6px 12px; font-size: 13px; font-weight: 600; border-width: 1.5px; border-color: var(--border-strong); border-radius: 12px;
+}
+.ce-toolbar select { border-color: transparent; padding-right: 32px; }
+.ce-toolbar .ce-cta { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+.ce-toolbar .ce-cta:hover { border-color: var(--ink); background: var(--surface); }
+.ce-toolbar .ce-on, .ce-toolbar .ce-on:hover { background: var(--ink); border-color: var(--ink); color: var(--page); }
+
+/* Venn: la región bajo el puntero se marca; recuentos en tinta */
+.vn-region .vn-hit { fill: transparent; transition: fill var(--dur) var(--ease); }
+.vn-region:hover .vn-hit { fill: color-mix(in srgb, var(--ink) 9%, transparent); }
+svg.ql-svg .vn-set-total { font-size: 12px; }
