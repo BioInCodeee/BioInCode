@@ -299,3 +299,64 @@ html.bc-palette-open { overflow: hidden; }
 }
 @keyframes bc-in { from { opacity: 0; transform: translateY(6px); } }
 .ql-btn, .ql-btn:hover, .ql-btn.ql-btn-primary, .ql-btn.ql-btn-primary:hover { box-shadow: none; }
+
+/* ============================================================
+   FASE B — pantallas de entrada: cargar datos, estados vacíos, cabeceras
+   ============================================================ */
+
+/* filas de botones de ejemplo (la clase ya no lleva estilo en línea) */
+.ql-example-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+.ql-example-msg { width: 100%; text-align: center; margin-top: 8px; }
+.ql-card .ql-example-btns { justify-content: flex-start; }
+
+/* cabecera de página: rótulo en píldora y título más grande */
+.ql-page-header { margin-bottom: 28px; }
+.ql-eyebrow {
+  display: inline-block; padding: 4px 12px; margin: 0 0 12px; border-radius: 999px;
+  font-size: 11.5px; letter-spacing: .06em;
+  background: #d1fae5; color: #065f46;
+}
+:root[data-theme="dark"] .ql-eyebrow { background: rgba(52, 211, 153, .16); color: #6ee7b7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ql-eyebrow { background: rgba(52, 211, 153, .16); color: #6ee7b7; } }
+.ql-page-title { font-size: clamp(30px, 4vw, 42px); margin-bottom: 10px; }
+.ql-page-sub { color: var(--ink-muted); font-size: 15.5px; max-width: 64ch; }
+.ql-panel h2, .ql-panel h3 { font-weight: 800; letter-spacing: -0.02em; }
+
+/* zona de arrastrar archivos: grande, amable, con apoyo de color */
+.ql-dropzone {
+  flex-direction: column; justify-content: center; text-align: center; gap: 10px;
+  min-height: 190px; padding: 32px 24px;
+  border: 2px dashed var(--border-strong); border-radius: 24px;
+  background: color-mix(in srgb, #10b981 11%, var(--surface));
+}
+.ql-dropzone:hover, .ql-dropzone.is-drag, .ql-dropzone:focus-visible {
+  border-color: var(--ink); background: color-mix(in srgb, #10b981 20%, var(--surface));
+}
+.ql-dropzone:focus-visible { box-shadow: none; outline: 2px solid var(--ink); outline-offset: 3px; }
+.ql-dropzone svg { width: 28px; height: 28px; padding: 12px; box-sizing: content-box; border-radius: 18px; background: #d1fae5; color: #047857; }
+.ql-dropzone:hover svg, .ql-dropzone.is-drag svg { color: #047857; }
+.ql-dz-text { font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.ql-dz-text b { font-weight: 800; }
+.ql-dz-sub { font-size: 13px; color: var(--ink-muted); margin-top: 4px; }
+
+/* estados vacíos */
+.ql-empty { padding: 52px 24px 44px; border: 2px solid var(--border); }
+.ql-empty svg { padding: 16px; border-radius: 22px; background: #d1fae5; color: #047857; }
+.ql-empty h3 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 8px; }
+.ql-empty p { color: var(--ink-muted); }
+.ql-empty .ql-exdl-link svg { width: 13px; height: 13px; padding: 0; margin: 0; border-radius: 0; background: none; color: var(--ink); box-sizing: content-box; }
+.ql-exdl-link { border: 2px solid var(--border); font-weight: 500; }
+.ql-exdl-link:hover { border-color: var(--ink); background: var(--surface); }
+.ql-exdl-link svg { color: var(--ink); }
+
+/* portada en móvil: los pasos de dos en dos, más compactos */
+@media (max-width: 560px) {
+  .bc-steps { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .bc-step > a, .bc-step > div { padding: 14px; }
+  .bc-step h3 { font-size: 16px; }
+  .bc-step p { font-size: 12.5px; }
+  .bc-step-n { width: 32px; height: 32px; margin-bottom: 10px; border-radius: 11px; }
+  .bc-hero { padding: 28px 0 22px; }
+}
+.ql-card > .ql-empty, .ql-panel > .ql-empty { border: none; padding-top: 36px; padding-bottom: 28px; }
+.ql-empty .ql-example-btns { justify-content: center; }

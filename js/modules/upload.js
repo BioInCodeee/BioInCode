@@ -169,7 +169,7 @@ export function render(container) {
       [t('upload.exReal3'), loadRealFunctional],
     ].forEach(([label, fn]) => {
       const b = document.createElement('button');
-      b.className = 'ql-btn ql-btn-primary';
+      b.className = 'ql-btn';
       b.type = 'button';
       b.textContent = label;
       b.addEventListener('click', async () => {
