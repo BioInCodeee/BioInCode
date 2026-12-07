@@ -50,6 +50,10 @@ export const V2_PROBE = `
   const faded = (el) => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { if (Number(getComputedStyle(e).opacity) < 1) return true; if (e.disabled || e.getAttribute('aria-disabled') === 'true') return true; } return false; };
   const accent = toRgba(getComputedStyle(document.body).getPropertyValue('--accent').trim());
   const accent2 = toRgba(getComputedStyle(document.body).getPropertyValue('--accent-2').trim());
+  // Desde el rediseño «Guiado» (dic 2026) el acento de interfaz ES la tinta del
+  // texto: una figura con rótulos en tinta no está pintando «con la marca».
+  const inkRgb = toRgba(getComputedStyle(document.body).getPropertyValue('--ink').trim());
+  const brandIsInk = !!accent && !!inkRgb && accent.slice(0, 3).every((v, i) => Math.abs(v - inkRgb[i]) <= 1);
   const same = (a, b) => a && b && a[3] > 0 && Math.abs(a[0] - b[0]) < 2 && Math.abs(a[1] - b[1]) < 2 && Math.abs(a[2] - b[2]) < 2;
   // azules del v2 original: --accent/--accent-2 en claro y en oscuro
   const LEGACY = ['#00107c', '#000a5a', '#93c5fd', '#bfdbfe'].map(toRgba);
@@ -77,13 +81,13 @@ export const V2_PROBE = `
       const fam = s.fontFamily.split(',')[0];
       if (hasText && !inSvg && /IBM Plex (Sans|Mono)/.test(fam)) out.plexUI.push(desc(el) + ' ' + fam);
       // marca dentro de figuras (svg de datos, no iconos)
-      if (inSvg && !el.closest('.ql-nav-icon, .ql-btn, button, .ql-brand, .ql-hero-motif, [role="slider"], [class*="ce-"]') && el.tagName !== 'svg') {
+      if (inSvg && !el.closest('.ql-nav-icon, .ql-btn, button, .ql-brand, [role="slider"], [class*="ce-"]') && el.tagName !== 'svg') {
         const svg = el.closest('svg');
         const r = svg.getBoundingClientRect();
         if (r.width >= 80 && r.height >= 60) {
           ['fill', 'stroke'].forEach((p) => {
             const c = toRgba(s[p]);
-            if (same(c, accent) || same(c, accent2)) out.accentInChart.push(desc(el) + ' ' + p);
+            if (!brandIsInk && (same(c, accent) || same(c, accent2))) out.accentInChart.push(desc(el) + ' ' + p);
           });
         }
       }

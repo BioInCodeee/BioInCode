@@ -14,33 +14,34 @@
          envío por lotes a NCBI BLAST (módulo Sanger); los enlaces normales
          (BLAST, KEGG, GitHub) son navegación y no los limita la CSP.
        · referrer no-referrer: ningún enlace de salida envía la URL de la app. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mDPQJma5qai3TidjHl1O4Se8vlw8PkFpDqE/GFeVgP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://blast.ncbi.nlm.nih.gov" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Yv5uzjt3x1MjMBCpZ6R1iq3uOochy7xAnFgGQWtNt+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://blast.ncbi.nlm.nih.gov" />
   <meta name="referrer" content="no-referrer" />
   <title>BioInCode — plataforma bioinformática integral</title>
   <meta name="description" content="Plataforma bioinformática que se ejecuta en tu navegador (los archivos no se envían a ningún servidor). Analiza metabarcoding, procesa cromatogramas Sanger, ejecuta alineamientos Smith-Waterman y visualiza filogenias y dinámicas temporales. Privacidad absoluta: todos los cálculos se realizan localmente en tu navegador." />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#12615f" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
   <script>
     // Aplica el tema guardado ANTES del primer pintado, para no dar un
     // parpadeo claro→oscuro mientras carga js/app.js (módulo ES, diferido
     // por especificación). js/lib/theme.js hace lo mismo en cada cambio;
-    // esto solo cubre el instante de arranque. Sin nada guardado: oscuro
+    // esto solo cubre el instante de arranque. Sin nada guardado: claro
     // (theme.js DEFAULT_THEME); 'auto' = sin atributo, sigue al sistema.
-    var qlTheme = 'dark';
+    var qlTheme = 'light';
     try {
-      qlTheme = localStorage.getItem('bioincode.theme') || localStorage.getItem('smart-175.theme') || localStorage.getItem('qiimelab.theme') || 'dark';
+      qlTheme = localStorage.getItem('bioincode.theme') || localStorage.getItem('smart-175.theme') || localStorage.getItem('qiimelab.theme') || 'light';
     } catch (e) {}
-    if (qlTheme !== 'light' && qlTheme !== 'auto') qlTheme = 'dark';
+    if (qlTheme !== 'dark' && qlTheme !== 'auto') qlTheme = 'light';
     if (qlTheme !== 'auto') document.documentElement.setAttribute('data-theme', qlTheme);
   </script>
-  <link rel="preload" href="fonts/IBMPlexSans-var.latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/Inter-var.latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/bioincode.css" />
   <link rel="stylesheet" href="css/print.css" media="print" />
 </head>
 <body data-ds="v2">

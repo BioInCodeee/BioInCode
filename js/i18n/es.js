@@ -13,20 +13,8 @@ export default {
     sanger: 'Secuenciación Sanger',
     venn: 'Venn / UpSet', correlograma: 'Correlograma', funcional: 'Índices funcionales', inference: 'Inferencia funcional', qc: 'Control de calidad (FASTQ)', informe: 'Informe combinado', recursos: 'Recursos', glosario: 'Glosario', validacion: 'Validación estadística',
   },
-  // Mascota (Tardi). El aria-label describe EL ESTADO, no al animal:
-  // a quien navega con lector de pantalla le sirve saber que el analisis
-  // esta listo, no que hay un tardigrado en pantalla (AGAR.md).
-  tardi: {
-    idle: 'Esperando datos',
-    busy: 'Procesando',
-    ready: 'Listo',
-    warn: 'Con avisos',
-    error: 'Con errores',
-    celebrate: 'Todo listo',
-  },
   shell: {
-    mascota: 'Mascota', mascotaAnimada: 'Animada', mascotaSobria: 'Sobria',
-    mascotaHelp: 'En sobria se oculta la mascota de los paneles y los estados vacíos. No cambia ningún resultado.',
+    searchTitle: 'Buscar', searchPlaceholder: 'Buscar un análisis…', searchEmpty: 'Sin resultados', reportShort: 'Informe',
     density: 'Densidad de la interfaz',
     densityGuided: 'Guiado',
     densityCompact: 'Compacto',
@@ -134,6 +122,14 @@ export default {
     controls: 'Controles', loadingProcessing: 'Descargando y procesando…',
   },
   home: {
+    heroTitleA: 'Analiza tu microbioma', heroTitleB: 'sin saber programar',
+    heroSub: 'Sube tus datos, elige qué quieres saber y te lo enseñamos con figuras claras. Paso a paso.',
+    heroCta: 'Empezar ahora →', heroExample: 'Ver un ejemplo', heroExampleBusy: 'Cargando el ejemplo…',
+    stepLoadT: 'Carga', stepLoadD: 'Arrastra tus archivos de QIIME2 o tablas .csv',
+    stepCheckT: 'Revisa', stepCheckD: 'Comprobamos que todo está en orden',
+    stepRunT: 'Analiza', stepRunD: 'Elige la pregunta que quieres responder',
+    stepShareT: 'Comparte', stepShareD: 'Descarga figuras e informe listos',
+    askTitle: '¿Qué quieres saber?', askSub: 'Cada tarjeta es un análisis. Sin tecnicismos.', filterAll: 'Todos',
     summaryCount: '{n} de {total} tipos de datos cargados',
     groupReady: '{n}/{total} con datos',
     eyebrow: 'Análisis de microbioma · sin servidor',
@@ -151,10 +147,10 @@ export default {
     glosLink: '¿qué significa esto?',
     moreLinks: 'Además:',
     q: {
-      arbolcalor: 'Donde esta cada cambio dentro del arbol taxonomico?',
-      temporal: 'Como evoluciona mi comunidad en el tiempo?',
-      inferencia: 'Que rasgos o funciones cabe esperar de estos microbios?',
-      placa: 'Cuantas colonias hay en esta placa?',
+      arbolcalor: '¿Dónde está cada cambio dentro del árbol taxonómico?',
+      temporal: '¿Cómo evoluciona mi comunidad en el tiempo?',
+      inferencia: '¿Qué rasgos o funciones cabe esperar de estos microbios?',
+      placa: '¿Cuántas colonias hay en esta placa?',
       barplots: '¿Qué microorganismos hay y en qué proporción?',
       alfa: '¿Cómo de variada es cada muestra por dentro?',
       beta: '¿Mis muestras se parecen o son distintas entre sí?',

@@ -1,23 +1,19 @@
 <svg width="512" height="512" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="q" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#12615f"/>
-      <stop offset="1" stop-color="#0d4f4d"/>
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#4f46e5"/>
     </linearGradient>
   </defs>
   <!-- fondo a sangre completa: sin esquinas redondeadas, para que el
        recorte de icono adaptable (Android) no muerda la marca -->
   <rect width="32" height="32" fill="url(#q)"/>
   <!-- marca escalada al ~66% y centrada, dentro de la zona segura -->
-  <g transform="translate(16 16) scale(0.66) translate(-15.5 -18)">
-    <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 25V17H15V25"/>
-      <path d="M11.5 17V11H23V25"/>
-    </g>
-    <g fill="#ffffff">
-      <circle cx="8" cy="25" r="1.9"/>
-      <circle cx="15" cy="25" r="1.9"/>
-      <circle cx="23" cy="25" r="1.9"/>
+  <g transform="translate(16 16) scale(0.66) translate(-16 -16)">
+    <g fill="none" stroke="#ffffff" stroke-linecap="round">
+      <path stroke-width="2.4" d="M11 5C11 11 21 11 21 16C21 21 11 21 11 27"/>
+      <path stroke-width="2.4" d="M21 5C21 11 11 11 11 16C11 21 21 21 21 27" opacity=".72"/>
+      <path stroke-width="1.6" d="M12.6 8.2h6.8M12.6 23.8h6.8" opacity=".9"/>
     </g>
   </g>
 </svg>

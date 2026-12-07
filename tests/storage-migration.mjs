@@ -90,10 +90,10 @@ try {
   const same = Object.entries(OLD).filter(([k, v]) => after['bioincode.' + k.slice('qiimelab.'.length)] !== v).map(([k]) => k);
   check('las 6 aparecen bajo bioincode.* con el mismo valor (incluida una que el código ya no conoce)', same.length === 0, same.join(', '));
 
-  const ui = await c.ev(`({ theme: document.documentElement.getAttribute('data-theme'), lang: document.documentElement.lang, nav: (document.querySelector('nav') || document.body).innerText })`);
+  const ui = await c.ev(`({ theme: document.documentElement.getAttribute('data-theme'), lang: document.documentElement.lang, nav: (document.querySelector('nav') || document.body).textContent })`);
   check('la app aplica el tema migrado (data-theme="light", no el oscuro por defecto)', ui.theme === 'light', String(ui.theme));
   check('la app arranca en el idioma migrado (lang="en")', ui.lang === 'en', ui.lang);
-  check('el nombre de perfil migrado aparece en la barra lateral', /Tester Antiguo/.test(ui.nav));
+  check('el nombre de perfil migrado aparece en el menú', /Tester Antiguo/.test(ui.nav));
 
   await c.ev(`(async () => { const m = await import('/js/lib/exampleData.js'); await m.loadRealCommunityData(); })()`);
   await sleep(1200);

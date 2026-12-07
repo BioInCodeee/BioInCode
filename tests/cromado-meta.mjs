@@ -8,11 +8,12 @@
 // Pasó con Agar (16 nov 2026): la app ya era crema y teal y la barra seguía
 // pintando el azul del v2 (#00107c) y el negro frío (#0c1018).
 //
-// Convención (la de siempre, solo trasladada a la paleta Agar):
-//   · claro  → el color de marca (--accent del tema claro)
-//   · oscuro → el fondo de página (--page del tema oscuro)
-// El manifest usa el mismo par: theme_color = marca, background_color = fondo
-// oscuro (la app arranca en oscuro por defecto, ver js/lib/theme.js).
+// Convención (dic 2026, rediseño «Guiado»; la marca ya no es un color de
+// interfaz sino el degradado del logo):
+//   · claro  → el fondo de página del tema claro (--page)
+//   · oscuro → el fondo de página del tema oscuro (--page)
+// El manifest usa el mismo fondo claro para theme_color y background_color
+// (la app arranca en claro por defecto, ver js/lib/theme.js).
 //
 //   node tests/cromado-meta.mjs
 
@@ -28,7 +29,7 @@ const html = readFileSync(APP_ROOT + '/index.html', 'utf8');
 const manifest = JSON.parse(readFileSync(APP_ROOT + '/manifest.json', 'utf8'));
 
 const norm = (s) => String(s || '').trim().toLowerCase();
-const MARCA = norm(hexOf('light', 'accent'));
+const MARCA = norm(hexOf('light', 'page'));
 const FONDO_OSCURO = norm(hexOf('dark', 'page'));
 
 // Las dos <meta>, leídas por su media (es como las escribe index.html).
@@ -44,12 +45,12 @@ const metaFor = (kind) => {
 console.log('meta theme-color de index.html');
 check('existe la <meta> de claro', metaFor('light') !== null);
 check('existe la <meta> de oscuro', metaFor('dark') !== null);
-check(`claro = --accent del tema claro (${MARCA})`, metaFor('light') === MARCA, `es ${metaFor('light')}`);
+check(`claro = --page del tema claro (${MARCA})`, metaFor('light') === MARCA, `es ${metaFor('light')}`);
 check(`oscuro = --page del tema oscuro (${FONDO_OSCURO})`, metaFor('dark') === FONDO_OSCURO, `es ${metaFor('dark')}`);
 
 console.log('manifest.json');
 check(`theme_color = ${MARCA}`, norm(manifest.theme_color) === MARCA, `es ${norm(manifest.theme_color)}`);
-check(`background_color = ${FONDO_OSCURO}`, norm(manifest.background_color) === FONDO_OSCURO, `es ${norm(manifest.background_color)}`);
+check(`background_color = ${MARCA}`, norm(manifest.background_color) === MARCA, `es ${norm(manifest.background_color)}`);
 
 // Guarda explícita contra el cromado anterior, en la misma línea que la
 // comprobación `legacy` de tests/lib/v2probe.mjs.
@@ -79,11 +80,11 @@ check('ninguna regla de fondo de <html> con hex a mano',
 // en el icono instalado y en las fichas de las tiendas, y se generan con
 // scripts/generar-iconos.sh. El fallo a cazar es «SVG actualizado, PNG
 // olvidado», asi que no basta con mirar el SVG: se lee el pixel del PNG.
-console.log('iconos: los SVG usan los teals de marca');
+console.log('iconos: los SVG usan el degradado del logo');
 const favicon = readFileSync(APP_ROOT + '/favicon.svg', 'utf8');
 const maskable = readFileSync(APP_ROOT + '/icon-maskable.svg', 'utf8');
-const GRAD_0 = norm(hexOf('light', 'accent'));    // inicio del degradado
-const GRAD_1 = norm(hexOf('light', 'accent-2'));  // fin, y fondo del de Apple
+const GRAD_0 = '#14b8a6';  // inicio del degradado del logo (teal)
+const GRAD_1 = '#4f46e5';  // fin (índigo), y fondo del icono de Apple
 for (const [nombre, svg] of [['favicon.svg', favicon], ['icon-maskable.svg', maskable]]) {
   const stops = [...svg.matchAll(/stop-color="([^"]+)"/g)].map((m) => norm(m[1]));
   check(`${nombre}: degradado = ${GRAD_0} → ${GRAD_1}`,
@@ -93,6 +94,10 @@ for (const [nombre, svg] of [['favicon.svg', favicon], ['icon-maskable.svg', mas
 
 // Lector de PNG al minimo: solo lo justo para sacar el primer pixel. Sin
 // dependencias (zlib va en Node) para que corra igual en el runner de CI.
+// El degradado se rasteriza: el primer píxel puede quedar a ±3 por canal del
+// color exacto de la parada, así que se compara con esa tolerancia.
+const cerca = (a, b) => [1, 3, 5].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= 3);
+
 function primerPixel(ruta) {
   const buf = readFileSync(ruta);
   if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error('no es un PNG: ' + ruta);
@@ -131,15 +136,15 @@ function primerPixel(ruta) {
 console.log('iconos: los PNG estan en sync con los SVG');
 // Cada receta de scripts/generar-iconos.sh, comprobada en su esquina:
 //   maskable → a sangre, opaco, esquina = inicio del degradado
-//   apple    → aplanado sobre --accent-2, sin alfa
+//   apple    → aplanado sobre el índigo del logo, sin alfa
 //   any      → desde favicon.svg, esquina transparente (rx=8)
 for (const f of ['icon-maskable-192.png', 'icon-maskable-512.png']) {
   const p = primerPixel(APP_ROOT + '/icons/' + f);
-  check(`${f}: esquina = ${GRAD_0} y opaca`, p.hex === GRAD_0 && p.alfa === 255, `${p.hex} alfa ${p.alfa}`);
+  check(`${f}: esquina = ${GRAD_0} y opaca`, cerca(p.hex, GRAD_0) && p.alfa === 255, `${p.hex} alfa ${p.alfa}`);
 }
 {
   const p = primerPixel(APP_ROOT + '/icons/apple-touch-icon-180.png');
-  check(`apple-touch-icon-180.png: esquina = ${GRAD_1} y sin alfa`, p.hex === GRAD_1 && p.alfa === 255, `${p.hex} alfa ${p.alfa}`);
+  check(`apple-touch-icon-180.png: esquina = ${GRAD_1} y sin alfa`, cerca(p.hex, GRAD_1) && p.alfa === 255, `${p.hex} alfa ${p.alfa}`);
 }
 for (const f of ['icon-192.png', 'icon-512.png']) {
   const p = primerPixel(APP_ROOT + '/icons/' + f);
@@ -161,7 +166,7 @@ const privVar = (nombre, bloque) => {
 const corte = priv.indexOf('@media (prefers-color-scheme: dark)');
 const claro = priv.slice(0, corte);
 const oscuro = priv.slice(corte);
-for (const [nombre, token] of [['ink', 'ink'], ['ink-2', 'ink-2'], ['bg', 'page'], ['card', 'surface'], ['brand', 'accent']]) {
+for (const [nombre, token] of [['ink', 'ink'], ['ink-2', 'ink-2'], ['bg', 'page'], ['card', 'surface'], ['brand', 'link']]) {
   check(`claro --${nombre} = --${token} (${norm(hexOf('light', token))})`,
     privVar(nombre, claro) === norm(hexOf('light', token)), `es ${privVar(nombre, claro)}`);
   check(`oscuro --${nombre} = --${token} (${norm(hexOf('dark', token))})`,

@@ -38,41 +38,35 @@
 
   /* superficies — paleta Agar (16 nov 2026): crema cálido en vez de gris frío */
   --surface: #ffffff;
-  --page: #faf5ec;
-  --border: #e8dfcd;
-  --border-strong: #e0d2b6;
-  --shadow: 0 1px 2px rgba(31, 28, 23, 0.06), 0 10px 30px -8px rgba(31, 28, 23, 0.10);
-  --shadow-sm: 0 1px 2px rgba(31, 28, 23, 0.06);
+  --page: #fbf8f3;
+  --border: #ece5da;
+  --border-strong: #d8cebf;
+  --shadow: 0 1px 2px rgba(20, 17, 15, 0.06), 0 10px 30px -8px rgba(20, 17, 15, 0.10);
+  --shadow-sm: 0 1px 2px rgba(20, 17, 15, 0.06);
   /* sombra de color del botón primario al pasar el ratón (sale de --accent,
      así que sigue sola al tema claro/oscuro) */
   --shadow-btn-primary: 0 5px 16px -5px color-mix(in srgb, var(--accent) 60%, transparent);
 
   /* tinta — cálida, para no ensuciar el crema con gris azulado */
-  --ink: #1f1c17;
-  --ink-2: #4a4236;
-  --ink-muted: #6b6153; /* WCAG AA: 6,1:1 sobre --surface, 5,6:1 sobre --page */
+  --ink: #14110f;
+  --ink-2: #3d3830;
+  --ink-muted: #6b655d; /* WCAG AA: 6,1:1 sobre --surface, 5,6:1 sobre --page */
   /* líneas de figura: gridline = rejilla suave, baseline = ejes con más peso */
-  --gridline: #e4e3dc;
-  --baseline: #a9a79b;
+  --gridline: #e8e2d8;
+  --baseline: #a39b8c;
 
   /* MARCA (no es un color de datos). Teal profundo: WCAG AAA sobre --surface
      y --page, y a ΔE(OKLab) >= 15 de las 8 categorías de datos, para que un
      botón nunca se confunda con una serie. */
-  --accent: #12615f;
+  --accent: #14110f;
   /* hover: antes #17756f, que quedaba a ΔE 13,7 de --cat-6 (incumplía el
      suelo de 15 que comprueba tests/design-v2.mjs). #0d4f4d: ΔE 18,6. */
-  --accent-2: #0d4f4d;
+  --accent-2: #2b2620;
   --accent-ink: #ffffff;
+  --link: #4338ca;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --ring: color-mix(in srgb, var(--accent) 55%, transparent);
 
-  /* MASCOTA (Tardi, 16 nov 2026): el terracota Agar #b4532a, reservado a la
-     mascota y a las ilustraciones de placa — nunca dentro de una figura
-     (AGAR.md: ahí compite con --critical/--enriched). Tres tonos del mismo
-     matiz: cuerpo, detalle (patas, segmentos, rasgos) y disco de fondo. */
-  --tardi-body: #b4532a;
-  --tardi-deep: #8f3f1e;
-  --tardi-soft: color-mix(in srgb, var(--tardi-body) 9%, var(--surface));
 
   /* DATOS · par divergente: enriquecido / reducido */
   --enriched: #e34948;
@@ -105,8 +99,8 @@
   --cat-8: #a6a49c; /* "otros" — siempre gris, nunca un 9º tono */
 
   /* tipografía */
-  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --radius-sm: 7px;
@@ -120,29 +114,25 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface: #211c16;
-    --page: #16130f;
-    --border: rgba(245, 239, 228, 0.12);
-    --border-strong: rgba(245, 239, 228, 0.22);
+    --surface: #151b23;
+    --page: #0d1117;
+    --border: rgba(238, 241, 246, 0.12);
+    --border-strong: rgba(238, 241, 246, 0.22);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -8px rgba(0, 0, 0, 0.45);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
 
-    --ink: #f5efe4;
-    --ink-2: #d2c8b8;
-    --ink-muted: #a2967f;
-    --gridline: #2c2c2b;
-    --baseline: #4c4c46;
+    --ink: #eef1f6;
+    --ink-2: #c3cad6;
+    --ink-muted: #8e99ab;
+    --gridline: #232a34;
+    --baseline: #475264;
 
-    --accent: #57c9be;
-    --accent-2: #74d6cb;
-    --accent-ink: #04211f;
+    --accent: #f4f1ea;
+    --accent-2: #ffffff;
+    --accent-ink: #14110f;
+    --link: #a5b4fc;
     --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--surface));
     --ring: color-mix(in srgb, var(--accent) 60%, transparent);
-
-    /* en oscuro el terracota se aclara para seguir leyéndose sobre #211c16 */
-    --tardi-body: #cf6b3f;
-    --tardi-deep: #a34f28;
-    --tardi-soft: color-mix(in srgb, var(--tardi-body) 16%, var(--surface));
 
     --enriched: #e66767;
     --depleted: #3987e5;
@@ -169,29 +159,25 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface: #211c16;
-  --page: #16130f;
-  --border: rgba(245, 239, 228, 0.12);
-  --border-strong: rgba(245, 239, 228, 0.22);
+  --surface: #151b23;
+  --page: #0d1117;
+  --border: rgba(238, 241, 246, 0.12);
+  --border-strong: rgba(238, 241, 246, 0.22);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -8px rgba(0, 0, 0, 0.45);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
 
-  --ink: #f5efe4;
-  --ink-2: #d2c8b8;
-  --ink-muted: #a2967f;
-  --gridline: #2c2c2b;
-  --baseline: #4c4c46;
+  --ink: #eef1f6;
+  --ink-2: #c3cad6;
+  --ink-muted: #8e99ab;
+  --gridline: #232a34;
+  --baseline: #475264;
 
-  --accent: #57c9be;
-  --accent-2: #74d6cb;
-  --accent-ink: #04211f;
+  --accent: #f4f1ea;
+  --accent-2: #ffffff;
+  --accent-ink: #14110f;
+  --link: #a5b4fc;
   --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--surface));
   --ring: color-mix(in srgb, var(--accent) 60%, transparent);
-
-  /* en oscuro el terracota se aclara para seguir leyéndose sobre #211c16 */
-  --tardi-body: #cf6b3f;
-  --tardi-deep: #a34f28;
-  --tardi-soft: color-mix(in srgb, var(--tardi-body) 16%, var(--surface));
 
   --enriched: #e66767;
   --depleted: #3987e5;
@@ -237,15 +223,15 @@
    ============================================================ */
 [data-ds="v2"] {
   --surface: #ffffff;
-  --page: #faf5ec;
-  --border: #e8dfcd;
-  --border-strong: #e0d2b6;
-  --shadow-sm: 0 1px 2px rgba(31, 28, 23, 0.06);
-  --shadow: 0 1px 2px rgba(31, 28, 23, 0.06), 0 4px 14px -2px rgba(31, 28, 23, 0.10);
+  --page: #fbf8f3;
+  --border: #ece5da;
+  --border-strong: #d8cebf;
+  --shadow-sm: 0 1px 2px rgba(20, 17, 15, 0.06);
+  --shadow: 0 1px 2px rgba(20, 17, 15, 0.06), 0 4px 14px -2px rgba(20, 17, 15, 0.10);
 
-  --ink: #1f1c17;
-  --ink-2: #4a4236;
-  --ink-muted: #6b6153;
+  --ink: #14110f;
+  --ink-2: #3d3830;
+  --ink-muted: #6b655d;
 
   /* MARCA (Agar, 16 nov 2026): el terracota #b4532a del sistema Agar NO puede
      ser la marca — queda a ΔE 7,0 de --critical y 9,7 de --enriched, así que un
@@ -256,20 +242,13 @@
      la serif en titulares, y la marca vuelve al teal, que sigue libre de datos.
      El terracota sobrevive en la mascota y las ilustraciones de placa, que no
      son figuras de datos. */
-  --accent: #12615f;
-  --accent-2: #0d4f4d;
+  --accent: #14110f;
+  --accent-2: #2b2620;
   --accent-ink: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
   --ring: color-mix(in srgb, var(--accent) 50%, transparent);
   --shadow-btn-primary: 0 5px 16px -5px color-mix(in srgb, var(--accent) 55%, transparent);
 
-  /* MASCOTA (Tardi, 16 nov 2026): el terracota Agar reservado a la mascota y
-     a las ilustraciones de placa (AGAR.md) — es el único sitio donde el
-     terracota no compite con --critical ni --enriched. Tres tonos: cuerpo,
-     detalle y disco de fondo. */
-  --tardi-body: #b4532a;
-  --tardi-deep: #8f3f1e;
-  --tardi-soft: color-mix(in srgb, var(--tardi-body) 9%, var(--surface));
 
   /* resalte ámbar del MASTER: SOLO relleno/marcas, con --highlight-ink encima */
   --highlight: #d97706;
@@ -311,8 +290,8 @@
   /* Agar: serif en titulares (efecto cuaderno de poyata), Fira Sans en texto e
      interfaz, Fira Code en cifras. Las dos ya están auto-hospedadas en fonts/:
      cero peticiones externas, cero archivos nuevos. */
-  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
-  --font-body: "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Fira Code", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* esquinas más generosas que el v2 original (6/8/12) */
@@ -336,24 +315,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) [data-ds="v2"] {
-    --surface: #211c16;
-    --page: #16130f;
-    --border: rgba(245, 239, 228, 0.14);
-    --border-strong: rgba(245, 239, 228, 0.26);
+    --surface: #151b23;
+    --page: #0d1117;
+    --border: rgba(238, 241, 246, 0.14);
+    --border-strong: rgba(238, 241, 246, 0.26);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -8px rgba(0, 0, 0, 0.55);
-    --ink: #f5efe4;
-    --ink-2: #d2c8b8;
-    --ink-muted: #a2967f;
-    --accent: #57c9be;
-    --accent-2: #74d6cb;
-    --accent-ink: #04211f;
+    --ink: #eef1f6;
+    --ink-2: #c3cad6;
+    --ink-muted: #8e99ab;
+    --accent: #f4f1ea;
+    --accent-2: #ffffff;
+    --accent-ink: #14110f;
     --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
     --ring: color-mix(in srgb, var(--accent) 60%, transparent);
     --shadow-btn-primary: 0 5px 16px -5px color-mix(in srgb, var(--accent) 50%, transparent);
-    --tardi-body: #cf6b3f;
-    --tardi-deep: #a34f28;
-    --tardi-soft: color-mix(in srgb, var(--tardi-body) 16%, var(--surface));
     --highlight: #f59e0b;
     --good-ink: #4ade80;
     --warning-ink: #fbbf24;
@@ -362,24 +338,21 @@
 }
 
 :root[data-theme="dark"] [data-ds="v2"] {
-  --surface: #211c16;
-  --page: #16130f;
-  --border: rgba(245, 239, 228, 0.14);
-  --border-strong: rgba(245, 239, 228, 0.26);
+  --surface: #151b23;
+  --page: #0d1117;
+  --border: rgba(238, 241, 246, 0.14);
+  --border-strong: rgba(238, 241, 246, 0.26);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -8px rgba(0, 0, 0, 0.55);
-  --ink: #f5efe4;
-  --ink-2: #d2c8b8;
-  --ink-muted: #a2967f;
-  --accent: #57c9be;
-  --accent-2: #74d6cb;
-  --accent-ink: #04211f;
+  --ink: #eef1f6;
+  --ink-2: #c3cad6;
+  --ink-muted: #8e99ab;
+  --accent: #f4f1ea;
+  --accent-2: #ffffff;
+  --accent-ink: #14110f;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
   --ring: color-mix(in srgb, var(--accent) 60%, transparent);
   --shadow-btn-primary: 0 5px 16px -5px color-mix(in srgb, var(--accent) 50%, transparent);
-  --tardi-body: #cf6b3f;
-  --tardi-deep: #a34f28;
-  --tardi-soft: color-mix(in srgb, var(--tardi-body) 16%, var(--surface));
   --highlight: #f59e0b;
   --good-ink: #4ade80;
   --warning-ink: #fbbf24;

@@ -6,8 +6,6 @@ import { t, getLang, setLang, LANGS } from '../lib/i18n.js';
 import { getProfileName, setProfileName } from '../lib/profile.js';
 import { getTheme, setTheme } from '../lib/theme.js';
 import { getDensity, setDensity } from '../lib/density.js';
-import { getSobrio, setSobrio } from '../lib/tardi.js';
-import { wordmarkHtml } from '../lib/brand.js';
 
 // Sistema de iconos propio: 24×24, trazo 1.7, extremos redondeados, sin
 // relleno salvo los puntos de datos. Cada glifo abstrae su módulo.
@@ -39,16 +37,6 @@ const ICONS = {
   validacion: ic('<path d="M12 3 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'),
   temporal: ic('<path d="M4 20h16M4 20V4"/><path d="M4 15.5 9 10l4 3 7-7.5"/><circle cx="9" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="13" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="5.5" r="1.3" fill="currentColor" stroke="none"/>'),
 };
-
-// Logomark: dendrograma (agrupamiento) reducido a 3 hojas y 2 nodos, sobre
-// baldosa redondeada con el color de marca.
-const BRAND_MARK =
-  '<svg class="ql-brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<rect width="32" height="32" rx="8" fill="var(--accent)"/>' +
-  '<g stroke="var(--accent-ink)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M8 25V17H15V25"/><path d="M11.5 17V11H23V25"/></g>' +
-  '<g fill="var(--accent-ink)"><circle cx="8" cy="25" r="1.9"/><circle cx="15" cy="25" r="1.9"/><circle cx="23" cy="25" r="1.9"/></g>' +
-  '</svg>';
 
 // id = fragmento de ruta (#/<id>); navKey = clave de traducción del rótulo;
 // group = sección de la navegación (ver GROUPS más abajo) — 'home' queda
@@ -145,16 +133,16 @@ export function slotFilled(routeId) {
   }
 }
 
+// sección elegida a mano en las píldoras; null = la de la página actual
+let menuGroup = null;
+let lastRoute;
+
 export function renderShell(container, currentRoute) {
+  if (currentRoute !== lastRoute) { menuGroup = null; lastRoute = currentRoute; } // al navegar, vuelve a la sección de la página
   container.innerHTML = '';
   container.setAttribute('aria-label', t('shell.nav'));
 
-  const brand = document.createElement('a');
-  brand.className = 'ql-brand';
-  brand.href = '#/';
-  brand.title = t('nav.home');
-  brand.innerHTML = BRAND_MARK + wordmarkHtml('ql-brand-name');
-  container.appendChild(brand);
+  // La marca (logo + nombre) vive en la barra superior (js/lib/navDrawer.js).
 
   const who = getProfileName();
   if (who) {
@@ -187,8 +175,38 @@ export function renderShell(container, currentRoute) {
 
   // "Resumen" (home) va suelto, antes de las secciones — es la portada, no
   // un módulo de análisis más.
+  // Secciones como píldoras (dic 2026): se elige una y debajo salen SUS
+  // análisis. Por defecto, la sección de la página actual.
+  const curRoute = ROUTES.find((r) => r.id === currentRoute);
+  let activeGroup = menuGroup || (curRoute && curRoute.group) || 'home';
+  const pills = document.createElement('div');
+  pills.className = 'bc-pills';
+  pills.setAttribute('role', 'group');
+  pills.setAttribute('aria-label', t('shell.nav'));
+  const pillDefs = [{ id: 'home', label: t('nav.home') }, ...GROUPS.map((g) => ({ id: g.id, label: t(g.titleKey) }))];
+  const syncGroups = () => {
+    pills.querySelectorAll('button').forEach((b) => {
+      const on = b.dataset.group === activeGroup;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    container.querySelectorAll('.ql-nav[data-group]').forEach((n) => n.classList.toggle('is-current', n.dataset.group === activeGroup));
+  };
+  pillDefs.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bc-pill';
+    b.dataset.group = d.id;
+    b.style.setProperty('--i', i);
+    b.textContent = d.label;
+    b.addEventListener('click', () => { activeGroup = d.id; menuGroup = d.id; syncGroups(); });
+    pills.appendChild(b);
+  });
+  container.appendChild(pills);
+
   const homeNav = document.createElement('div');
   homeNav.className = 'ql-nav';
+  homeNav.dataset.group = 'home';
   homeNav.appendChild(navItem(ROUTES.find((r) => r.group === 'home')));
   container.appendChild(homeNav);
 
@@ -197,6 +215,7 @@ export function renderShell(container, currentRoute) {
     if (!routesInGroup.length) return;
     const nav = document.createElement('div');
     nav.className = 'ql-nav';
+    nav.dataset.group = g.id;
     const label = document.createElement('div');
     label.className = 'ql-nav-group-label';
     label.textContent = t(g.titleKey);
@@ -323,37 +342,6 @@ export function renderShell(container, currentRoute) {
   });
   setWrap.appendChild(themeSeg);
 
-  // Mascota (Tardi): animada por defecto; «sobria» la desactiva del todo
-  // (AGAR.md). Va junto a tema y densidad porque es otro ajuste de ASPECTO,
-  // no de contenido — y es donde la gente ya mira cuando algo le sobra.
-  const mascSeg = document.createElement('div');
-  mascSeg.className = 'ql-segmented ql-segmented-block';
-  mascSeg.dataset.seg = 'mascota';
-  mascSeg.setAttribute('role', 'group');
-  mascSeg.setAttribute('aria-label', t('shell.mascota'));
-  const mascNow = getSobrio() ? 'sobria' : 'animada';
-  [['animada', t('shell.mascotaAnimada')], ['sobria', t('shell.mascotaSobria')]].forEach(([v, lbl]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'ql-seg-btn' + (mascNow === v ? ' is-on' : '');
-    if (mascNow === v) b.setAttribute('aria-pressed', 'true');
-    b.textContent = lbl;
-    b.addEventListener('click', () => {
-      if (getSobrio() === (v === 'sobria')) return;
-      setSobrio(v === 'sobria');
-      mascSeg.querySelectorAll('.ql-seg-btn').forEach((btn) => {
-        const isOn = btn === b;
-        btn.classList.toggle('is-on', isOn);
-        if (isOn) btn.setAttribute('aria-pressed', 'true');
-        else btn.removeAttribute('aria-pressed');
-      });
-    });
-    mascSeg.appendChild(b);
-  });
-  setWrap.appendChild(mascSeg);
-  setWrap.insertAdjacentHTML('beforeend',
-    '<p class="ql-sidebar-note" style="margin:4px 0 10px;">' + t('shell.mascotaHelp') + '</p>');
-
   const nameInput = document.createElement('input');
   nameInput.type = 'text';
   nameInput.id = 'ql-profile-name';
@@ -384,6 +372,8 @@ export function renderShell(container, currentRoute) {
   nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') nameInput.blur(); });
   setWrap.appendChild(nameInput);
   container.appendChild(setWrap);
+
+  syncGroups();
 
   const footer = document.createElement('p');
   footer.className = 'ql-sidebar-note';

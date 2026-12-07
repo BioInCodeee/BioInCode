@@ -499,18 +499,16 @@ export function loadRealSequenceQC() {
  * `synthetic` son funciones (la de `real` puede devolver una promesa). Se
  * encarga del estado "cargando…" y de enseñar errores/avisos.
  */
-export function mountExampleButtons(hostEl, { synthetic, real, realLabel, syntheticLabel, download } = {}) {
+export function mountExampleButtons(hostEl, { synthetic, real, realLabel, syntheticLabel, download, primary = true } = {}) {
   const row = document.createElement('div');
   row.className = 'ql-example-btns';
-  row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px;';
   const msg = document.createElement('p');
-  msg.className = 'ql-field-help';
-  msg.style.cssText = 'width:100%;text-align:center;margin-top:8px;';
+  msg.className = 'ql-field-help ql-example-msg';
 
   if (real) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ql-btn ql-btn-primary';
+    b.className = primary ? 'ql-btn ql-btn-primary' : 'ql-btn';
     b.textContent = realLabel || 'Cargar ejemplo real (estudio de microbioma 16S)';
     b.addEventListener('click', async () => {
       b.disabled = true;

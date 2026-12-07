@@ -3,12 +3,14 @@
 // design-system/bioincode/MASTER.md):
 //   1. estático: contraste WCAG de los tokens v2 en claro y oscuro (texto
 //      ≥ 4,5:1), incluido el texto de estado --good-ink sobre su insignia
-//   1b. estático: azul de marca a ΔE OKLab ≥ 15 de todos los colores de datos
+//   1b. estático: acento (tinta) y enlace a ΔE OKLab ≥ 15 de los colores de datos
 //   2. navegador: data-ds="v2" en <body> (global): portada, módulos, barra
-//      lateral, pie e informe con Fira Sans y el azul de marca; las figuras
-//      conservan IBM Plex; Fira desde el propio origen, sin peticiones
+//      superior, panel y pie con Inter y la tinta como acento; las figuras
+//      conservan IBM Plex; Inter desde el propio origen, sin peticiones
 //      externas; 0 errores de consola
-//   3. navegador: encabezado de identidad (wordmark + motivo) en 4 breakpoints
+//   3. navegador: titular de la portada y barra superior en 4 breakpoints
+// Rediseño «Guiado» (dic 2026): el acento de interfaz es la tinta (botones
+// negros), el enlace es --link, y la marca vive en el degradado del logo.
 
 import { readFileSync } from 'node:fs';
 import { APP_ROOT, findChrome } from './lib/env.mjs';
@@ -77,7 +79,7 @@ for (const [name, T] of [['claro', LIGHT], ['oscuro', DARK]]) {
 // ≥ 15 entre el azul de marca (y su variante de hover) y cada color que
 // codifica datos — categóricos, par divergente y estados —, en los dos temas.
 // Si falla, se ajusta la MARCA, nunca los datos (validados para daltonismo).
-console.log('\n--- 1b. azul de marca frente a colores de datos (ΔE OKLab ≥ 15) ---');
+console.log('\n--- 1b. acento de interfaz frente a colores de datos (ΔE OKLab ≥ 15) ---');
 const { deltaE } = await import('../js/lib/paletteValidator.js');
 const { SEQUENTIAL } = await import('../js/lib/palettes.js');
 const ROOT_DARK = { ...ROOT, ...block(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/) };
@@ -88,7 +90,8 @@ for (const [name, T, D] of [['claro', LIGHT, ROOT], ['oscuro', DARK, ROOT_DARK]]
     check(`${name}: --${tok} ${T[tok]} a ΔE ≥ 15 de todos los colores de datos`, dists[0][1] >= 15, dists.slice(0, 3).map(([k, d]) => k + ' ' + d.toFixed(1)).join(', '));
     console.log(`      más cercanos: ${dists.slice(0, 3).map(([k, d]) => k + ' ' + d.toFixed(1)).join(' · ')} · rampa secuencial (informativo) ${Math.min(...SEQUENTIAL.map((h) => deltaE(T[tok], h))).toFixed(1)}`);
   }
-  check(`${name}: --accent a ΔE ≥ 15 de --ink (un enlace no se confunde con el texto)`, deltaE(T.accent, T.ink) >= 15, deltaE(T.accent, T.ink).toFixed(1));
+  const LINK = (name === 'claro' ? ROOT : ROOT_DARK).link;
+  check(`${name}: --link ${LINK} a ΔE ≥ 15 de --ink (un enlace no se confunde con el texto)`, deltaE(LINK, T.ink) >= 15, deltaE(LINK, T.ink).toFixed(1));
 }
 
 // ---------- 2. navegador ----------
@@ -118,9 +121,9 @@ if (!findChrome()) {
       footerFont: getComputedStyle(document.querySelector('#app-footer .ql-footer-inner')).fontFamily,
       tickFont: tick ? getComputedStyle(tick).fontFamily : null,
       kpiDot: kpi ? getComputedStyle(kpi, '::before').content : null,
-      firaLoaded: document.fonts.check('600 16px "Fira Sans"'),
+      interLoaded: document.fonts.check('600 16px "Inter"'),
       external: performance.getEntriesByType('resource').map((r) => r.name).filter((u) => !u.startsWith(location.origin) && !u.startsWith('data:') && !u.startsWith('blob:')),
-      firaReq: performance.getEntriesByType('resource').filter((r) => /Fira/.test(r.name)).map((r) => r.name.replace(location.origin, '')),
+      interReq: performance.getEntriesByType('resource').filter((r) => /Inter-var/.test(r.name)).map((r) => r.name.replace(location.origin, '')),
     };
   })()`);
   check('el HTML autocontenido del informe también lleva data-ds="v2" en <body>',
@@ -132,23 +135,23 @@ if (!findChrome()) {
     await c.ev(`location.hash = '#/'`); await sleep(1500);
     const home = await probe();
     check('<body> lleva data-ds="v2"', home.ds === 'v2', JSON.stringify(home.ds));
-    check('título de la portada en IBM Plex Serif (Agar)', /^"?IBM Plex Serif/.test(home.h1Font), home.h1Font);
-    check('botón primario con el teal de marca (#12615F)', home.btnBg === 'rgb(18, 97, 95)', home.btnBg);
-    check('«Generar informe completo» (barra lateral) con el mismo azul que la portada', home.ctaBg === home.btnBg, home.ctaBg);
-    check('barra lateral y pie en Fira Sans', /^"?Fira Sans/.test(home.sidebarFont) && /^"?Fira Sans/.test(home.footerFont), home.sidebarFont + ' | ' + home.footerFont);
-    check('Fira Sans cargada, desde el propio origen (fonts/)', home.firaLoaded && home.firaReq.length > 0 && home.firaReq.every((u) => u.startsWith('/fonts/')), JSON.stringify(home.firaReq));
+    check('título de la portada en Inter', /^"?Inter/.test(home.h1Font), home.h1Font);
+    check('botón primario en tinta (#14110F)', home.btnBg === 'rgb(20, 17, 15)', home.btnBg);
+    check('«Informe» del panel con el mismo botón primario que la portada', home.ctaBg === home.btnBg, home.ctaBg);
+    check('panel de navegación y pie en Inter', /^"?Inter/.test(home.sidebarFont) && /^"?Inter/.test(home.footerFont), home.sidebarFont + ' | ' + home.footerFont);
+    check('Inter cargada, desde el propio origen (fonts/)', home.interLoaded && home.interReq.length > 0 && home.interReq.every((u) => u.startsWith('/fonts/')), JSON.stringify(home.interReq));
     check('ninguna petición externa', home.external.length === 0, home.external.join(', '));
 
     await c.ev(`location.hash = '#/alfa'`); await sleep(2200);
     const alfa = await probe();
-    check('#/alfa: v2 sigue activo al cambiar de módulo (título en serif, teal de marca)', alfa.ds === 'v2' && /^"?IBM Plex Serif/.test(alfa.h1Font) && alfa.viewAccent === '#12615f', JSON.stringify({ h1: alfa.h1Font, accent: alfa.viewAccent }));
+    check('#/alfa: v2 sigue activo al cambiar de módulo (título en Inter, acento tinta)', alfa.ds === 'v2' && /^"?Inter/.test(alfa.h1Font) && alfa.viewAccent === '#14110f', JSON.stringify({ h1: alfa.h1Font, accent: alfa.viewAccent }));
     check('#/alfa: la figura conserva IBM Plex (marcas de eje en IBM Plex Mono)', /IBM Plex Mono/.test(alfa.tickFont || ''), String(alfa.tickFont));
     check('#/alfa: las cifras de KPI no llevan el punto de estado de la portada', alfa.kpiDot === 'none', String(alfa.kpiDot));
 
     await c.ev(`(async () => { const { setTheme } = await import('/js/lib/theme.js'); setTheme('dark'); })()`);
     await c.ev(`location.hash = '#/'`); await sleep(1500);
     const dark = await probe();
-    check('oscuro: portada con el teal claro derivado (#57C9BE)', dark.ds === 'v2' && dark.btnBg === 'rgb(87, 201, 190)', dark.btnBg);
+    check('oscuro: botón primario en tinta clara (#EEF1F6)', dark.ds === 'v2' && dark.btnBg === 'rgb(238, 241, 246)', dark.btnBg);
     await c.ev(`location.hash = '#/beta'`); await sleep(1500);
     const beta = await probe();
     // Antes esta comprobación distinguía v2 de :root por el color (azul v2 vs
@@ -156,42 +159,26 @@ if (!findChrome()) {
     // el mismo teal, así que el color ya no discrimina: lo que prueba que el
     // bloque v2 está en efecto es la TIPOGRAFÍA de interfaz, que solo v2 pone en
     // Fira Sans (:root sigue con IBM Plex Sans).
-    check('oscuro: #/beta con v2 realmente aplicado (teal de marca + Fira Sans de interfaz)',
-      beta.ds === 'v2' && beta.viewAccent === '#57c9be' && /^"?Fira Sans/.test(beta.sidebarFont),
+    check('oscuro: #/beta con v2 realmente aplicado (acento claro + Inter de interfaz)',
+      beta.ds === 'v2' && beta.viewAccent === '#f4f1ea' && /^"?Inter/.test(beta.sidebarFont),
       JSON.stringify({ accent: beta.viewAccent, sidebar: beta.sidebarFont }));
 
-    // ---- 3. encabezado de identidad (js/lib/brand.js) en los 4 breakpoints ----
-    console.log('\n--- 3. encabezado: wordmark + motivo (375/768/1024/1440, claro y oscuro) ---');
+    // ---- 3. titular de la portada y barra superior ----
+    console.log('\n--- 3. titular y barra superior (375/768/1024/1440, claro y oscuro) ---');
     const HERO = `(async () => {
       await document.fonts.ready;
-      const hero = document.querySelector('#app-view .ql-hero-brand');
-      if (!hero) return null;
-      const wm = hero.querySelector('.ql-wordmark-hero') || hero.querySelector('.ql-hero-title');
-      const motifBox = hero.querySelector('.ql-hero-motif');
-      const svg = motifBox.querySelector('svg');
-      const ms = getComputedStyle(motifBox);
-      const m = motifBox.getBoundingClientRect();
-      // opacidad efectiva máxima del motivo detrás de cada texto: opacidad ×
-      // máscara (lineal de transparente en el borde izquierdo a opaca en fade%)
-      const fade = parseFloat((ms.maskImage || ms.webkitMaskImage || '').match(/([\\d.]+)%\\)?\\s*$/)?.[1] || '0') / 100 || 0.0001;
-      const alphaAt = (x) => x <= m.left ? 0 : Number(ms.opacity) * Math.min(1, (x - m.left) / (fade * m.width));
+      const h1 = document.querySelector('#app-view h1');
+      if (!h1) return null;
       const parse = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
-      const page = parse(getComputedStyle(document.body).backgroundColor);
-      const motifRgb = parse(ms.color);
-      const texts = [...hero.querySelectorAll('.ql-eyebrow, .ql-hero-title, .ql-hero-sub')].map((el) => {
-        const r = el.getBoundingClientRect();
-        const overlapsY = r.bottom > m.top && r.top < m.bottom;
-        return { cls: el.className, fg: parse(getComputedStyle(el).color), alpha: overlapsY ? alphaAt(r.right) : 0 };
-      });
+      const bar = document.querySelector('.ql-navbar');
+      const wm = bar && bar.querySelector('.ql-wordmark');
       return {
-        font: getComputedStyle(wm).fontFamily, weight: getComputedStyle(wm).fontWeight, size: parseFloat(getComputedStyle(wm).fontSize),
-        color: getComputedStyle(wm).color, accent: getComputedStyle(wm).getPropertyValue('--accent').trim(), text: wm.textContent,
-        h1: wm.closest('h1') !== null,
-        motifShown: ms.display !== 'none' && m.width > 150 && svg.getBoundingClientRect().height > 60,
-        tree: !!svg.querySelector('.ql-motif-tree'), dots: svg.querySelectorAll('.ql-motif-dots circle').length,
-        page, motifRgb, texts,
+        text: h1.textContent.trim(), font: getComputedStyle(h1).fontFamily, weight: getComputedStyle(h1).fontWeight,
+        size: parseFloat(getComputedStyle(h1).fontSize), fg: parse(getComputedStyle(h1).color),
+        page: parse(getComputedStyle(document.body).backgroundColor),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        sidebarWm: getComputedStyle(document.querySelector('#sidebar .ql-wordmark')).fontFamily,
+        bar: !!bar, barFont: wm ? getComputedStyle(wm).fontFamily : '', toggle: !!document.getElementById('nav-toggle'),
+        search: !!document.getElementById('nav-search'),
       };
     })()`;
     const lumC = (rgb) => lum(rgb.map(Math.round));
@@ -204,20 +191,13 @@ if (!findChrome()) {
         await c.ev(`location.hash = '#/'`); await sleep(1200);
         const h = await c.ev(HERO);
         const tag = `${theme === 'light' ? 'claro' : 'oscuro'} ${w}px`;
-        if (!h) { check(`${tag}: hay encabezado de identidad`, false); continue; }
-        check(`${tag}: wordmark «BioInCode» en <h1>, Fira Sans 700, color de marca, ≥ 44px`,
-          h.text === 'BioInCode' && h.h1 && /^"?Fira Sans/.test(h.font) && Number(h.weight) >= 700 && h.size >= 44,
-          JSON.stringify({ font: h.font, weight: h.weight, size: h.size, text: h.text }));
-        check(`${tag}: motivo (dendrograma + nube de puntos) visible`, h.motifShown && h.tree && h.dots >= 20, JSON.stringify({ shown: h.motifShown, dots: h.dots }));
+        if (!h) { check(`${tag}: hay titular en la portada`, false); continue; }
+        check(`${tag}: titular de la portada en Inter 800, ≥ 34px`,
+          /Analiza tu microbioma/.test(h.text) && /^"?Inter/.test(h.font) && Number(h.weight) >= 800 && h.size >= 34,
+          JSON.stringify({ text: h.text, font: h.font, weight: h.weight, size: h.size }));
+        check(`${tag}: barra superior con menú, buscador y wordmark en Inter`, h.bar && h.toggle && h.search && (w < 720 || /^"?Inter/.test(h.barFont)), JSON.stringify({ bar: h.bar, toggle: h.toggle, search: h.search, font: h.barFont }));
         check(`${tag}: sin scroll horizontal`, h.overflow <= 0, String(h.overflow));
-        const worst = h.texts.map((tx) => {
-          const bg = h.motifRgb.map((v, i) => v * tx.alpha + h.page[i] * (1 - tx.alpha));
-          return [tx.cls, ratioRgb(tx.fg, bg), tx.alpha];
-        }).sort((a, b) => a[1] - b[1])[0];
-        check(`${tag}: texto del encabezado ≥ 4,5:1 sobre el trazo más denso del motivo`, worst[1] >= 4.5,
-          worst[0] + ' ' + worst[1].toFixed(2) + ' (opacidad efectiva ' + worst[2].toFixed(2) + ')');
-        console.log(`      peor: ${worst[0]} ${worst[1].toFixed(2)}:1 con el motivo a opacidad efectiva ${worst[2].toFixed(2)}`);
-        if (w === 1440) check(`${tag}: la barra lateral usa el mismo wordmark (Fira Sans)`, /^"?Fira Sans/.test(h.sidebarWm), h.sidebarWm);
+        check(`${tag}: titular ≥ 4,5:1 sobre el fondo`, ratioRgb(h.fg, h.page) >= 4.5, ratioRgb(h.fg, h.page).toFixed(2));
       }
       // el mismo encabezado en las páginas de consulta (pageHero): glosario
       for (const w of [375, 1440]) {
@@ -225,13 +205,8 @@ if (!findChrome()) {
         await c.ev(`location.hash = '#/glosario'`); await sleep(1200);
         const h = await c.ev(HERO);
         const tag = `${theme === 'light' ? 'claro' : 'oscuro'} ${w}px #/glosario`;
-        if (!h) { check(`${tag}: encabezado con motivo`, false); continue; }
-        check(`${tag}: motivo visible, sin scroll horizontal`, h.motifShown && h.dots >= 20 && h.overflow <= 0, JSON.stringify({ shown: h.motifShown, overflow: h.overflow }));
-        const worst = h.texts.map((tx) => {
-          const bg = h.motifRgb.map((v, i) => v * tx.alpha + h.page[i] * (1 - tx.alpha));
-          return [tx.cls, ratioRgb(tx.fg, bg), tx.alpha];
-        }).sort((a, b) => a[1] - b[1])[0];
-        check(`${tag}: texto del encabezado ≥ 4,5:1 sobre el motivo`, worst[1] >= 4.5, worst[0] + ' ' + worst[1].toFixed(2));
+        if (!h) { check(`${tag}: encabezado de página`, false); continue; }
+        check(`${tag}: sin scroll horizontal y título ≥ 4,5:1`, h.overflow <= 0 && ratioRgb(h.fg, h.page) >= 4.5, JSON.stringify({ overflow: h.overflow }));
       }
     }
     check('0 errores de consola', c.problems.length === 0, c.problems.slice(0, 3).join(' | '));
