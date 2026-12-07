@@ -329,19 +329,8 @@ export function attachChartEditor(cfg) {
     toolbar.appendChild(bCustom);
 
     const bFull = mkBtn(CE_ICONS.fullscreen, fsHandle ? T.fullscreenExit : T.fullscreen, openFullscreen);
-    bFull.className = 'ql-btn' + (fsHandle ? ' ce-on' : '');
+    bFull.className = 'ql-btn ce-icon-btn' + (fsHandle ? ' ce-on' : '');
     toolbar.appendChild(bFull);
-
-    // «Estilo publicación»: aspecto de revista de un clic (se guarda con la figura)
-    const bPub = mkBtn('', T.pubStyle || 'Estilo publicación', () => {
-      if (ctx.store.__pub) delete ctx.store.__pub; else ctx.store.__pub = 1;
-      ctx.applyFigureStyle();
-      ctx.writeStoreDebounced();
-      renderToolbar();
-    });
-    bPub.className = 'ql-btn ce-pub-btn' + (ctx.store.__pub ? ' ce-on' : '');
-    bPub.setAttribute('aria-pressed', String(!!ctx.store.__pub));
-    toolbar.appendChild(bPub);
 
     // exportación: un desplegable de formato + un solo botón (Fase 1). El
     // último formato elegido se recuerda por navegador, no por figura (no
@@ -371,7 +360,7 @@ export function attachChartEditor(cfg) {
 
     if (Object.keys(ctx.store).length) {
       const bReset = mkBtn(CE_ICONS.reset, T.reset, resetAll);
-      bReset.className = 'ql-btn ql-btn-ghost';
+      bReset.className = 'ql-btn ql-btn-ghost ce-icon-btn';
       toolbar.appendChild(bReset);
     }
 
@@ -498,6 +487,7 @@ export function attachChartEditor(cfg) {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = icon + '<span>' + label + '</span>';
+    b.title = label; // los botones de solo icono (css .ce-icon-btn) conservan nombre y tooltip
     b.addEventListener('click', onClick);
     return b;
   }
