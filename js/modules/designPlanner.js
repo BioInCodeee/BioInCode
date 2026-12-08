@@ -62,7 +62,7 @@ function load() {
   return defaultState();
 }
 
-const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '-');
 const fmtVol = (ml) => (ml >= 1000 ? `${(ml / 1000).toFixed(2)} L` : `${ml.toFixed(0)} mL`);
 
 export function render(container, opts = {}) {
@@ -395,7 +395,7 @@ export function render(container, opts = {}) {
       sec.appendChild(el('h3', null, t('diseno.plattingTitle')));
       sec.appendChild(table(
         [t('diseno.colVar'), t('diseno.colMedium'), t('diseno.colPerSample'), t('diseno.colPlates')],
-        c.burden.perVariable.map((v) => [v.name, v.medium || '—',
+        c.burden.perVariable.map((v) => [v.name, v.medium || '-',
           `${v.dilutions} × ${v.platesPerDilution} = ${v.platesPerOccasion}`, v.totalPlates]),
       ));
     }
@@ -408,7 +408,7 @@ export function render(container, opts = {}) {
         c.plan.map((m) => {
           const b = packBottles(m.totalVolume);
           return [m.medium, fmtVol(m.baseVolume), fmtVol(m.totalVolume),
-            b.bottles.map((x) => `${x.fill.toFixed(0)}/${x.size}`).join(' + ') || '—'];
+            b.bottles.map((x) => `${x.fill.toFixed(0)}/${x.size}`).join(' + ') || '-'];
         }),
       ));
       sec.appendChild(el('p', 'ql-panel-note', t('diseno.bottleNote')));

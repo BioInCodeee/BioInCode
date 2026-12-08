@@ -154,7 +154,7 @@ try {
     imgs: [...document.querySelectorAll('.ql-report-img')].filter((i) => i.naturalWidth > 0).length,
   })`);
   check('mismos 3 módulos', JSON.stringify(en.modules) === '["alfa","beta","correlograma"]', JSON.stringify(en.modules));
-  check('títulos en inglés', en.doc === 'Analysis report — BioInCode' && en.titles.includes('Methods') && en.titles.includes('Alpha diversity') && en.titles.includes('Beta diversity'), JSON.stringify(en));
+  check('títulos en inglés', en.doc === 'Analysis report: BioInCode' && en.titles.includes('Methods') && en.titles.includes('Alpha diversity') && en.titles.includes('Beta diversity'), JSON.stringify(en));
   check('botón global e impresión en inglés', en.cta === 'Generate full report' && en.btn.includes('Print / Save as PDF'), JSON.stringify([en.cta, en.btn]));
   check('avisos de equivalencia en inglés', /Level B/.test(en.notice) && !/Nivel/.test(en.notice), en.notice.slice(0, 160));
   check('figuras regeneradas cargan', en.imgs >= 3, String(en.imgs));

@@ -49,7 +49,7 @@ function formatExact(p, decimals, leadingZero) {
  * @returns {string}
  */
 export function formatPStyled(p, o = {}) {
-  if (!isFinite(p)) return '—';
+  if (!isFinite(p)) return '-';
   const style = o.style || 'gp';
   const mode = o.mode || 'stars';
   const ns = o.ns || 'ns';

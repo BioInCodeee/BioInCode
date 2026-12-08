@@ -221,7 +221,7 @@ export function createFigureStyle(ctx) {
     controls.className = 'ce-figstyle-controls';
     ids.forEach((id) => {
       const suffix = id.endsWith('Color') ? T.color : id.endsWith('Dash') ? T.dashLabel : T.size;
-      controls.appendChild(figStyleControl(id, ov, label + ' — ' + suffix));
+      controls.appendChild(figStyleControl(id, ov, label + ' - ' + suffix));
     });
     row.appendChild(controls);
     return row;

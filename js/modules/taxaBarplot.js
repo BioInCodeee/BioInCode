@@ -1452,7 +1452,7 @@ export function render(container) {
       if (!row) return;
       const tr = document.createElement('tr');
       let cells = '<td>' + escapeHtml(sampleId) + '</td>';
-      if (groupCol) cells += '<td>' + escapeHtml(groupBySample[sampleId] || '—') + '</td>';
+      if (groupCol) cells += '<td>' + escapeHtml(groupBySample[sampleId] || '-') + '</td>';
       const total = rowSum(row) || 1;
       series.forEach((s) => {
         const val = (s.key === '__other__' ? otherRaw(row) : (parseFloat(row[s.key]) || 0)) / total;
@@ -1678,7 +1678,7 @@ export function render(container) {
       filename: t('barplots.sunburstTitle') + (sbFocusPath.length ? '-' + sbFocusPath.join('-') : ''),
       lang: getLang(),
       elements: [
-        { id: 'title', create: { text: t('barplots.sunburstTitle') + ' — ' + titleName, x: cx, y: 24, anchor: 'middle', cls: 'ce-title' } },
+        { id: 'title', create: { text: t('barplots.sunburstTitle') + ' - ' + titleName, x: cx, y: 24, anchor: 'middle', cls: 'ce-title' } },
       ],
       onReset: () => paint(),
       startEditing: wasEditing,
@@ -1932,7 +1932,7 @@ export function render(container) {
     // arriba solo describe el método elegido: las tres, plegadas y a la vista
     methodField.insertAdjacentHTML('beforeend', moreDetailsHtml(t('barplots.bmMethodCompare'),
       [['bmMethodKw', 'bmMethodKwHelp'], ['bmMethodAncombc', 'bmMethodAncombcHelp'], ['bmMethodRf', 'bmMethodRfHelp']]
-        .map(([n, h]) => '<p><b>' + t('barplots.' + n) + '</b> — ' + t('barplots.' + h) + '</p>').join('')));
+        .map(([n, h]) => '<p><b>' + t('barplots.' + n) + '</b>: ' + t('barplots.' + h) + '</p>').join('')));
     controls.appendChild(methodField);
 
     // umbral q — no aplica a Random Forest (ahí la significancia sale de
@@ -2211,7 +2211,7 @@ export function render(container) {
           '<td>' + escapeHtml(r.label) + '</td>' +
           '<td><span class="ql-bm-swatch" style="background:' + groupColor(r.enrichedIdx) + '"></span>' + escapeHtml(r.enrichedGroup) + '</td>' +
           '<td class="ql-num tabular">' + r.delta.toFixed(3) + '</td>' +
-          '<td class="ql-num tabular">' + (r.ldaScore == null ? '—' : r.ldaScore.toFixed(3)) + '</td>' +
+          '<td class="ql-num tabular">' + (r.ldaScore == null ? '-' : r.ldaScore.toFixed(3)) + '</td>' +
           (bmMethod === 'ancombc' ? '<td class="ql-num tabular">' + r.ancomLog2FC.toFixed(3) + '</td>' : '') +
           (bmMethod === 'rf' ? '<td class="ql-num tabular">' + r.rfImportance.toFixed(4) + '</td>' : '') +
           (bmMethod !== 'rf' ? '<td class="ql-num tabular">' + formatP(r.q) + '</td>' : '');
@@ -2378,7 +2378,7 @@ export function render(container) {
     sorted.forEach((r) => {
       const tr = document.createElement('tr');
       let html = '<td>' + escapeHtml(r.label) + '</td>';
-      r.flags.forEach((f) => { html += '<td class="ql-num tabular">' + (f ? '<span class="ql-cons-ok">✓</span>' : '<span class="ql-cell-muted">—</span>') + '</td>'; });
+      r.flags.forEach((f) => { html += '<td class="ql-num tabular">' + (f ? '<span class="ql-cons-ok">✓</span>' : '<span class="ql-cell-muted">-</span>') + '</td>'; });
       html += '<td class="ql-num tabular"><strong>' + r.count + '</strong> / ' + METHODS.length + '</td>';
       tr.innerHTML = html;
       tb.appendChild(tr);

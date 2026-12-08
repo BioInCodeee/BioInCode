@@ -59,7 +59,7 @@ export function createColorScale(ctx) {
     palettesForType(csType).forEach((p) => {
       const o = document.createElement('option');
       o.value = p.id;
-      o.textContent = p.isDefault ? (csType === 'divergent' ? T.paletteDivergent : T.paletteSequential) + ' — ' + T.paletteAppDefault : p.name;
+      o.textContent = p.isDefault ? (csType === 'divergent' ? T.paletteDivergent : T.paletteSequential) + ' - ' + T.paletteAppDefault : p.name;
       if (p.id === currentPaletteId) o.selected = true;
       paletteSel.appendChild(o);
     });

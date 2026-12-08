@@ -214,8 +214,8 @@ export function estimateRuntime(o) {
 export function thermalProgramText(program) {
   const o = program.settings;
   return [
-    `${o.activationC} °C — ${o.activationS} s`,
-    `${o.cycles} × [ ${o.denatureC} °C — ${o.denatureS} s | ${o.annealC} °C — ${o.annealS} s (lectura) ]`,
+    `${o.activationC} °C: ${o.activationS} s`,
+    `${o.cycles} × [ ${o.denatureC} °C (${o.denatureS} s | ${o.annealC} °C) ${o.annealS} s (lectura) ]`,
     `Curva de fusión ${o.meltFromC}–${o.meltToC} °C, pasos de ${o.meltStepC} °C`,
   ].join('\n');
 }

@@ -1,4 +1,4 @@
-# Rediseño completo de BioInCode — diseño
+# Rediseño completo de BioInCode, diseño
 
 Fecha: 7 dic 2026. Estado: aprobado por el dueño el 7 dic 2026 (con los ajustes de abajo). Fase A en curso.
 
@@ -52,13 +52,13 @@ Objetivo: que BioInCode parezca un producto actual y cuidado desde la primera pa
 
 ## Fases
 
-**Fase A — Marco.** Nuevo `shell.js`/CSS: barra superior (hamburguesa, logo, buscador, Informe, idioma/tema en un menú), panel de secciones, panel de análisis por sección, atenuado del fondo, versión móvil. Logo nuevo en barra, favicon, iconos PWA y manifest. Buscador con Ctrl K: lista filtrable de análisis y glosario. La navegación se genera de las mismas `ROUTES`/`GROUPS`; los ajustes de la barra lateral (idioma, tema, densidad, nombre) pasan a un menú de ajustes. Tests de navegación/diseño adaptados.
+**Fase A: Marco.** Nuevo `shell.js`/CSS: barra superior (hamburguesa, logo, buscador, Informe, idioma/tema en un menú), panel de secciones, panel de análisis por sección, atenuado del fondo, versión móvil. Logo nuevo en barra, favicon, iconos PWA y manifest. Buscador con Ctrl K: lista filtrable de análisis y glosario. La navegación se genera de las mismas `ROUTES`/`GROUPS`; los ajustes de la barra lateral (idioma, tema, densidad, nombre) pasan a un menú de ajustes. Tests de navegación/diseño adaptados.
 
-**Fase B — Portada.** Los 4 pasos como estado de la sesión (el paso actual sale de los datos cargados), titular nuevo, acción principal, rejilla de análisis con miniaturas coloreadas, animaciones de entrada.
+**Fase B: Portada.** Los 4 pasos como estado de la sesión (el paso actual sale de los datos cargados), titular nuevo, acción principal, rejilla de análisis con miniaturas coloreadas, animaciones de entrada.
 
-**Fase C — Formularios y paneles de módulo.** Estilo nuevo de campos, selectores, deslizadores, botones segmentados y paneles «Controles»; cabecera de módulo coherente con el marco.
+**Fase C: Formularios y paneles de módulo.** Estilo nuevo de campos, selectores, deslizadores, botones segmentados y paneles «Controles»; cabecera de módulo coherente con el marco.
 
-**Fase D — Figuras.** Leyendas sin recorte, texto mínimo 11 px, rejilla ligera, etiquetado directo donde quepa, tipografía de figura alineada con la interfaz; misma semántica de color.
+**Fase D: Figuras.** Leyendas sin recorte, texto mínimo 11 px, rejilla ligera, etiquetado directo donde quepa, tipografía de figura alineada con la interfaz; misma semántica de color.
 
 Después de cada fase: `node tests/run.mjs` completo en verde (salvo `stats/confidenceellipse`, que ya fallaba antes y depende del entorno), capturas escritorio/móvil y commit en la rama de trabajo.
 

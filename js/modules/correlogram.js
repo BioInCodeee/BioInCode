@@ -457,7 +457,7 @@ export function render(container) {
         if (isFinite(res.r)) { nMin = Math.min(nMin, res.n); nMax = Math.max(nMax, res.n); }
       }
     }
-    const nLabel = nMin === Infinity ? '—' : (nMin === nMax ? String(nMin) : nMin + '–' + nMax);
+    const nLabel = nMin === Infinity ? '-' : (nMin === nMax ? String(nMin) : nMin + '–' + nMax);
 
     // "Descargar script R": las mismas variables alineadas sobre el mismo
     // universo de muestras y el mismo método (o los dos, en la matriz partida)
@@ -650,7 +650,7 @@ export function render(container) {
         showTooltip(chartWrap, x + cell / 2, y + cell / 2,
           escapeHtml(chosen[i].label) + ' × ' + escapeHtml(chosen[j].label),
           (results2 ? escapeHtml(nameOf(i > j ? method2 : method)) + ': ' : '') +
-          'r = ' + (isFinite(res.r) ? res.r.toFixed(3) : '—') +
+          'r = ' + (isFinite(res.r) ? res.r.toFixed(3) : '-') +
           ' · p = ' + formatP(res.p) + ' · n = ' + res.n,
           { svg, W, H, tooltip, rawHtml: true });
       },
@@ -825,11 +825,11 @@ export function render(container) {
       tr.innerHTML =
         '<td>' + escapeHtml(chosen[i].label) + '</td>' +
         '<td>' + escapeHtml(chosen[j].label) + '</td>' +
-        '<td class="ql-num tabular">' + (isFinite(res.r) ? res.r.toFixed(3) : '—') +
+        '<td class="ql-num tabular">' + (isFinite(res.r) ? res.r.toFixed(3) : '-') +
         (stars(res.p) ? ' <span class="mono">' + stars(res.p) + '</span>' : '') + '</td>' +
         '<td class="ql-num tabular">' + formatP(res.p) + '</td>' +
         '<td class="ql-num tabular">' + res.n + '</td>' +
-        (results2 ? '<td class="ql-num tabular">' + (isFinite(results2[i][j].r) ? results2[i][j].r.toFixed(3) : '—') + '</td>' : '');
+        (results2 ? '<td class="ql-num tabular">' + (isFinite(results2[i][j].r) ? results2[i][j].r.toFixed(3) : '-') + '</td>' : '');
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
@@ -916,7 +916,7 @@ export function render(container) {
         showTooltip(chartWrap, p.x, p.y,
           escapeHtml(chosen[i].label) + ' × ' + escapeHtml(chosen[j].label),
           (split ? escapeHtml(nameOf(i > j ? method2 : method)) + ': ' : '') +
-          'r = ' + (isFinite(res.r) ? res.r.toFixed(3) : '—') +
+          'r = ' + (isFinite(res.r) ? res.r.toFixed(3) : '-') +
           ' · p = ' + formatP(res.p) + ' · n = ' + res.n,
           { svg, W, H, tooltip, rawHtml: true });
       },

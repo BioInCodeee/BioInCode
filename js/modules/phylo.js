@@ -612,7 +612,7 @@ export function render(container) {
     honestyCard.innerHTML =
       '<h2>' + t('phylo.honestyTitle') + '</h2>' + methodNoticeHtml(['msa-progressive', 'nj']) +
       glossaryLinkHtml('msa') +
-      '<p class="ql-field-help" style="margin-top:10px;"><strong>' + t('phylo.scopeTitle') + '</strong> — ' + t('phylo.scopeNote') + '</p>' +
+      '<p class="ql-field-help" style="margin-top:10px;"><strong>' + t('phylo.scopeTitle') + '</strong>: ' + t('phylo.scopeNote') + '</p>' +
       glossaryLinkHtml('neighborJoiningTerm');
     container.appendChild(honestyCard);
 
@@ -741,7 +741,7 @@ export function render(container) {
     records.forEach((r, i) => {
       const tr = document.createElement('tr');
       tr.innerHTML = '<td class="mono">' + escapeHtml(r.name) + '</td><td class="tabular">' + r.seq.length + '</td>' +
-        (hasAbundanceCol ? '<td class="tabular">' + (r.abundance != null ? r.abundance : '—') + '</td>' : '');
+        (hasAbundanceCol ? '<td class="tabular">' + (r.abundance != null ? r.abundance : '-') + '</td>' : '');
       const td = document.createElement('td');
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button'; rmBtn.className = 'ql-cmp-rm'; rmBtn.textContent = '✕';
@@ -1040,7 +1040,7 @@ export function render(container) {
       if (bootInfo) {
         statsBox.insertAdjacentHTML('beforeend',
           '<div class="ql-stat"><div class="ql-stat-label">' + t('phylo.statSupportMedian') + '</div><div class="ql-stat-value" style="font-size:20px;">' +
-          (Number.isFinite(bootInfo.median) ? Math.round(bootInfo.median) + '%' : '—') + '</div></div>');
+          (Number.isFinite(bootInfo.median) ? Math.round(bootInfo.median) + '%' : '-') + '</div></div>');
       }
       if (s.correction === 'jc' && saturated.length > 0) {
         statsBox.insertAdjacentHTML('beforeend',

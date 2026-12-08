@@ -84,10 +84,10 @@ function save(s) {
   } catch (e) { /* cuota llena */ }
 }
 
-const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '-');
 /** Los cambios de expresión abarcan órdenes de magnitud: notación adaptativa. */
 const fmtFold = (v) => {
-  if (!Number.isFinite(v)) return '—';
+  if (!Number.isFinite(v)) return '-';
   if (v !== 0 && (Math.abs(v) >= 1000 || Math.abs(v) < 0.01)) return v.toExponential(2);
   return v.toFixed(3);
 };
@@ -145,7 +145,7 @@ export function render(container, opts = {}) {
     options.forEach((o) => {
       const op = document.createElement('option');
       op.value = o;
-      op.textContent = o || '—';
+      op.textContent = o || '-';
       sel.appendChild(op);
     });
     sel.value = value;
@@ -351,7 +351,7 @@ export function render(container, opts = {}) {
     calc.appendChild(mk('bp', t('qpcr.ampliconBp'), '1'));
     const copies = geneCopies(s.copies.ng, s.copies.bp);
     const out = el('output', 'ql-stat-value',
-      Number.isFinite(copies) ? copies.toExponential(4) + ' ' + t('qpcr.copiesPerUl') : '—');
+      Number.isFinite(copies) ? copies.toExponential(4) + ' ' + t('qpcr.copiesPerUl') : '-');
     calc.appendChild(field(t('qpcr.copies'), out));
     sec.appendChild(calc);
     if (Number.isFinite(copies)) {
@@ -445,7 +445,7 @@ export function render(container, opts = {}) {
       const cells = [
         r.sample, fmt(r.dct, 3), fmt(r.dctSd, 3), fmt(r.ddct, 3),
         fmtFold(r.fold),
-        (Number.isFinite(r.foldLow) ? `${fmtFold(r.foldLow)} – ${fmtFold(r.foldHigh)}` : '—'),
+        (Number.isFinite(r.foldLow) ? `${fmtFold(r.foldLow)} – ${fmtFold(r.foldHigh)}` : '-'),
       ];
       if (eff) cells.push(fmtFold(r.ratioPfaffl));
       return {
@@ -465,7 +465,7 @@ export function render(container, opts = {}) {
       const abs = p.qc.groups
         .filter((g) => g.target === s.cfg.target && g.n)
         .map((g) => [g.sample, fmt(g.mean, 2),
-          (() => { const q = absoluteQuantity(g.mean, curve); return q == null ? '—' : q.toExponential(3); })()]);
+          (() => { const q = absoluteQuantity(g.mean, curve); return q == null ? '-' : q.toExponential(3); })()]);
       sec.appendChild(el('h3', null, t('qpcr.absTitle')));
       sec.appendChild(table([t('qpcr.colSample'), t('qpcr.colMean'), t('qpcr.colCopies')], abs));
     }

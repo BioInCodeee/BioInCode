@@ -37,7 +37,7 @@ Tras aprobarse el piloto de la portada, v2 se aplica a toda la app:
 - Tema **oscuro por defecto** sin preferencia guardada, aunque el SO pida claro
   (`js/lib/theme.js`); «Automático» sigue disponible y ahora se guarda.
 - Encabezado de identidad: wordmark «BioInCode» (Fira Sans 700, azul de marca)
-  + el motivo de siempre (dendrograma + nube PCoA, `js/lib/motif.js`) —
+ + el motivo de siempre (dendrograma + nube PCoA, `js/lib/motif.js`) 
   `js/lib/brand.js`. El mismo wordmark en barra lateral, cajón móvil y pie.
 - Colores de estado como texto: nunca `--good`/`--warning` a secas; sus tonos
   `--good-ink`/`--warning-ink`/`--critical-ink` (≥ 4,5:1, también sobre su

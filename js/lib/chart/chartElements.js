@@ -237,7 +237,7 @@ export function createElements(ctx) {
     const inpColorHex = document.createElement('input');
     inpColorHex.type = 'text';
     inpColorHex.className = 'ce-hexfield';
-    inpColorHex.setAttribute('aria-label', T.color + ' — ' + T.hex);
+    inpColorHex.setAttribute('aria-label', T.color + ' - ' + T.hex);
     inpColorHex.placeholder = '#RRGGBB';
     inpColorHex.value = inpColor.value.toUpperCase();
     inpColor.addEventListener('input', () => { s.fill = inpColor.value; inpColorHex.value = inpColor.value.toUpperCase(); applyState(id); writeStoreDebounced(); });

@@ -50,9 +50,9 @@ function estimateCost(entries, limit) {
 }
 
 function safeId(name) { return 'qc_' + String(name).replace(/[^a-z0-9]/gi, '_'); }
-function fmtInt(n) { return (n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('es-ES'); }
+function fmtInt(n) { return (n == null || !isFinite(n)) ? '-' : Math.round(n).toLocaleString('es-ES'); }
 function fmtBytes(b) {
-  if (b == null) return '—';
+  if (b == null) return '-';
   if (b < 1024) return b + ' B';
   if (b < 1048576) return (b / 1024).toFixed(0) + ' KB';
   if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB';
@@ -464,7 +464,7 @@ function renderReport(container, r, fileName) {
     [t('qc.stats.length'), r.lenMin + ' / ' + r.lenMean.toFixed(0) + ' / ' + r.lenMax],
     [t('qc.stats.gc'), r.gcPercent.toFixed(1) + ' %'],
     [t('qc.stats.meanQ'), r.meanQuality.toFixed(1)],
-    [t('qc.stats.q30'), r.pctQ30 != null ? r.pctQ30.toFixed(1) + ' %' : '—'],
+    [t('qc.stats.q30'), r.pctQ30 != null ? r.pctQ30.toFixed(1) + ' %' : '-'],
     [t('qc.stats.nContent'), r.nContentPct.toFixed(3) + ' %'],
     [t('qc.stats.encoding'), r.encoding],
     [t('qc.stats.totalBases'), fmtInt(r.totalBases)],
@@ -704,7 +704,7 @@ function renderGlobalSummary(container, entries) {
     [anySub ? t('qc.summary.readsEst') : t('qc.summary.reads'), (anySub ? '≈ ' : '') + fmtInt(anySub ? readsEst : reads)],
     [t('qc.summary.length'), meanLen.toFixed(0) + ' bp'],
     [t('qc.summary.gc'), meanGC.toFixed(1) + ' %'],
-    [t('qc.summary.q30'), q30 != null ? q30.toFixed(1) + ' %' : '—'],
+    [t('qc.summary.q30'), q30 != null ? q30.toFixed(1) + ' %' : '-'],
     [t('qc.summary.meanQ'), meanQ.toFixed(1)],
     [t('qc.summary.dup'), dup.toFixed(1) + ' %'],
   ];

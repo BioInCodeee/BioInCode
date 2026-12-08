@@ -311,7 +311,7 @@ export function createColors(ctx) {
   }
 
   function paletteEntryLabel(p) {
-    if (p.isDefault) return (PALETTE_LABEL[paletteType] || paletteType) + ' — ' + T.paletteAppDefault;
+    if (p.isDefault) return (PALETTE_LABEL[paletteType] || paletteType) + ' - ' + T.paletteAppDefault;
     return p.name;
   }
 

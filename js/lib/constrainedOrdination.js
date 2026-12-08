@@ -54,7 +54,7 @@ function checkDims(Y, X) {
   if (X.length !== n) throw new Error('La matriz de variables explicativas no tiene el mismo número de muestras que la de respuesta.');
   const q = X[0]?.length || 0;
   if (q < 1) throw new Error('No hay ninguna variable explicativa seleccionada.');
-  if (q >= n - 1) throw new Error('Demasiadas variables explicativas para el número de muestras (hacen falta más muestras que variables + 1) — quita alguna variable.');
+  if (q >= n - 1) throw new Error('Demasiadas variables explicativas para el número de muestras (hacen falta más muestras que variables + 1), quita alguna variable.');
 }
 
 /** Empaqueta autovalores/autovectores ya calculados en el resultado público
@@ -142,7 +142,7 @@ export function cca(Y, X, speciesNames, varNames, sampleIds) {
   const n = Y.length;
   let total = 0;
   for (const row of Y) for (const v of row) {
-    if (v < 0) throw new Error('CCA necesita valores no negativos (abundancias o conteos) — hay algún valor negativo en la tabla.');
+    if (v < 0) throw new Error('CCA necesita valores no negativos (abundancias o conteos). Hay algún valor negativo en la tabla.');
     total += v;
   }
   if (total <= 0) throw new Error('La tabla de abundancias está vacía (todo ceros).');

@@ -44,7 +44,7 @@ const TABS = [
   { id: 'resultados', labelKey: 'sanger.tabResultados' },
 ];
 
-function fmtPct(x) { return Number.isFinite(x) ? (x * 100).toFixed(1) + '%' : '—'; }
+function fmtPct(x) { return Number.isFinite(x) ? (x * 100).toFixed(1) + '%' : '-'; }
 
 export function cleanFastaOrPlain(text) {
   if (!text || typeof text !== 'string') return '';
@@ -164,7 +164,7 @@ export function buildOverlapData(fwdOrData, revCompSeq, consensus, opts = {}) {
       overlapBases: 0,
       matches: 0,
       mismatches: 0,
-      identityPct: '—',
+      identityPct: '-',
       firstFwdIdx: -1,
       lastFwdIdx: -1,
       firstRevIdx: -1,
@@ -282,7 +282,7 @@ export function buildOverlapData(fwdOrData, revCompSeq, consensus, opts = {}) {
     else if (cols[i].type.includes('overlap-mismatch')) { overlapBases++; mismatches++; }
     else if (cols[i].type.includes('ql-ds-gap') && cols[i].f !== ' ' && cols[i].r !== ' ') { overlapBases++; }
   }
-  const identityPct = overlapBases > 0 ? ((matches / overlapBases) * 100).toFixed(1) + '%' : '—';
+  const identityPct = overlapBases > 0 ? ((matches / overlapBases) * 100).toFixed(1) + '%' : '-';
 
   // Identificar posiciones iniciales y finales de cada lectura para etiquetas 5' y 3'
   const firstFwdIdx = cols.findIndex((c) => c.f !== ' ' && c.f !== '-');
@@ -1273,7 +1273,7 @@ export function phredConfidence(q) {
  * @returns {string}
  */
 export function formatConfidence(conf) {
-  if (!Number.isFinite(conf)) return '—';
+  if (!Number.isFinite(conf)) return '-';
   return conf.toFixed(1) + '%';
 }
 
@@ -1624,10 +1624,10 @@ export function attachChromatogramTooltip(cfg) {
       return;
     }
 
-    const base = (read.sequence[bi] || '—').toUpperCase();
+    const base = (read.sequence[bi] || '-').toUpperCase();
     const q = (read.quality && Number.isFinite(read.quality[bi])) ? read.quality[bi] : null;
     const conf = q != null ? phredConfidence(q) : null;
-    const qStr = q != null ? String(q) : '—';
+    const qStr = q != null ? String(q) : '-';
     const confStr = formatConfidence(conf);
 
     if (tooltip) {
@@ -1955,8 +1955,8 @@ export function render(container) {
       const tbody = document.createElement('tbody');
       list.forEach((sample) => {
         const tr = document.createElement('tr');
-        const fLabel = sample.forward ? escapeHtml(sample.forward.fileName) + (sample.forward.trace ? '' : ' <span class="ql-badge ql-badge-muted">' + t('sanger.noTrace') + '</span>') : '—';
-        const rLabel = sample.reverse ? escapeHtml(sample.reverse.fileName) + (sample.reverse.trace ? '' : ' <span class="ql-badge ql-badge-muted">' + t('sanger.noTrace') + '</span>') : '—';
+        const fLabel = sample.forward ? escapeHtml(sample.forward.fileName) + (sample.forward.trace ? '' : ' <span class="ql-badge ql-badge-muted">' + t('sanger.noTrace') + '</span>') : '-';
+        const rLabel = sample.reverse ? escapeHtml(sample.reverse.fileName) + (sample.reverse.trace ? '' : ' <span class="ql-badge ql-badge-muted">' + t('sanger.noTrace') + '</span>') : '-';
         tr.innerHTML = '<td><strong>' + escapeHtml(sample.id) + '</strong></td><td>' + fLabel + '</td><td>' + rLabel + '</td><td></td>';
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button'; rmBtn.className = 'ql-btn'; rmBtn.textContent = t('sanger.remove');
@@ -2552,9 +2552,9 @@ export function render(container) {
       tr.innerHTML =
         '<td><strong>' + escapeHtml(r.id) + '</strong></td>' +
         '<td><span class="ql-badge ' + badgeClass + '">' + t(METHOD_KEY[r.method] || r.method) + '</span></td>' +
-        '<td>' + (r.overlapLen || '—') + '</td>' +
-        '<td>' + (r.overlapLen ? fmtPct(r.identity) : '—') + '</td>' +
-        '<td>' + (r.consensus.length || '—') + '</td>' +
+        '<td>' + (r.overlapLen || '-') + '</td>' +
+        '<td>' + (r.overlapLen ? fmtPct(r.identity) : '-') + '</td>' +
+        '<td>' + (r.consensus.length || '-') + '</td>' +
         '<td>' + (r.needsReview ? '<span class="ql-badge ql-badge-warn">' + t('sanger.reviewNeeded') + '</span>' : t('sanger.reviewOk')) + '</td>' +
         '<td style="text-align:right;white-space:nowrap;"></td>';
       if (r.consensus) {
@@ -2652,14 +2652,14 @@ export function render(container) {
       detailWrap.innerHTML = '<h2>' + escapeHtml(r.id) + '</h2>';
       if (r.needsReview) {
         detailWrap.insertAdjacentHTML('beforeend',
-          '<p class="ql-panel-note" style="color:var(--warning-ink);"><strong>' + t('sanger.reviewNeeded') + '</strong> — ' + t(REASON_KEY[r.reason] || r.reason) + '</p>');
+          '<p class="ql-panel-note" style="color:var(--warning-ink);"><strong>' + t('sanger.reviewNeeded') + '</strong>: ' + t(REASON_KEY[r.reason] || r.reason) + '</p>');
       }
       const stats = document.createElement('div');
       stats.className = 'ql-stats';
       [
         [t('sanger.colMethod'), t(METHOD_KEY[r.method] || r.method)],
-        [t('sanger.colOverlap'), r.overlapLen || '—'],
-        [t('sanger.colIdentity'), r.overlapLen ? fmtPct(r.identity) : '—'],
+        [t('sanger.colOverlap'), r.overlapLen || '-'],
+        [t('sanger.colIdentity'), r.overlapLen ? fmtPct(r.identity) : '-'],
         [t('sanger.statAmbiguous'), r.nAmbiguous],
         [t('sanger.statConsensusLen'), r.consensus.length],
       ].forEach(([lbl, val]) => {

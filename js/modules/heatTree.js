@@ -446,10 +446,10 @@ export function render(container) {
             const r = contrast.results.get(id);
             body += r
               ? t('heattree.tipLog2fc') + ': ' + r.log2fc.toFixed(2) + ' · q = ' +
-                (Number.isFinite(r.q) ? r.q.toExponential(2) : '—')
+                (Number.isFinite(r.q) ? r.q.toExponential(2) : '-')
               : t('heattree.tipNotTested');
           } else {
-            body += t('heattree.tipAbundance') + ': ' + (Number.isFinite(v) ? v.toFixed(3) : '—');
+            body += t('heattree.tipAbundance') + ': ' + (Number.isFinite(v) ? v.toFixed(3) : '-');
           }
           showTooltip(chartCard, ox + X(p), MARGIN.top + Y(p), escapeHtml(n.name), body,
             { svg, W, H, tooltip: tip, rawHtml: true });

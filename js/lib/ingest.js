@@ -452,7 +452,7 @@ export async function ingestFile(file) {
     const hasBiomOnly = dataEntries.some((e) => /\.biom$/i.test(e.name))
       && !dataEntries.some((e) => /\.(tsv|csv)$/i.test(e.name));
     if (hasBiomOnly) {
-      warnings.push('"' + name + '" contiene una tabla en formato BIOM (binario). Esta versión aún no lee BIOM en el navegador — expórtala con `biom convert -i feature-table.biom -o feature-table.tsv --to-tsv` y sube el .tsv resultante.');
+      warnings.push('"' + name + '" contiene una tabla en formato BIOM (binario). Esta versión aún no lee BIOM en el navegador. Expórtala con `biom convert -i feature-table.biom -o feature-table.tsv --to-tsv` y sube el .tsv resultante.');
     }
     // los nombres internos genéricos (distance-matrix.tsv, alpha-diversity.tsv…)
     // no dicen qué métrica es — para esos usamos el nombre del .qza de fuera
@@ -501,7 +501,7 @@ export async function ingestFile(file) {
     try {
       text = await gunzipText(await file.arrayBuffer());
     } catch (e) {
-      warnings.push('"' + name + '": no se ha podido descomprimir — ' + (e && e.message ? e.message : 'gzip inválido') + '.');
+      warnings.push('"' + name + '": no se ha podido descomprimir: ' + (e && e.message ? e.message : 'gzip inválido') + '.');
       return { results, warnings };
     }
     const { headers, rows } = parseTable(text);

@@ -40,7 +40,7 @@ export function summariseCountSeries(series) {
 
   (rows || []).forEach((r) => {
     const labels = groupColNames.map((c) => String(r[c] ?? '').trim());
-    const key = labels.join(SEP) || '—';
+    const key = labels.join(SEP) || '-';
     let g = map.get(key);
     if (!g) { g = { key, labels, values: [] }; map.set(key, g); }
 
@@ -104,7 +104,7 @@ export function splitByFacet(series) {
   const col = headers[fc];
   const map = new Map();
   (rows || []).forEach((r) => {
-    const level = String(r[col] ?? '').trim() || '—';
+    const level = String(r[col] ?? '').trim() || '-';
     if (!map.has(level)) map.set(level, []);
     map.get(level).push(r);
   });

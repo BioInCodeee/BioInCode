@@ -64,7 +64,7 @@ function saveSettings(s) {
 }
 
 function fmtSci(v) {
-  if (!Number.isFinite(v)) return '—';
+  if (!Number.isFinite(v)) return '-';
   if (v === 0) return '0';
   return v.toExponential(2).replace('e+', '·10^').replace('e-', '·10^-');
 }
@@ -410,7 +410,7 @@ export function render(container, opts = {}) {
     if (fileName) {
       inCard.insertAdjacentHTML('beforeend',
         '<p class="ql-field-help" style="margin-top:8px;">' + escapeHtml(fileName) +
-        (imageData ? ' — ' + imageData.width + '×' + imageData.height + ' px' : '') + '</p>');
+        (imageData ? ' - ' + imageData.width + '×' + imageData.height + ' px' : '') + '</p>');
     }
     if (extra.error) {
       inCard.insertAdjacentHTML('beforeend',
@@ -722,7 +722,7 @@ export function render(container, opts = {}) {
       '<div class="ql-stat"><div class="ql-stat-label">' + t('placa.resultCfu') + '</div>' +
       '<div class="ql-stat-value">' + escapeHtml(fmtSci(c.value)) + ' ' + t('placa.cfuUnit') + '</div></div>' +
       '<p class="ql-field-help" style="margin-top:6px;">log₁₀ = ' +
-      (Number.isFinite(c.log10) ? c.log10.toFixed(3) : '—') + '</p>';
+      (Number.isFinite(c.log10) ? c.log10.toFixed(3) : '-') + '</p>';
   }
 
   paint();

@@ -77,7 +77,7 @@ const CASES = [
     golden: [0.72342839058138353, 0.77276989610820135],
   },
   {
-    key: 'permanova', ref: 'vegan::adonis2() — F, R²', tol: 1e-9,
+    key: 'permanova', ref: 'vegan::adonis2(): F, R²', tol: 1e-9,
     run: () => {
       const D = [
         [0, 0.2, 0.25, 0.3, 0.7, 0.75, 0.8, 0.72], [0.2, 0, 0.22, 0.28, 0.68, 0.7, 0.74, 0.69],

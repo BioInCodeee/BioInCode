@@ -78,13 +78,13 @@ sin la interfaz.
 
 ## Qué archivos acepta
 
-- **`.qza` / `.qzv` directamente** — se desempaquetan en el navegador
+- **`.qza` / `.qzv` directamente**: se desempaquetan en el navegador
   (`js/lib/minizip.js`, sin librerías) y se busca dentro lo que cada módulo
   necesita.
 - **`.tsv` / `.csv` / `.txt`** ya exportados.
-- **`.tsv.gz` / `.csv.gz`** — gzip suelto (el formato de
+- **`.tsv.gz` / `.csv.gz`**: gzip suelto (el formato de
   `pred_metagenome_unstrat.tsv.gz` de PICRUSt2).
-- **`.fastq` / `.fq` / `.fastq.gz` / `.fq.gz`** — se leen en *streaming*, sin
+- **`.fastq` / `.fq` / `.fastq.gz` / `.fq.gz`**, se leen en *streaming*, sin
   cargar el archivo entero en memoria; el análisis se basa en una submuestra
   configurable (200 000 lecturas por defecto).
 
@@ -102,7 +102,7 @@ biom convert -i exported/feature-table.biom -o feature-table.tsv --to-tsv
 
 ## Dependencias
 
-**Ninguna a nivel de código** — son módulos ES nativos, sin `npm install`, sin
+**Ninguna a nivel de código**, son módulos ES nativos, sin `npm install`, sin
 bundler. **Cero peticiones externas al cargar y analizar**: la tipografía
 **IBM Plex** se sirve desde el propio repo (`fonts/` + `css/fonts.css`,
 subconjuntos latin/latin-ext, ~256 KB), así que la app carga y funciona sin
@@ -134,7 +134,7 @@ Recorte pequeño y curado de resultados **reales** de un estudio de microbioma
 valores numéricos, los nombres de taxones y las categorías de KEGG se
 conservan). Cada módulo tiene un botón **«Cargar ejemplo real»** que hace
 `fetch()` de estos archivos y los pasa por el mismo `ingest.js` que un archivo
-subido a mano — sirve además de referencia de «así tiene que verse tu
+subido a mano: sirve además de referencia de «así tiene que verse tu
 archivo». Ver `datos-ejemplo/README.md` para el detalle de cada uno.
 
 La carpeta se regenera con un script que vive **fuera de este repositorio**
@@ -219,27 +219,27 @@ GOLDEN).
 
 `manifest.json` + `sw.js` en la raíz. El service worker cachea en tiempo de
 ejecución (network-first para el HTML, cache-first con revalidación para el
-resto del mismo origen) — sin lista de precache, porque no hay build step.
+resto del mismo origen), sin lista de precache, porque no hay build step.
 La app se puede instalar (botón en el pie, en navegadores que lo soportan) y
 abre sin conexión con los datos que ya se cargaran. Cuando hay una versión
 nueva aparece un aviso discreto para recargar.
 
 ## Notas de desarrollo
 
-- **`js/lib/minizip.js`** — lector de ZIP escrito a mano (sin JSZip) porque el
+- **`js/lib/minizip.js`**: lector de ZIP escrito a mano (sin JSZip) porque el
   entorno donde se generó este scaffold no tenía acceso de red. Verificado
   contra un ZIP construido con Node (`zlib.deflateRawSync` / `inflateRawSync`).
   Si un `.qza` no se lee, comprueba con `unzip -l` que no sea ZIP64.
-- **`js/lib/stats.js`** — el p-valor de chi-cuadrado (gamma incompleta,
+- **`js/lib/stats.js`**: el p-valor de chi-cuadrado (gamma incompleta,
   Lanczos) se verificó contra valores críticos de tabla; el UPGMA, con un caso
   de juguete con distancias conocidas. La **beta incompleta regularizada**
   (fracción continua de Lentz, para el p-valor de correlación) se verificó
   contra `pbeta()` de R en casos analíticos y contra `cor.test` (Anscombe I)
   a 1e-9; Spearman contra la fórmula exacta `1 − 6·Σd²/(n(n²−1))`.
-  Los **índices de diversidad alfa** — Shannon, Simpson (1−D), Pielou (J'),
+ Los **índices de diversidad alfa**: Shannon, Simpson (1−D), Pielou (J'),
   Chao1 corregido por sesgo por muestra, y los estimadores de riqueza por
   incidencia por grupo (Chao2, jackknife 1º/2º orden, bootstrap, con sus
-  errores estándar) — se verificaron número a número contra
+ errores estándar): se verificaron número a número contra
   `vegan::diversity()`, `vegan::estimateR()` y `vegan::specpool()` (error
   relativo < 1e-12 sobre la tabla de conteos de ejemplo y un caso de juguete
   con singletons/doubletons). Las **curvas de rarefacción** (`rarefactionCurve`,
@@ -247,11 +247,11 @@ nueva aparece un aviso discreto para recargar.
   combinatorios, sin remuestreo) se verificaron contra `vegan::rarefy()` en 5
   muestras × ~60 profundidades de la tabla de conteos de ejemplo (error
   relativo máximo 2·10⁻¹⁰).
-- **`js/lib/fastq.js`** — un solo recorrido en streaming acumula todas las
+- **`js/lib/fastq.js`**: un solo recorrido en streaming acumula todas las
   métricas; los percentiles de calidad por posición salen de un histograma
   `[posición][Phred]`, sin guardar las lecturas. **No sustituye a
   DADA2/QIIME2**: son estadísticas descriptivas sobre el FASTQ tal cual.
-- **Rendimiento con datasets grandes** — medido antes de tocar nada
+- **Rendimiento con datasets grandes**, medido antes de tocar nada
   (`tests/perf-stress.mjs`, dataset sintético de 260 muestras × 2800 taxones).
   Bloqueaban el hilo principal: las **curvas de rarefacción** de todas las
   muestras (~530 ms) y el **UPGMA** del mapa de calor beta (O(n³): ~170 ms a
@@ -267,4 +267,4 @@ nueva aparece un aviso discreto para recargar.
 
 ## Licencia
 
-MIT — ver `LICENSE`.
+MIT: ver `LICENSE`.
