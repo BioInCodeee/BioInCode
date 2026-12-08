@@ -580,18 +580,48 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
       const sig = pointNodes.filter((p) => p.d.status !== 'ns').sort((a, b) => a.d.padj - b.d.padj).slice(0, labelN);
       const labelLayer = svgEl('g', {});
       g.appendChild(labelLayer);
+      // Colocación voraz de etiquetas: de la más significativa a la menos, se prueba una lista de
+      // posiciones alrededor del punto y se queda la primera que no pisa otra etiqueta ni otro punto
+      // marcado. Si ninguna queda libre, la de menor solape, con una línea guía hasta su punto.
+      const minX = MARGIN.left + 2, maxX = MARGIN.left + innerW - 2, minY = MARGIN.top + 6, maxY = MARGIN.top + innerH - 2;
+      const placed = [];
+      const dots = sig.map((p) => ({ x0: p.cx - 6, x1: p.cx + 6, y0: p.cy - 6, y1: p.cy + 6 }));
+      const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+      const LH = 13;
       sig.forEach((p, i) => {
-        const tier = i % 3;
-        const dy = -10 - tier * 11;
-        const tl = svgEl('text', { x: p.cx, y: p.cy + dy, class: 'ql-tick-label', 'text-anchor': 'middle' });
+        const tl = svgEl('text', { x: p.cx, y: p.cy, class: 'ql-tick-label', 'text-anchor': 'middle' });
         tl.textContent = entLabel(p.d.taxon);
         labelLayer.appendChild(tl);
-        try {
-          const bbox = tl.getBBox();
-          const minX = MARGIN.left + 2, maxX = MARGIN.left + innerW - 2;
-          if (bbox.x < minX) { tl.setAttribute('text-anchor', 'start'); tl.setAttribute('x', minX); }
-          else if (bbox.x + bbox.width > maxX) { tl.setAttribute('text-anchor', 'end'); tl.setAttribute('x', maxX); }
-        } catch (e) { /* getBBox puede fallar si aún no está en el DOM visible */ }
+        let w = 0;
+        try { w = tl.getBBox().width; } catch (e) { /* getBBox puede fallar si aún no está en el DOM visible */ }
+        if (!w) w = tl.textContent.length * 7;
+        // [dx del centro, dy de la línea base]: encima en cuatro alturas, debajo, a los lados
+        const cands = [
+          [0, -9], [0, -9 - LH], [0, -9 - 2 * LH], [0, 17], [0, 17 + LH],
+          [w / 2 + 9, 4], [-(w / 2 + 9), 4], [w / 2 + 9, -9 - LH], [-(w / 2 + 9), -9 - LH],
+          [0, -9 - 3 * LH], [w / 2 + 9, 17 + LH], [-(w / 2 + 9), 17 + LH], [0, 17 + 2 * LH],
+          [w / 2 + 9, 4 + LH], [-(w / 2 + 9), 4 + LH], [w / 2 + 9, 4 - LH], [-(w / 2 + 9), 4 - LH],
+          [w + 14, 4], [-(w + 14), 4], [0, 17 + 3 * LH],
+        ];
+        let best = null;
+        cands.forEach(([dx, dy], k) => {
+          let cx = p.cx + dx;
+          cx = Math.max(minX + w / 2, Math.min(maxX - w / 2, cx));
+          const y = Math.max(minY, Math.min(maxY, p.cy + dy));
+          const box = { x0: cx - w / 2 - 4, x1: cx + w / 2 + 4, y0: y - 11, y1: y + 4 };
+          let cost = 0;
+          placed.forEach((q) => { cost += overlap(box, q) * 4; });
+          dots.forEach((q, j) => { if (j !== i) cost += overlap(box, q) * 2; });
+          cost += overlap(box, dots[i]) * 2 + k * 0.5;
+          if (!best || cost < best.cost) best = { cost, cx, y, box, k };
+        });
+        tl.setAttribute('x', best.cx);
+        tl.setAttribute('y', best.y);
+        placed.push(best.box);
+        if (best.k >= 2) {
+          const ly = best.y < p.cy ? best.y + 3 : best.y - 10;
+          labelLayer.insertBefore(svgEl('line', { x1: p.cx, y1: p.cy, x2: Math.max(best.box.x0, Math.min(best.box.x1, p.cx)), y2: ly, stroke: 'var(--ink-muted)', 'stroke-width': 0.8, opacity: 0.7 }), tl);
+        }
       });
 
       return {
