@@ -531,3 +531,37 @@ svg.ql-svg circle[stroke="var(--surface)"] { r: 5px; stroke: var(--ink); stroke-
   .ql-chartwrap { overflow-x: auto; max-width: 100%; }
   .ql-chartwrap > svg.ql-svg { min-width: 620px; }
 }
+
+/* ============================================================
+   PULIDO FINAL: avisos, banners, tablas
+   Los avisos dejan la barra lateral gruesa del diseño anterior y pasan a cajas
+   suaves con color de apoyo, como el resto de la interfaz.
+   ============================================================ */
+.ql-method-c, .ql-alert-warning, .ql-inference-banner {
+  border: 2px solid color-mix(in srgb, #eab308 55%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, #eab308 16%, var(--surface));
+  color: var(--ink);
+}
+.ql-method-b { padding-left: 0; border-left: 0; }
+.ql-callout {
+  border: 2px solid var(--border); border-radius: 16px;
+  background: color-mix(in srgb, #3b82f6 11%, var(--surface));
+}
+.ql-health-banner { border: 2px solid var(--border); border-left-width: 2px; border-radius: 18px; }
+.ql-health-banner.is-good { border-color: color-mix(in srgb, #10b981 45%, var(--border)); background: color-mix(in srgb, #10b981 14%, var(--surface)); }
+.ql-health-banner.is-warning { border-color: color-mix(in srgb, #eab308 55%, var(--border)); background: color-mix(in srgb, #eab308 10%, var(--surface)); }
+.ql-health-banner.is-error { border-color: color-mix(in srgb, var(--critical) 50%, var(--border)); background: color-mix(in srgb, var(--critical) 12%, var(--surface)); }
+.ql-stat.ql-stat-up { box-shadow: none; outline: 2px solid color-mix(in srgb, var(--enriched) 55%, transparent); outline-offset: -2px; }
+.ql-stat.ql-stat-down { box-shadow: none; outline: 2px solid color-mix(in srgb, var(--depleted) 55%, transparent); outline-offset: -2px; }
+
+/* tablas: cabecera con línea fuerte, filas con línea fina, sin cebra */
+.ql-table-scroll { border: 2px solid var(--border); border-radius: 16px; background: var(--surface); }
+.ql-table th { font-weight: 800; letter-spacing: -.01em; border-bottom: 2px solid var(--ink); }
+.ql-table tbody tr:nth-child(even) td { background: transparent; }
+.ql-table td { border-bottom: 1px solid var(--border); }
+.ql-table tbody tr:last-child td { border-bottom: 0; }
+.ql-table tbody tr:nth-child(even), .ql-table tbody tr:nth-child(even) td, .ql-table tbody tr:nth-child(odd) td { background: transparent; }
+.ql-table tbody tr:hover td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+table.ql-table tbody tr:nth-child(even) td { background: transparent; }
+table.ql-table tbody tr:hover td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
