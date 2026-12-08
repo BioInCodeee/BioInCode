@@ -51,7 +51,7 @@ export function exampleFileLinks(keys) {
       const fname = rel.split('/').pop();
       a.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>' +
         '<span>' + fname + '</span>';
-      a.title = fname + ' — ' + t(spec.key);
+      a.title = fname + ' - ' + t(spec.key);
       list.appendChild(a);
     });
   });
@@ -249,12 +249,12 @@ export async function ingestExampleFile(relPath, note) {
   const blob = await resp.blob();
   const filename = relPath.split('/').pop();
   const file = new File([blob], filename, { type: blob.type });
-  const fileId = registerFile(filename, blob.size, note || ('Ejemplo real — ' + relPath));
+  const fileId = registerFile(filename, blob.size, note || ('Ejemplo real: ' + relPath));
   const { results, warnings } = await ingestFile(file);
   const labels = results.map((r) => routeResultToState(fileId, r));
   const fileEntry = state.files.find((f) => f.id === fileId);
   if (fileEntry) {
-    fileEntry.note = labels.length ? labels.join(' · ') : ('sin clasificar — ' + warnings.join('; '));
+    fileEntry.note = labels.length ? labels.join(' · ') : ('sin clasificar: ' + warnings.join('; '));
   }
   return { fileId, results, warnings };
 }
@@ -278,21 +278,21 @@ async function ingestMany(specs) {
 /** Metadatos + taxonomía + barplot (género) + conteos (género) + alfa (Shannon, Observed) + beta (Bray-Curtis). */
 export function loadRealCommunityData() {
   return ingestMany([
-    ['metadatos/sample-metadata.tsv', 'Ejemplo real — metadatos (42 muestras, 14 grupos)'],
-    ['taxonomia/taxonomy.tsv', 'Ejemplo real — taxonomía SILVA (recorte de 2.500 ASVs, hasta género)'],
-    ['barplot/genero_abundancia_relativa_TOP14.csv', 'Ejemplo real — abundancia relativa por género (TOP14 + Others)'],
-    ['venn/genero_conteos_absolutos.csv', 'Ejemplo real — conteos absolutos por género (para Simpson, Chao1 y los estimadores por grupo)'],
-    ['diversidad-alfa/shannon.tsv', 'Ejemplo real — Shannon por muestra'],
-    ['diversidad-alfa/observed_features.tsv', 'Ejemplo real — riqueza (Observed Features) por muestra'],
-    ['diversidad-beta/bray_curtis.qza', 'Ejemplo real — matriz Bray-Curtis (.qza, se abre en el navegador)'],
-    ['pcoa/bray_curtis_ordination.txt', 'Ejemplo real — PCoA Bray-Curtis (ordination.txt de scikit-bio)'],
+    ['metadatos/sample-metadata.tsv', 'Ejemplo real: metadatos (42 muestras, 14 grupos)'],
+    ['taxonomia/taxonomy.tsv', 'Ejemplo real: taxonomía SILVA (recorte de 2.500 ASVs, hasta género)'],
+    ['barplot/genero_abundancia_relativa_TOP14.csv', 'Ejemplo real: abundancia relativa por género (TOP14 + Others)'],
+    ['venn/genero_conteos_absolutos.csv', 'Ejemplo real: conteos absolutos por género (para Simpson, Chao1 y los estimadores por grupo)'],
+    ['diversidad-alfa/shannon.tsv', 'Ejemplo real: Shannon por muestra'],
+    ['diversidad-alfa/observed_features.tsv', 'Ejemplo real: riqueza (Observed Features) por muestra'],
+    ['diversidad-beta/bray_curtis.qza', 'Ejemplo real: matriz Bray-Curtis (.qza, se abre en el navegador)'],
+    ['pcoa/bray_curtis_ordination.txt', 'Ejemplo real: PCoA Bray-Curtis (ordination.txt de scikit-bio)'],
   ]);
 }
 
 /** Una tabla DESeq2 real (por defecto Grupo D vs Control). */
 export function loadRealDifferentialAbundance(which) {
   const file = which || 'DESeq2_D_vs_Control.csv';
-  return ingestMany([['abundancia-diferencial/' + file, 'Ejemplo real — DESeq2 ' + file.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' ')]]);
+  return ingestMany([['abundancia-diferencial/' + file, 'Ejemplo real: DESeq2 ' + file.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' ')]]);
 }
 
 /** Las 3 tablas DESeq2 reales, cargadas en la vista "Comparar varias"
@@ -320,7 +320,7 @@ async function addDiffComparisonFromExample(relPath) {
   const { results, warnings } = await ingestFile(file);
   const da = results.find((r) => r.kind === 'differentialAbundance');
   if (!da) throw new Error('"' + filename + '" no se reconoce como tabla de abundancia diferencial.');
-  const fileId = registerFile(filename, blob.size, 'Ejemplo real — comparación ' + filename.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' '));
+  const fileId = registerFile(filename, blob.size, 'Ejemplo real: comparación ' + filename.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' '));
   addDiffComparison({
     label: comparisonLabelFromName(filename) || filename,
     sourceFileId: fileId,
@@ -341,25 +341,25 @@ function comparisonLabelFromName(fileName) {
 /** Lista de KOs por módulo funcional + abundancia de KOs por muestra (PICRUSt2, gzip). */
 export function loadRealFunctional() {
   return ingestMany([
-    ['funcional-picrust2/KOlist.csv', 'Ejemplo real — 53 KOs curados por módulo funcional'],
-    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', 'Ejemplo real — abundancia de KOs por muestra (PICRUSt2, .tsv.gz)'],
+    ['funcional-picrust2/KOlist.csv', 'Ejemplo real: 53 KOs curados por módulo funcional'],
+    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', 'Ejemplo real: abundancia de KOs por muestra (PICRUSt2, .tsv.gz)'],
   ]);
 }
 
 /** Lo mismo que loadRealFunctional() + los metadatos (para el módulo de índices funcionales). */
 export function loadRealFunctionalWithMeta() {
   return ingestMany([
-    ['metadatos/sample-metadata.tsv', 'Ejemplo real — metadatos (42 muestras, 14 grupos)'],
-    ['funcional-picrust2/KOlist.csv', 'Ejemplo real — 53 KOs curados por módulo funcional'],
-    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', 'Ejemplo real — abundancia de KOs por muestra (PICRUSt2, .tsv.gz)'],
+    ['metadatos/sample-metadata.tsv', 'Ejemplo real: metadatos (42 muestras, 14 grupos)'],
+    ['funcional-picrust2/KOlist.csv', 'Ejemplo real: 53 KOs curados por módulo funcional'],
+    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', 'Ejemplo real: abundancia de KOs por muestra (PICRUSt2, .tsv.gz)'],
   ]);
 }
 
 /** Tabla de conteos absolutos por género (taxón × muestra) — para Venn/UpSet. */
 export function loadRealCounts() {
   return ingestMany([
-    ['venn/genero_conteos_absolutos.csv', 'Ejemplo real — conteos absolutos por género (taxón × muestra)'],
-    ['metadatos/sample-metadata.tsv', 'Ejemplo real — metadatos (42 muestras, 14 grupos)'],
+    ['venn/genero_conteos_absolutos.csv', 'Ejemplo real: conteos absolutos por género (taxón × muestra)'],
+    ['metadatos/sample-metadata.tsv', 'Ejemplo real: metadatos (42 muestras, 14 grupos)'],
   ]);
 }
 
@@ -461,7 +461,7 @@ export function loadExampleCounts10Sets() {
 
 /** Coordenadas PCoA ya calculadas (ordination.txt de scikit-bio). */
 export function loadRealOrdination() {
-  return ingestMany([['pcoa/bray_curtis_ordination.txt', 'Ejemplo real — PCoA Bray-Curtis (ordination.txt)']]);
+  return ingestMany([['pcoa/bray_curtis_ordination.txt', 'Ejemplo real: PCoA Bray-Curtis (ordination.txt)']]);
 }
 
 // ---- recuento microbiano (SINTÉTICO: cifras y nombres 100% inventados,
@@ -472,7 +472,7 @@ export function loadRealOrdination() {
  *  aviso de valores descartados. */
 export function loadExampleMicrobialCountsPlate() {
   return ingestMany([
-    ['recuentos/recuento_placa_ejemplo.csv', 'Ejemplo sintético — recuento en placa (UFC/mL, réplicas en filas)'],
+    ['recuentos/recuento_placa_ejemplo.csv', 'Ejemplo sintético: recuento en placa (UFC/mL, réplicas en filas)'],
   ]);
 }
 
@@ -480,15 +480,15 @@ export function loadExampleMicrobialCountsPlate() {
  *  "laboratorio"). A un grupo le falta una réplica (tubo perdido). */
 export function loadExampleMicrobialCountsMPN() {
   return ingestMany([
-    ['recuentos/recuento_nmp_ejemplo.csv', 'Ejemplo sintético — recuento por NMP (NMP/mL, réplicas en filas)'],
+    ['recuentos/recuento_nmp_ejemplo.csv', 'Ejemplo sintético: recuento por NMP (NMP/mL, réplicas en filas)'],
   ]);
 }
 
 /** Par de FASTQ 16S reales (submuestra anonimizada, R1 + R2) para el módulo de QC. */
 export function loadRealSequenceQC() {
   return ingestMany([
-    ['qc/muestra_ejemplo_R1.fastq.gz', 'Ejemplo real — FASTQ 16S R1 (submuestra anonimizada)'],
-    ['qc/muestra_ejemplo_R2.fastq.gz', 'Ejemplo real — FASTQ 16S R2 (submuestra anonimizada)'],
+    ['qc/muestra_ejemplo_R1.fastq.gz', 'Ejemplo real: FASTQ 16S R1 (submuestra anonimizada)'],
+    ['qc/muestra_ejemplo_R2.fastq.gz', 'Ejemplo real: FASTQ 16S R2 (submuestra anonimizada)'],
   ]);
 }
 

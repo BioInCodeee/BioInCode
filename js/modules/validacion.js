@@ -7,7 +7,7 @@ import { pageHero } from '../lib/brand.js';
 import { runValidation } from '../lib/statsValidation.js';
 
 function fmtErr(x) {
-  if (!isFinite(x)) return '—';
+  if (!isFinite(x)) return '-';
   if (x === 0) return '0';
   return x.toExponential(1);
 }
@@ -62,7 +62,7 @@ export function render(container) {
       '<td>' + badge + '</td>' +
       '<td>' + t('validacion.f.' + r.key) + '</td>' +
       '<td class="ql-cell-muted"><span class="mono" style="font-size:11.5px;">' + r.ref + '</span></td>' +
-      '<td class="ql-num tabular">' + (r.n != null ? r.n : '—') + '</td>' +
+      '<td class="ql-num tabular">' + (r.n != null ? r.n : '-') + '</td>' +
       '<td class="ql-num tabular">' + (r.error ? '<span style="color:var(--critical);">' + r.error + '</span>' : fmtErr(r.maxRelErr)) + '</td>' +
       '<td class="ql-num tabular">' + r.tol.toExponential(0) + '</td>';
     tb.appendChild(tr);

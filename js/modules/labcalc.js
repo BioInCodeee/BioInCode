@@ -349,7 +349,7 @@ export function solveDilution({ c1, c1Unit = 'M', v1, v1Unit = 'mL', c2, c2Unit 
 
 // Formateador limpio de números de laboratorio
 export function fmtLabNumber(val, decimals = 4) {
-  if (!Number.isFinite(val)) return '—';
+  if (!Number.isFinite(val)) return '-';
   if (val === 0) return '0';
   const abs = Math.abs(val);
   if (abs >= 1e6 || (abs < 1e-4 && abs > 0)) {
@@ -1774,7 +1774,7 @@ export function render(container) {
           if (r.inMix) {
             totalCell.innerHTML = `<strong style="font-family:var(--font-mono); color:var(--accent);">${fmtLabNumber(r.totalVol, 2)} µL</strong>`;
           } else {
-            totalCell.innerHTML = `<span class="ql-ink-muted" style="font-size:12px;">— (${t('calc.mmTemplatePerWell')})</span>`;
+            totalCell.innerHTML = `<span class="ql-ink-muted" style="font-size:12px;"> (${t('calc.mmTemplatePerWell')})</span>`;
           }
         }
       });
@@ -1847,7 +1847,7 @@ export function render(container) {
           <td style="text-align:right;" class="ql-mm-total-cell" data-id="${escapeHtml(r.id)}">
             ${r.inMix
               ? `<strong style="font-family:var(--font-mono); color:var(--accent);">${fmtLabNumber(r.totalVol, 2)} µL</strong>`
-              : `<span class="ql-ink-muted" style="font-size:12px;">— (${t('calc.mmTemplatePerWell')})</span>`
+              : `<span class="ql-ink-muted" style="font-size:12px;"> (${t('calc.mmTemplatePerWell')})</span>`
             }
           </td>
           <td style="text-align:center;">
@@ -2192,7 +2192,7 @@ export function render(container) {
           ? escapeHtml(r.name)
           : `<input type="text" class="ql-mmcom-input-name" data-id="${escapeHtml(r.id)}" value="${escapeHtml(r.name)}" placeholder="${t('calc.mmReagentCol')}" />`;
         const inMixCell = isFixed
-          ? (r.inMix ? '✓' : '—')
+          ? (r.inMix ? '✓' : '-')
           : `<input type="checkbox" class="ql-mmcom-input-inmix" data-id="${escapeHtml(r.id)}" ${r.inMix ? 'checked' : ''} aria-label="${t('calc.mmInMixCol')}" />`;
         const delCell = isFixed
           ? ''
@@ -2206,7 +2206,7 @@ export function render(container) {
             <td style="text-align:right;">
               ${r.inMix
                 ? `<strong style="font-family:var(--font-mono); color:var(--accent);">${fmtLabNumber(r.totalVol, 2)} µL</strong>`
-                : `<span class="ql-ink-muted" style="font-size:12px;">— (${t('calc.mmTemplatePerWell')})</span>`
+                : `<span class="ql-ink-muted" style="font-size:12px;"> (${t('calc.mmTemplatePerWell')})</span>`
               }
             </td>
             <td style="text-align:center;">${delCell}</td>
@@ -2232,8 +2232,8 @@ export function render(container) {
           inputTemplateVol.value = dnaVol;
           dnaFeedback.innerHTML = t('calc.mmDnaTip', {
             dnaVol: fmtLabNumber(dnaVol, 2),
-            waterVol: '—',
-            totalVol: '—',
+            waterVol: '-',
+            totalVol: '-',
           });
           recalc();
           return;

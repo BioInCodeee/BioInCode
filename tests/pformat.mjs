@@ -49,7 +49,7 @@ check('custom respeta decimales/cero inicial propios en modo exact',
   formatPStyled(0.2, { style: 'custom', mode: 'exact', decimals: 2, leadingZero: false }) === '.20');
 
 console.log('\n--- casos borde ---');
-check('p no finito → "—"', formatPStyled(NaN) === '—');
+check('p no finito → "-"', formatPStyled(NaN) === '-');
 check('estilo desconocido lanza', (() => {
   try { formatPStyled(0.1, { style: 'nope' }); return false; } catch (e) { return true; }
 })());

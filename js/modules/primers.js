@@ -38,9 +38,9 @@ const TABS = [
 
 // enteros grandes con separador de millares (mismo patrón que alphaDiversity.js)
 function fmtN(n) {
-  return Number.isFinite(n) ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '—';
+  return Number.isFinite(n) ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '-';
 }
-function fmt1(n, d = 1) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
+function fmt1(n, d = 1) { return Number.isFinite(n) ? n.toFixed(d) : '-'; }
 
 // mismo patrón que phylo.js (descarga de .nwk): Blob + <a download> temporal
 function download(name, text, mime) {
@@ -92,7 +92,7 @@ function buildPrimersReportText(derived, s) {
 function buildDesignReportText(designResult, templateLen, designMode) {
   const isQpcr = designMode === 'qpcr';
   const lines = [
-    t('primers.reportTitle') + ' — ' + t('primers.designResultsTitle'),
+    t('primers.reportTitle') + ' - ' + t('primers.designResultsTitle'),
     t('primers.reportGeneratedAt', { date: new Date().toLocaleString() }),
     t('primers.designEvaluatedNote', { n: designResult.candidatesEvaluated }) + (templateLen ? ' · ' + t('primers.designTemplateLen', { n: templateLen }) : ''),
     '',
@@ -255,7 +255,7 @@ export function render(container) {
   }
 
   function dimerCellHtml(cand, level) {
-    if (!cand) return '<span class="ql-cell-muted">—</span>';
+    if (!cand) return '<span class="ql-cell-muted">-</span>';
     return riskBadge(level) + '<div class="ql-field-help" style="margin-top:2px;">' +
       t('primers.dimerCellNote', { len: cand.len, dg: fmt1(cand.dG) }) + '</div>';
   }
@@ -392,7 +392,7 @@ export function render(container) {
         const inp = document.createElement('input');
         inp.type = 'number'; inp.className = 'ql-num-small tabular';
         inp.value = String(mode[key]);
-        inp.setAttribute('aria-label', t(labelKey) + ' — ' + ph);
+        inp.setAttribute('aria-label', t(labelKey) + ' - ' + ph);
         inp.placeholder = ph;
         inp.addEventListener('change', () => {
           const v = parseFloat(inp.value);
@@ -604,13 +604,13 @@ export function render(container) {
       const tr = document.createElement('tr');
       tr.innerHTML =
         '<td>' + escapeHtml(p.label) + '</td>' +
-        '<td class="ql-num tabular">' + (hp ? hp.stem : '—') + '</td>' +
-        '<td class="ql-num tabular">' + (hp ? (hp.loopEnd - hp.loopStart) : '—') + '</td>' +
-        '<td class="ql-num tabular">' + (hp ? fmt1(hp.dG) : '—') + '</td>' +
+        '<td class="ql-num tabular">' + (hp ? hp.stem : '-') + '</td>' +
+        '<td class="ql-num tabular">' + (hp ? (hp.loopEnd - hp.loopStart) : '-') + '</td>' +
+        '<td class="ql-num tabular">' + (hp ? fmt1(hp.dG) : '-') + '</td>' +
         '<td>' + riskBadge(level) + '</td>' +
         '<td class="mono" style="font-size:12px;">' + (hp
           ? escapeHtml((hp.armStart + 1) + '–' + hp.armEnd + ' · ' + t('primers.loopWord') + ' ' + (hp.loopStart + 1) + '–' + hp.loopEnd + ' · ' + (hp.stem2Start + 1) + '–' + hp.stem2End)
-          : '<span class="ql-cell-muted">—</span>') + '</td>';
+          : '<span class="ql-cell-muted">-</span>') + '</td>';
       hTb.appendChild(tr);
     });
     hTbl.appendChild(hTb);
@@ -648,7 +648,7 @@ export function render(container) {
         '<td>' + (h.strand === '+' ? t('primers.strandFwd') : t('primers.strandRev')) + '</td>' +
         '<td class="ql-num tabular">' + (h.pos + 1) + '–' + h.end + '</td>' +
         '<td class="ql-num tabular">' + h.mismatchCount + '</td>' +
-        '<td>' + (h.has3PrimeMismatch ? '<span class="ql-badge ql-badge-crit">✓</span>' : '<span class="ql-cell-muted">—</span>') + '</td>' +
+        '<td>' + (h.has3PrimeMismatch ? '<span class="ql-badge ql-badge-crit">✓</span>' : '<span class="ql-cell-muted">-</span>') + '</td>' +
         '<td class="mono">' + renderPrimerColored(primerSeq, h.mismatches) + '</td>';
       tb.appendChild(tr);
     });
@@ -810,12 +810,12 @@ export function render(container) {
       body.className = 'ql-fmt-body';
 
       const hitsA = findPrimerSites(rec.seq, primerA.seq, { maxMismatches: s.templateTol });
-      body.insertAdjacentHTML('beforeend', '<h3 style="margin-top:0;">' + t('primers.hitsTitle') + ' — ' + escapeHtml(primerA.label) + '</h3>');
+      body.insertAdjacentHTML('beforeend', '<h3 style="margin-top:0;">' + t('primers.hitsTitle') + ' - ' + escapeHtml(primerA.label) + '</h3>');
       body.insertAdjacentHTML('beforeend', renderHitsTable(primerA.seq, hitsA));
 
       if (primerB) {
         const hitsB = findPrimerSites(rec.seq, primerB.seq, { maxMismatches: s.templateTol });
-        body.insertAdjacentHTML('beforeend', '<h3>' + t('primers.hitsTitle') + ' — ' + escapeHtml(primerB.label) + '</h3>');
+        body.insertAdjacentHTML('beforeend', '<h3>' + t('primers.hitsTitle') + ' - ' + escapeHtml(primerB.label) + '</h3>');
         body.insertAdjacentHTML('beforeend', renderHitsTable(primerB.seq, hitsB));
 
         const { amplicons } = findAmplicons(rec.seq, primerA.seq, primerB.seq, { maxMismatches: s.templateTol });
@@ -1128,7 +1128,7 @@ export function render(container) {
       const labelIn = document.createElement('input');
       labelIn.type = 'text'; labelIn.value = bp.label;
       labelIn.placeholder = t('primers.batchPairPh', { n: i + 1 });
-      labelIn.setAttribute('aria-label', t('primers.colPairLabel') + ' — ' + t('primers.batchPairPh', { n: i + 1 }));
+      labelIn.setAttribute('aria-label', t('primers.colPairLabel') + ' - ' + t('primers.batchPairPh', { n: i + 1 }));
       labelIn.addEventListener('change', () => { bp.label = labelIn.value; save(s); });
       tdLabel.appendChild(labelIn);
       tr.appendChild(tdLabel);
@@ -1161,14 +1161,14 @@ export function render(container) {
 
       const tdCov = document.createElement('td');
       tdCov.className = 'ql-num tabular';
-      tdCov.innerHTML = cov ? fmt1(cov.pct) + '% (' + cov.covered + '/' + cov.total + ')' : '<span class="ql-cell-muted" title="' + escapeHtml(t('primers.batchNoRef')) + '">—</span>';
+      tdCov.innerHTML = cov ? fmt1(cov.pct) + '% (' + cov.covered + '/' + cov.total + ')' : '<span class="ql-cell-muted" title="' + escapeHtml(t('primers.batchNoRef')) + '">-</span>';
       tr.appendChild(tdCov);
 
       const tdRm = document.createElement('td');
       const rm = document.createElement('button');
       rm.type = 'button'; rm.className = 'ql-cmp-rm'; rm.textContent = '✕';
       rm.title = t('ui.remove');
-      rm.setAttribute('aria-label', t('ui.remove') + ' — ' + (bp.label || t('primers.batchPairPh', { n: i + 1 })));
+      rm.setAttribute('aria-label', t('ui.remove') + ' - ' + (bp.label || t('primers.batchPairPh', { n: i + 1 })));
       rm.addEventListener('click', () => { s.batchPairs.splice(i, 1); paint(); });
       tdRm.appendChild(rm);
       tr.appendChild(tdRm);
@@ -1217,7 +1217,7 @@ export function render(container) {
       nameIn.type = 'text';
       nameIn.value = p.name;
       nameIn.placeholder = t('primers.namePh', { n: i + 1 });
-      nameIn.setAttribute('aria-label', t('primers.colName') + ' — ' + t('primers.rowN', { n: i + 1 }));
+      nameIn.setAttribute('aria-label', t('primers.colName') + ' - ' + t('primers.rowN', { n: i + 1 }));
       nameIn.addEventListener('change', () => { p.name = nameIn.value; save(s); });
       tdName.appendChild(nameIn);
       tr.appendChild(tdName);
@@ -1230,7 +1230,7 @@ export function render(container) {
       seqIn.placeholder = t('primers.seqPh');
       seqIn.spellcheck = false;
       seqIn.autocomplete = 'off';
-      seqIn.setAttribute('aria-label', t('primers.colSeq') + ' — ' + t('primers.rowN', { n: i + 1 }));
+      seqIn.setAttribute('aria-label', t('primers.colSeq') + ' - ' + t('primers.rowN', { n: i + 1 }));
       seqIn.addEventListener('change', () => { p.raw = seqIn.value; paint(); });
       tdSeq.appendChild(seqIn);
       const { invalid } = cleanPrimerSeq(p.raw);
@@ -1244,7 +1244,7 @@ export function render(container) {
       const rm = document.createElement('button');
       rm.type = 'button'; rm.className = 'ql-cmp-rm'; rm.textContent = '✕';
       rm.title = t('ui.remove');
-      rm.setAttribute('aria-label', t('ui.remove') + ' — ' + t('primers.rowN', { n: i + 1 }));
+      rm.setAttribute('aria-label', t('ui.remove') + ' - ' + t('primers.rowN', { n: i + 1 }));
       rm.disabled = s.primers.length <= 1;
       rm.addEventListener('click', () => { s.primers.splice(i, 1); paint(); });
       tdRm.appendChild(rm);

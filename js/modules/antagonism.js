@@ -572,9 +572,9 @@ export function render(container, opts = {}) {
       if (s.mode === 'enfrentamiento' && !r.measurable) tr.classList.add('ql-ufc-bad');
       if (s.mode === 'difusion' && !r.inhibition) tr.classList.add('ql-ufc-bad');
       const cells = s.mode === 'enfrentamiento'
-        ? [r.label, formatMm(r.rFacing) ?? '—', formatMm(r.rFree) ?? '—',
-          formatMm(r.gapMm) ?? '—',
-          (r.measurable && Number.isFinite(r.picrPreferred)) ? r.picrPreferred.toFixed(1) : '—',
+        ? [r.label, formatMm(r.rFacing) ?? '-', formatMm(r.rFree) ?? '-',
+          formatMm(r.gapMm) ?? '-',
+          (r.measurable && Number.isFinite(r.picrPreferred)) ? r.picrPreferred.toFixed(1) : '-',
           noteOf(r)]
         : [r.label, r.inhibition ? `${formatMm(r.mean)} mm` : t('antag.noHalo'), noteOf(r)];
       cells.forEach((cth) => tr.appendChild(el('td', null, String(cth))));

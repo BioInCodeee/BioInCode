@@ -648,7 +648,7 @@ export function leafOrder(node, out) {
 }
 
 export function formatP(p) {
-  if (!isFinite(p)) return '—';
+  if (!isFinite(p)) return '-';
   if (p < 0.0001) return '< 0.0001';
   return p.toFixed(4);
 }

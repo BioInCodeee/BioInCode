@@ -815,7 +815,7 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
     catch (e) { return { error: (e && e.message) || String(e) }; }
     const da = ing.results.find((r) => r.kind === 'differentialAbundance');
     if (!da) return { error: t('differential.cmpNotRecognised', { name: file.name }) };
-    const fileId = registerFile(file.name, file.size, 'Comparación — ' + file.name);
+    const fileId = registerFile(file.name, file.size, 'Comparación: ' + file.name);
     addDiffComparison({
       label: comparisonLabel(file.name) || file.name.replace(/\.[^.]+$/, ''),
       sourceFileId: fileId,
@@ -1118,10 +1118,10 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
         ? '<span class="mono">' + escapeHtml(r.id) + '</span> <a class="ql-kegg-link" href="' + escapeHtml(keggEntryUrl(r.id)) + '" target="_blank" rel="noopener">KEGG&nbsp;↗</a>'
         : escapeHtml(r.id)) + '</td>';
       r.cells.forEach((c) => {
-        if (!c || c.lfc == null) { html += '<td class="ql-num tabular ql-cell-muted">—</td>'; return; }
+        if (!c || c.lfc == null) { html += '<td class="ql-num tabular ql-cell-muted">-</td>'; return; }
         const sig = c.padj != null && c.padj < cmpPadj;
         html += '<td class="ql-num tabular"' + (sig ? ' style="font-weight:600;"' : '') + '>' +
-          c.lfc.toFixed(2) + ' <span class="ql-cell-muted">(' + (c.padj != null ? formatP(c.padj) : '—') + ')</span></td>';
+          c.lfc.toFixed(2) + ' <span class="ql-cell-muted">(' + (c.padj != null ? formatP(c.padj) : '-') + ')</span></td>';
       });
       html += '<td class="ql-num tabular">' + r.sigCount + ' / ' + comparisons.length +
         (r.sigCount >= 2

@@ -32,7 +32,7 @@ import { createTooltip, hideTooltip, showTooltip } from '../lib/tooltip.js';
 import { render as renderCfuCalculator } from './cfuCalculator.js';
 import { render as renderPlateImage } from './plateImage.js';
 function fmt(v, d) {
-  return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '—';
+  return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '-';
 }
 
 const NUM_RE = /^-?\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?$/;
@@ -69,17 +69,17 @@ export function render(container) {
     const mc = ing.results.find((r) => r.kind === 'microbialCounts');
     if (!mc) {
       if (msgEl) msgEl.textContent = t('recuentos.notRecognised', { name: file.name }) +
-        (ing.warnings && ing.warnings.length ? ' — ' + ing.warnings.join(' · ') : '');
+        (ing.warnings && ing.warnings.length ? ' - ' + ing.warnings.join(' · ') : '');
       return;
     }
-    const fileId = registerFile(file.name, file.size, t('recuentos.fileNote') + ' — ' + file.name);
+    const fileId = registerFile(file.name, file.size, t('recuentos.fileNote') + ' - ' + file.name);
     const base = file.name.replace(/\.[^.]+$/, '');
     const generic = /^(valor|value|count|counts|recuento|log|log10|dato|resultado)$/i;
     const cols = (mc.valueCols && mc.valueCols.length) ? mc.valueCols : [mc.valueCol];
     cols.forEach((vc, k) => {
       const raw = String(mc.headers[vc] || '').trim();
       const label = (!raw || generic.test(raw.replace(/[^a-z0-9]/gi, '')))
-        ? (cols.length > 1 ? base + ' — ' + (raw || ('serie ' + (k + 1))) : base)
+        ? (cols.length > 1 ? base + ' - ' + (raw || ('serie ' + (k + 1))) : base)
         : raw;
       addMicrobialCountSeries({
         label,
@@ -240,7 +240,7 @@ export function render(container) {
         const tdVal = document.createElement('td');
         const inp = document.createElement('input');
         inp.type = 'text'; inp.value = r[colName] ?? '';
-        inp.setAttribute('aria-label', colName + ' — ' + (label || t('recuentos.rowN', { n: i + 1 })));
+        inp.setAttribute('aria-label', colName + ' - ' + (label || t('recuentos.rowN', { n: i + 1 })));
         inp.addEventListener('change', () => {
           r[colName] = inp.value;
           updateMicrobialCountSeries(s.id, { rows: s.rows.slice() });
@@ -427,8 +427,8 @@ export function render(container) {
       const sum = document.createElement('summary');
       const colName = (i) => s.headers[i] || t('ui.columnN', { n: i + 1 });
       sum.textContent = t('recuentos.mappingSummary', {
-        value: s.mapping.valueCol != null ? colName(s.mapping.valueCol) : '—',
-        groups: (s.mapping.groupCols || []).map(colName).join(', ') || '—',
+        value: s.mapping.valueCol != null ? colName(s.mapping.valueCol) : '-',
+        groups: (s.mapping.groupCols || []).map(colName).join(', ') || '-',
       });
       det.appendChild(sum);
 
@@ -635,7 +635,7 @@ export function render(container) {
       (plotStyle === 'jitter' ? t('recuentos.jitterNote') : plotStyle === 'violin' ? t('recuentos.violinNote') : t('recuentos.chartNote', { bar: errBar === 'sd' ? t('recuentos.sd') : t('recuentos.se') })) + '</p>';
     const chartWrap = document.createElement('div');
     chartWrap.className = 'ql-chartwrap scroll-x';
-    const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': t('recuentos.a11yChart', { organism: (s.label || '') + (level ? ' — ' + level : '') }) });
+    const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': t('recuentos.a11yChart', { organism: (s.label || '') + (level ? ' - ' + level : '') }) });
     const tooltip = createTooltip(chartWrap);
     chartWrap.appendChild(svg);
     chartPanel.appendChild(chartWrap);
@@ -706,7 +706,7 @@ export function render(container) {
     statsBox.style.marginTop = '16px';
     statsBox.innerHTML = '<div class="ql-stats">' +
       '<div class="ql-stat"><div class="ql-stat-label">' + t('recuentos.statGroups') + '</div><div class="ql-stat-value" style="font-size:20px;">' + usable.length + '</div></div>' +
-      '<div class="ql-stat"><div class="ql-stat-label">' + t('recuentos.statReplicates') + '</div><div class="ql-stat-value" style="font-size:20px;">' + (summary.modeN || '—') + '</div></div>' +
+      '<div class="ql-stat"><div class="ql-stat-label">' + t('recuentos.statReplicates') + '</div><div class="ql-stat-value" style="font-size:20px;">' + (summary.modeN || '-') + '</div></div>' +
       '</div>';
     controls.appendChild(statsBox);
 
@@ -784,7 +784,7 @@ export function render(container) {
     const groupData = {};
     groups.forEach((g) => { groupData[g.key] = g.values; });
     const yTitle = t('recuentos.yAxis', { unit: s.mapping.alreadyLog ? (summary.valueName || t('recuentos.value')) : ('log₁₀ ' + (summary.valueName || t('recuentos.value'))) });
-    const blockTitle = (s.label || t('recuentos.title')) + (level ? ' — ' + level : '');
+    const blockTitle = (s.label || t('recuentos.title')) + (level ? ' - ' + level : '');
 
     const { ceElements, paletteSeries, figureOptions, legendPositions, statsControls } = drawGroupStripPlot({
       svg, chartWrap, tooltip, groupNames, groupData,
@@ -812,7 +812,7 @@ export function render(container) {
     const groupData = {};
     groups.forEach((g) => { groupData[g.key] = g.values; });
     const yTitle = t('recuentos.yAxis', { unit: s.mapping.alreadyLog ? (summary.valueName || t('recuentos.value')) : ('log₁₀ ' + (summary.valueName || t('recuentos.value'))) });
-    const blockTitle = (s.label || t('recuentos.title')) + (level ? ' — ' + level : '');
+    const blockTitle = (s.label || t('recuentos.title')) + (level ? ' - ' + level : '');
 
     const { ceElements, paletteSeries, figureOptions, legendPositions, statsControls, lowN } = drawGroupViolin({
       svg, chartWrap, tooltip, groupNames, groupData,
@@ -987,7 +987,7 @@ export function render(container) {
     legG.setAttribute('transform', 'translate(' + (marginL + 8) + ',' + (marginT - 20) + ')');
     svg.appendChild(legG);
 
-    const blockTitle = (s.label || t('recuentos.title')) + (level ? ' — ' + level : '');
+    const blockTitle = (s.label || t('recuentos.title')) + (level ? ' - ' + level : '');
     editors.push(attachChartEditor({
       key: blockKey, svg, mount: chartPanel,
       filename: t('recuentos.title') + '-' + (s.label || 'serie') + (level ? '-' + level : ''), lang: getLang(),
@@ -1044,9 +1044,9 @@ export function render(container) {
         '<td>' + escapeHtml(r.group) + '</td>' +
         '<td class="ql-num tabular">' + r.n + '</td>' +
         '<td class="ql-num tabular">' + fmt(r.mean, 3) + '</td>' +
-        '<td class="ql-num tabular">' + (r.n >= 2 ? fmt(r.sd, 3) : '—') + '</td>' +
-        '<td class="ql-num tabular">' + (r.n >= 2 ? fmt(r.se, 3) : '—') + '</td>' +
-        (letters ? '<td class="ql-num tabular mono">' + escapeHtml(r.letter || '—') + '</td>' : '');
+        '<td class="ql-num tabular">' + (r.n >= 2 ? fmt(r.sd, 3) : '-') + '</td>' +
+        '<td class="ql-num tabular">' + (r.n >= 2 ? fmt(r.se, 3) : '-') + '</td>' +
+        (letters ? '<td class="ql-num tabular mono">' + escapeHtml(r.letter || '-') + '</td>' : '');
       tb.appendChild(tr);
     });
     tbl.appendChild(tb);

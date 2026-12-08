@@ -175,7 +175,7 @@ export function render(container) {
     srcNote.style.marginTop = '14px';
     srcNote.innerHTML =
       '<strong>' + t('functional.mappingTitle') + ':</strong> ' +
-      escapeHtml(catFile ? catFile.name : '—') + ' · ' + moduleNames.length + ' ' + t('functional.statModules').toLowerCase() + '.<br>' +
+      escapeHtml(catFile ? catFile.name : '-') + ' · ' + moduleNames.length + ' ' + t('functional.statModules').toLowerCase() + '.<br>' +
       t('functional.mappingHelp');
     controls.appendChild(srcNote);
     const normNote = document.createElement('p');
@@ -211,8 +211,8 @@ export function render(container) {
       tr.innerHTML =
         '<td><span class="mono">' + escapeHtml(k) + '</span></td>' +
         '<td>' + (geneEnz ? escapeHtml(geneEnz) : '<span class="ql-cell-muted">' + t('functional.koUnannotated') + '</span>') + '</td>' +
-        '<td class="ql-cell-muted">' + (ann && ann.ec ? escapeHtml(ann.ec) : '—') + '</td>' +
-        '<td class="ql-cell-muted">' + (ann && ann.role ? escapeHtml(ann.role) : '—') + '</td>' +
+        '<td class="ql-cell-muted">' + (ann && ann.ec ? escapeHtml(ann.ec) : '-') + '</td>' +
+        '<td class="ql-cell-muted">' + (ann && ann.role ? escapeHtml(ann.role) : '-') + '</td>' +
         '<td class="ql-num">' + (inTable ? '✓' : '–') + '</td>' +
         '<td><a class="ql-kegg-link" href="' + escapeHtml(keggEntryUrl(k)) + '" target="_blank" rel="noopener" title="' + t('functional.keggTitle') + '">KEGG&nbsp;↗</a></td>';
       koBody.appendChild(tr);

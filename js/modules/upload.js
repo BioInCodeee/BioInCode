@@ -344,7 +344,7 @@ export function render(container) {
           } else {
             const sel = document.createElement('select');
             sel.className = 'ql-colmap-sel';
-            sel.setAttribute('aria-label', f.label + ' — ' + (m.fileName || t('slots.' + slotI18nKey(m.slot))));
+            sel.setAttribute('aria-label', f.label + ' - ' + (m.fileName || t('slots.' + slotI18nKey(m.slot))));
             f.options.forEach((h, i) => {
               const o = document.createElement('option');
               o.value = h; o.textContent = h || t('ui.columnN', { n: i + 1 });

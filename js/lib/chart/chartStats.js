@@ -105,7 +105,7 @@ export function createStats(ctx) {
       const applied = document.createElement('p');
       applied.className = 'ce-stats-applied';
       const strong = document.createElement('strong');
-      strong.textContent = forced || autoName || '—';
+      strong.textContent = forced || autoName || '-';
       applied.append(T.statsApplied + ' ', strong, ' ' + (forced ? T.statsAppliedManual : T.statsAppliedAuto));
       box.appendChild(applied);
       const why = document.createElement('p');

@@ -49,7 +49,7 @@ function save(s) {
 }
 
 function fmtSci(v) {
-  if (!Number.isFinite(v)) return '—';
+  if (!Number.isFinite(v)) return '-';
   if (v === 0) return '0';
   const exp = Math.floor(Math.log10(Math.abs(v)));
   if (exp >= 3 || exp < -2) {
@@ -127,7 +127,7 @@ export function render(container, opts = {}) {
         inp.value = val;
         inp.className = 'ql-ufc-in' + (opts.num ? ' tabular' : '');
         if (opts.ph) inp.placeholder = opts.ph;
-        if (opts.aria) inp.setAttribute('aria-label', opts.aria + ' — ' + t('ufc.rowN', { n: i + 1 }));
+        if (opts.aria) inp.setAttribute('aria-label', opts.aria + ' - ' + t('ufc.rowN', { n: i + 1 }));
         inp.addEventListener('input', () => { s.rows[i][key] = inp.value; recalc(); });
         inp.addEventListener('change', () => { s.rows[i][key] = inp.value; paint(); });
         return inp;
@@ -147,19 +147,19 @@ export function render(container, opts = {}) {
 
       const tdCfu = document.createElement('td');
       tdCfu.className = 'ql-num tabular ql-ufc-out';
-      tdCfu.textContent = r.ok ? fmtSci(r.cfu) : (r.hasInput ? t('ufc.invalid') : '—');
+      tdCfu.textContent = r.ok ? fmtSci(r.cfu) : (r.hasInput ? t('ufc.invalid') : '-');
       tr.appendChild(tdCfu);
 
       const tdLog = document.createElement('td');
       tdLog.className = 'ql-num tabular ql-ufc-out';
-      tdLog.textContent = r.ok ? r.log10.toFixed(3) : '—';
+      tdLog.textContent = r.ok ? r.log10.toFixed(3) : '-';
       tr.appendChild(tdLog);
 
       const tdRm = document.createElement('td');
       const rm = document.createElement('button');
       rm.type = 'button'; rm.className = 'ql-cmp-rm';
       rm.textContent = '✕'; rm.title = t('ui.remove');
-      rm.setAttribute('aria-label', t('ui.remove') + ' — ' + t('ufc.rowN', { n: i + 1 }));
+      rm.setAttribute('aria-label', t('ui.remove') + ' - ' + t('ufc.rowN', { n: i + 1 }));
       rm.disabled = s.rows.length <= 1;
       rm.addEventListener('click', () => { s.rows.splice(i, 1); paint(); });
       tdRm.appendChild(rm);
@@ -263,8 +263,8 @@ export function render(container, opts = {}) {
       [t('ufc.statN'), String(usable.length)],
       [t('ufc.statGeoMean'), fmtSci(geoMean) + ' UFC/mL'],
       [t('ufc.statMeanLog'), meanLog.toFixed(3)],
-      [t('ufc.statSd'), usable.length >= 2 ? sd.toFixed(3) : '—'],
-      [t('ufc.statSe'), usable.length >= 2 ? se.toFixed(3) : '—'],
+      [t('ufc.statSd'), usable.length >= 2 ? sd.toFixed(3) : '-'],
+      [t('ufc.statSe'), usable.length >= 2 ? se.toFixed(3) : '-'],
       [t('ufc.statArithMean'), fmtSci(arithMean) + ' UFC/mL'],
     ].forEach(([lbl, val]) => {
       const tile = document.createElement('div');
@@ -339,8 +339,8 @@ export function render(container, opts = {}) {
       const tr = trs[i];
       if (!tr) return;
       const outs = tr.querySelectorAll('.ql-ufc-out');
-      if (outs[0]) outs[0].textContent = r.ok ? fmtSci(r.cfu) : (r.hasInput ? t('ufc.invalid') : '—');
-      if (outs[1]) outs[1].textContent = r.ok ? r.log10.toFixed(3) : '—';
+      if (outs[0]) outs[0].textContent = r.ok ? fmtSci(r.cfu) : (r.hasInput ? t('ufc.invalid') : '-');
+      if (outs[1]) outs[1].textContent = r.ok ? r.log10.toFixed(3) : '-';
       tr.classList.toggle('ql-ufc-bad', r.hasInput && !r.ok);
     });
   }

@@ -922,7 +922,7 @@ export function render(container) {
     validSamples.forEach((sid, i) => {
       const tr = document.createElement('tr');
       let c = '<td>' + escapeHtml(sid) + '</td>';
-      if (colorGroups.length) c += '<td>' + escapeHtml((resolveColor && resolveColor(sid)) || '—') + '</td>';
+      if (colorGroups.length) c += '<td>' + escapeHtml((resolveColor && resolveColor(sid)) || '-') + '</td>';
       for (let k = 0; k < res.nAxes; k++) c += '<td class="ql-num tabular">' + res.siteScores[i][k].toFixed(4) + '</td>';
       tr.innerHTML = c; sBody.appendChild(tr);
     });
@@ -1125,7 +1125,7 @@ export function render(container) {
         const rowId = order[ri], colId = order[ci];
         const v = data.matrix[idxOf[rowId]][idxOf[colId]];
         const cx = marginL + ci * cellSize + cellSize / 2, cy = marginT + ri * cellSize + cellSize / 2;
-        showTooltip(chartWrap, cx, cy, escapeHtml(rowId) + ' — ' + escapeHtml(colId),
+        showTooltip(chartWrap, cx, cy, escapeHtml(rowId) + ' - ' + escapeHtml(colId),
           t('beta.ttDistance') + ': ' + v.toFixed(4),
           { svg, W, H, tooltip, rawHtml: true });
       },
@@ -1742,7 +1742,7 @@ export function render(container) {
     ord.sampleIds.forEach((sid, i) => {
       const tr = document.createElement('tr');
       let c = '<td>' + escapeHtml(sid) + '</td>';
-      if (groups.length) c += '<td>' + escapeHtml(groupOf[sid] || '—') + '</td>';
+      if (groups.length) c += '<td>' + escapeHtml(groupOf[sid] || '-') + '</td>';
       for (let k = 0; k < maxPC; k++) c += '<td class="ql-num tabular">' + ord.coords[i][k].toFixed(4) + '</td>';
       tr.innerHTML = c;
       tb.appendChild(tr);

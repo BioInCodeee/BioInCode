@@ -44,7 +44,7 @@ export function detectedMappings() {
     const da = state.differentialAbundance;
     const mk = (mapKey, labelKey) => ({
       key: mapKey, label: t(labelKey),
-      current: da.headers[da.mapping[mapKey]] ?? '—',
+      current: da.headers[da.mapping[mapKey]] ?? '-',
       options: da.headers,
       set: (h) => {
         const i = da.headers.indexOf(h);
@@ -82,7 +82,7 @@ export function detectedMappings() {
     const fc = state.functionalCategories;
     const mk = (mapKey, labelKey) => ({
       key: mapKey, label: t(labelKey),
-      current: fc.headers[fc.mapping[mapKey]] ?? '—',
+      current: fc.headers[fc.mapping[mapKey]] ?? '-',
       options: fc.headers,
       set: (h) => {
         const i = fc.headers.indexOf(h);
@@ -105,10 +105,10 @@ export function detectedMappings() {
         slot: 'microbialCounts', route: 'recuentos', fileName: s.label,
         headers: null, readOnly: true,
         fields: [
-          { key: 'groups', label: t('colmap.mcGroups'), current: gc.join(' · ') || '—' },
-          { key: 'value', label: t('colmap.mcValue'), current: s.headers[s.mapping.valueCol] ?? '—' },
+          { key: 'groups', label: t('colmap.mcGroups'), current: gc.join(' · ') || '-' },
+          { key: 'value', label: t('colmap.mcValue'), current: s.headers[s.mapping.valueCol] ?? '-' },
           ...(s.mapping.dilutionCol != null
-            ? [{ key: 'dil', label: t('colmap.mcDil'), current: s.headers[s.mapping.dilutionCol] ?? '—' }]
+            ? [{ key: 'dil', label: t('colmap.mcDil'), current: s.headers[s.mapping.dilutionCol] ?? '-' }]
             : []),
         ],
       });

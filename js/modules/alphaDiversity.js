@@ -19,7 +19,7 @@ import { showTooltip, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
 
 function fmt(v, d) {
-  return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '—';
+  return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '-';
 }
 
 // enteros grandes con separador de millares neutro (espacio fino, estilo SI):
@@ -755,7 +755,7 @@ export function render(container) {
         .forEach((c) => {
           const tr = document.createElement('tr');
           tr.innerHTML = '<td>' + escapeHtml(c.sid) + '</td>' +
-            (groupNames.length ? '<td>' + escapeHtml(c.group || '—') + '</td>' : '') +
+            (groupNames.length ? '<td>' + escapeHtml(c.group || '-') + '</td>' : '') +
             '<td class="ql-num tabular">' + fmtN(c.N) + '</td>' +
             '<td class="ql-num tabular">' + c.sObs + '</td>' +
             '<td class="ql-num tabular">' + richAt(c, rareDepth).toFixed(1) + '</td>';

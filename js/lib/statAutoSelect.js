@@ -436,7 +436,7 @@ export function recommendTest(groups, opt = {}) {
       reason = 'Ambos grupos normales (Shapiro-Wilk, p>' + alpha + ') pero varianzas heterogéneas (Levene, p=' + varianceInfo.p.toFixed(4) + '≤' + alpha + ') → t-test de Welch.';
     } else {
       recommended = 'student';
-      reason = 'Ambos grupos normales (Shapiro-Wilk, p>' + alpha + ') y varianzas homogéneas (Levene, p=' + (varianceInfo ? varianceInfo.p.toFixed(4) : '—') + '>' + alpha + ') → t-test de Student.';
+      reason = 'Ambos grupos normales (Shapiro-Wilk, p>' + alpha + ') y varianzas homogéneas (Levene, p=' + (varianceInfo ? varianceInfo.p.toFixed(4) : '-') + '>' + alpha + ') → t-test de Student.';
     }
   } else if (k > 2) {
     if (!overallNormal) {
@@ -449,7 +449,7 @@ export function recommendTest(groups, opt = {}) {
       reason = 'Todos los grupos normales (Shapiro-Wilk, p>' + alpha + ') pero varianzas heterogéneas (Levene, p=' + varianceInfo.p.toFixed(4) + '≤' + alpha + ') → ANOVA de Welch + post-hoc de Games-Howell.';
     } else {
       recommended = 'anova-tukey';
-      reason = 'Todos los grupos normales (Shapiro-Wilk, p>' + alpha + ') y varianzas homogéneas (Levene, p=' + (varianceInfo ? varianceInfo.p.toFixed(4) : '—') + '>' + alpha + ') → ANOVA de un factor + post-hoc de Tukey HSD.';
+      reason = 'Todos los grupos normales (Shapiro-Wilk, p>' + alpha + ') y varianzas homogéneas (Levene, p=' + (varianceInfo ? varianceInfo.p.toFixed(4) : '-') + '>' + alpha + ') → ANOVA de un factor + post-hoc de Tukey HSD.';
     }
   } else {
     recommended = null;

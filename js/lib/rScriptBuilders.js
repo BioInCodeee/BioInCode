@@ -93,10 +93,10 @@ export function alphaScript(o) {
   const methodIds = alphaMethodIds({ kind: o.kind, computed: o.computed, k, testChoice: o.testChoice, adjust: o.adjust });
 
   const functions = [];
-  if (idx) functions.push(idx.fn + ' — índice por muestra a partir de la tabla de conteos');
-  functions.push('stats::shapiro.test y ANOVA de |valor − mediana| (Levene/Brown-Forsythe, igual que car::leveneTest(center = median)) — para elegir el test por pares');
-  if (test === 'kruskal-dunn') functions.push('stats::kruskal.test — Kruskal-Wallis (prueba global)');
-  if (test === 'anova-tukey') functions.push('stats::oneway.test(var.equal = TRUE) — ANOVA de un factor (prueba global)');
+  if (idx) functions.push(idx.fn + ' · índice por muestra a partir de la tabla de conteos');
+  functions.push('stats::shapiro.test y ANOVA de |valor − mediana| (Levene/Brown-Forsythe, igual que car::leveneTest(center = median)). Para elegir el test por pares');
+  if (test === 'kruskal-dunn') functions.push('stats::kruskal.test: Kruskal-Wallis (prueba global)');
+  if (test === 'anova-tukey') functions.push('stats::oneway.test(var.equal = TRUE): ANOVA de un factor (prueba global)');
   if (test === 'student' || test === 'welch') functions.push('stats::t.test');
   if (test === 'mannwhitney') functions.push('stats::wilcox.test');
   if (test === 'anova-tukey') functions.push('stats::aov + stats::TukeyHSD');
@@ -106,7 +106,7 @@ export function alphaScript(o) {
   const params = [
     ['Métrica', o.metricName + (idx ? ' (' + idx.label + ', calculada a partir de la tabla de conteos)' : ' (valores tal como vienen en el archivo cargado)')],
     ['Agrupación', 'columna "' + o.groupCol + '" de los metadatos (' + k + ' grupos, ' + o.rows.length + ' muestras)'],
-    ['Test por pares', TEST_NAME[test] + (o.overridden ? ' — elegido a mano en BioInCode' : ' — elegido automáticamente')],
+    ['Test por pares', TEST_NAME[test] + (o.overridden ? ' · elegido a mano en BioInCode' : ' · elegido automáticamente')],
   ];
   if (test === 'kruskal-dunn') params.push(['Ajuste por comparaciones múltiples', o.adjust]);
   params.push(['Nivel de significancia', String(o.threshold)]);
@@ -277,8 +277,8 @@ export function permanovaScript(o) {
       '(gl, sumas de cuadrados, R², pseudo-F y p por permutaciones) y PERMDISP (F y p sobre las distancias ' +
       'al centroide). Hay que leerlas juntas: ver la nota del final.',
     functions: [
-      'vegan::adonis2 — PERMANOVA (Anderson 2001) sobre la matriz de distancias',
-      'vegan::betadisper + permutest — PERMDISP (Anderson 2006), homogeneidad de dispersiones',
+      'vegan::adonis2: PERMANOVA (Anderson 2001) sobre la matriz de distancias',
+      'vegan::betadisper + permutest: PERMDISP (Anderson 2006), homogeneidad de dispersiones',
     ],
     methodIds: ['permanova', 'permdisp'],
     params: [
@@ -361,10 +361,10 @@ export function constrainedScript(o) {
   const fn = o.method === 'cca' ? 'cca' : 'rda';
   const cats = o.vars.filter((v) => v.type === 'cat');
   const functions = [
-    'vegan::' + fn + ' — ' + (o.method === 'cca' ? 'análisis de correspondencias canónico (ter Braak 1986)' : 'análisis de redundancia (Legendre & Legendre, §11.1)'),
+    'vegan::' + fn + ' - ' + (o.method === 'cca' ? 'análisis de correspondencias canónico (ter Braak 1986)' : 'análisis de redundancia (Legendre & Legendre, §11.1)'),
   ];
-  if (o.method === 'rda' && o.hellinger) functions.push('vegan::decostand(method = "hellinger") — transformación de Hellinger');
-  functions.push('stats::cor — correlación de cada variable explicativa con los ejes (las flechas del biplot de BioInCode)');
+  if (o.method === 'rda' && o.hellinger) functions.push('vegan::decostand(method = "hellinger"), transformación de Hellinger');
+  functions.push('stats::cor, correlación de cada variable explicativa con los ejes (las flechas del biplot de BioInCode)');
   const header = rHeader({
     title: M + ' (ordenación restringida)',
     what: 'Ordenación restringida de la abundancia relativa de los ' + o.taxa.length + ' taxones más abundantes por las ' +
@@ -446,7 +446,7 @@ export function correlogramScript(o) {
     title: 'Correlograma (' + o.methods.map((m) => NAME[m]).join(' + ') + ')',
     what: 'Correlación entre cada pareja de las ' + o.vars.length + ' variables elegidas en el correlograma de BioInCode ' +
       '(r, p y nº de muestras con dato en las dos variables), ordenadas de mayor a menor |r| como la tabla de la app.',
-    functions: ['stats::cor.test — correlación y su p-valor para cada pareja de variables'],
+    functions: ['stats::cor.test, correlación y su p-valor para cada pareja de variables'],
     methodIds,
     params: [
       ['Método', o.methods.map((m) => NAME[m]).join(' (mitad superior de la matriz) + ') + (o.methods.length > 1 ? ' (mitad inferior)' : '')],
@@ -515,12 +515,12 @@ export function correlogramScript(o) {
 export function phyloScript(o) {
   const jc = o.correction === 'jc';
   const functions = [
-    'ape::dist.dna(model = "' + (jc ? 'JC69' : 'raw') + '", pairwise.deletion = TRUE) — matriz de distancias',
-    'ape::nj — árbol por Neighbor-Joining (Saitou & Nei 1987)',
-    'ape::dist.topo y ape::cophenetic.phylo — comparación con el árbol de BioInCode',
+    'ape::dist.dna(model = "' + (jc ? 'JC69' : 'raw') + '", pairwise.deletion = TRUE): matriz de distancias',
+    'ape::nj, árbol por Neighbor-Joining (Saitou & Nei 1987)',
+    'ape::dist.topo y ape::cophenetic.phylo. Comparación con el árbol de BioInCode',
   ];
-  if (o.rooting === 'reference') functions.push('ape::root — enraizado en la secuencia de referencia');
-  if (o.rooting === 'midpoint') functions.push('phangorn::midpoint — enraizado en el punto medio (opcional: solo si tienes phangorn)');
+  if (o.rooting === 'reference') functions.push('ape::root, enraizado en la secuencia de referencia');
+  if (o.rooting === 'midpoint') functions.push('phangorn::midpoint, enraizado en el punto medio (opcional: solo si tienes phangorn)');
   const header = rHeader({
     title: 'Árbol filogenético (Neighbor-Joining)',
     what: 'Parte del alineamiento múltiple que hizo BioInCode, calcula la matriz de distancias ' +

@@ -52,12 +52,12 @@ export function createSeriesStyle(ctx) {
     const inpColor = document.createElement('input');
     inpColor.type = 'color'; inpColor.id = colorId;
     inpColor.value = isValidHex(hex) ? hex : '#888888';
-    inpColor.setAttribute('aria-label', s.label + ' — ' + T.color);
+    inpColor.setAttribute('aria-label', s.label + ' - ' + T.color);
 
     const inpHex = document.createElement('input');
     inpHex.type = 'text'; inpHex.className = 'ce-hexfield';
     inpHex.value = (isValidHex(hex) ? hex : '').toUpperCase();
-    inpHex.setAttribute('aria-label', s.label + ' — ' + T.hex);
+    inpHex.setAttribute('aria-label', s.label + ' - ' + T.hex);
     inpHex.placeholder = '#RRGGBB';
 
     const preview = (h) => {
@@ -104,7 +104,7 @@ export function createSeriesStyle(ctx) {
     stops.forEach((st, idx) => {
       const cInp = document.createElement('input');
       cInp.type = 'color'; cInp.value = isValidHex(st.color) ? st.color : '#888888';
-      cInp.setAttribute('aria-label', s.label + ' — ' + T.paletteGradientStop(idx + 1));
+      cInp.setAttribute('aria-label', s.label + ' - ' + T.paletteGradientStop(idx + 1));
       cInp.addEventListener('input', () => { if (idx === 0) paintWarn(cInp.value); });
       cInp.addEventListener('change', () => {
         commitGrad({ ...grad, stops: stops.map((s2, j) => (j === idx ? { ...s2, color: cInp.value } : s2)) });
@@ -167,7 +167,7 @@ export function createSeriesStyle(ctx) {
 
     const fgInp = document.createElement('input');
     fgInp.type = 'color'; fgInp.value = isValidHex(pat.fg) ? pat.fg : '#888888';
-    fgInp.setAttribute('aria-label', s.label + ' — ' + T.palettePatternFg);
+    fgInp.setAttribute('aria-label', s.label + ' - ' + T.palettePatternFg);
     fgInp.addEventListener('change', () => commitPat({ ...pat, fg: fgInp.value }));
     wrap.appendChild(fgInp);
 
@@ -175,7 +175,7 @@ export function createSeriesStyle(ctx) {
     const bgInp = document.createElement('input');
     bgInp.type = 'color'; bgInp.value = isValidHex(pat.bg) ? pat.bg : '#ffffff';
     bgInp.disabled = bgTransparent;
-    bgInp.setAttribute('aria-label', s.label + ' — ' + T.palettePatternBg);
+    bgInp.setAttribute('aria-label', s.label + ' - ' + T.palettePatternBg);
     bgInp.addEventListener('change', () => { if (!bgChk.checked) commitPat({ ...pat, bg: bgInp.value }); });
     const bgChkId = 'ce-pal-pbgc-' + (++ctx.cePanelUid);
     const bgChk = document.createElement('input');
@@ -222,7 +222,7 @@ export function createSeriesStyle(ctx) {
     const opRange = document.createElement('input');
     opRange.type = 'range'; opRange.id = opId; opRange.min = '0'; opRange.max = '100'; opRange.step = '5';
     opRange.value = String(Math.round((curOpacity != null ? curOpacity : 1) * 100));
-    opRange.setAttribute('aria-label', s.label + ' — ' + T.paletteOpacity);
+    opRange.setAttribute('aria-label', s.label + ' - ' + T.paletteOpacity);
     const opNum = document.createElement('span');
     opNum.className = 'ce-pal-op-val';
     opNum.textContent = opRange.value + '%';

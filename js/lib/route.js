@@ -54,21 +54,21 @@ export function routeResultToState(fileId, result) {
         });
         setSlot('metadata', { sourceFileId: fileId, headers: ['sample-id', result.groupColumn], rows, sampleIdKey: 'sample-id', synthetic: true });
       }
-      return 'Barplot taxonómico — nivel ' + level + ' (' + result.rows.length + ' muestras)';
+      return 'Barplot taxonómico: nivel ' + level + ' (' + result.rows.length + ' muestras)';
     }
 
     case 'alphaDiversity':
       addAlphaMetric(result.metricName, fileId, result.values);
-      return 'Diversidad alfa — ' + result.metricName + ' (' + Object.keys(result.values).length + ' muestras)';
+      return 'Diversidad alfa: ' + result.metricName + ' (' + Object.keys(result.values).length + ' muestras)';
 
     case 'betaDiversity':
       addBetaMetric(result.metricName, fileId, result.sampleIds, result.matrix);
-      return 'Diversidad beta — ' + result.metricName + ' (' + result.sampleIds.length + ' muestras)';
+      return 'Diversidad beta: ' + result.metricName + ' (' + result.sampleIds.length + ' muestras)';
 
     case 'differentialAbundance': {
       const et = result.entityType || 'taxon';
       setSlot('differentialAbundance', { sourceFileId: fileId, headers: result.headers, rows: result.rows, mapping: result.mapping, entityType: et });
-      return 'Abundancia diferencial — ' + result.rows.length + (et === 'ko' ? ' KOs' : ' taxones');
+      return 'Abundancia diferencial: ' + result.rows.length + (et === 'ko' ? ' KOs' : ' taxones');
     }
 
     case 'taxaCounts':
@@ -84,7 +84,7 @@ export function routeResultToState(fileId, result) {
       cols.forEach((vc, k) => {
         const rawLabel = String(result.headers[vc] || '').trim();
         const label = (!rawLabel || generic.test(rawLabel.replace(/[^a-z0-9]/gi, '')))
-          ? (cols.length > 1 ? fbase + ' — ' + (rawLabel || ('serie ' + (k + 1))) : fbase)
+          ? (cols.length > 1 ? fbase + ' - ' + (rawLabel || ('serie ' + (k + 1))) : fbase)
           : rawLabel;
         addMicrobialCountSeries({
           label,
@@ -99,28 +99,28 @@ export function routeResultToState(fileId, result) {
           },
         });
       });
-      return 'Recuento microbiano — ' + cols.length + (cols.length === 1 ? ' organismo' : ' organismos') +
+      return 'Recuento microbiano: ' + cols.length + (cols.length === 1 ? ' organismo' : ' organismos') +
         ' × ' + result.rows.length + ' filas';
     }
 
     case 'functionalKO':
       setSlot('functionalKO', { sourceFileId: fileId, headers: result.headers, rows: result.rows, koKey: result.koKey });
-      return 'Abundancia funcional — ' + (result.rows.length) + ' KOs × ' + (result.headers.length - 1) + ' muestras';
+      return 'Abundancia funcional: ' + (result.rows.length) + ' KOs × ' + (result.headers.length - 1) + ' muestras';
 
     case 'functionalCategories':
       setSlot('functionalCategories', { sourceFileId: fileId, headers: result.headers, rows: result.rows, mapping: result.mapping });
-      return 'Módulos funcionales — ' + result.rows.length + ' KOs categorizados';
+      return 'Módulos funcionales: ' + result.rows.length + ' KOs categorizados';
 
     case 'sequenceQC':
       addSequenceQC({ sourceFileId: fileId, name: result.name, file: result.file, report: null });
-      return 'FASTQ para control de calidad — ' + result.name;
+      return 'FASTQ para control de calidad: ' + result.name;
 
     case 'ordination':
       setSlot('ordination', {
         sourceFileId: fileId, metricName: result.metricName, sampleIds: result.sampleIds,
         coords: result.coords, proportionExplained: result.proportionExplained, eigvals: result.eigvals,
       });
-      return 'Ordenación PCoA — ' + result.metricName + ' (' + result.sampleIds.length + ' muestras)';
+      return 'Ordenación PCoA: ' + result.metricName + ' (' + result.sampleIds.length + ' muestras)';
 
     default:
       return result.kind;

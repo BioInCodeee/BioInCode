@@ -61,7 +61,7 @@ console.log('\n--- 1. Matemáticas de Confianza Phred (Modo Seguro) ---');
   // Casos límite
   check('Q negativo devuelve 0', phredConfidence(-5) === 0);
   check('Q no numérico o null devuelve 0', phredConfidence(null) === 0 && phredConfidence(NaN) === 0);
-  check('formatConfidence con valor null devuelve "—"', formatConfidence(null) === '—');
+  check('formatConfidence con valor null devuelve "-"', formatConfidence(null) === '-');
 }
 
 console.log('\n--- 2. Búsqueda de Pico Más Cercano (nearestBaseIndexAtX) ---');
