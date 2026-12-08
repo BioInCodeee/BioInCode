@@ -776,8 +776,8 @@ export function render(container) {
       svg.appendChild(svgEl('line', { x1: gx, x2: gx, y1: m.t, y2: m.t + innerH, class: 'ql-gridline' }));
       svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: gy, y2: gy, class: 'ql-gridline' }));
     }
-    if (xMin < 0 && xMax > 0) svg.appendChild(svgEl('line', { x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + innerH, class: 'ql-baseline-line' }));
-    if (yMin < 0 && yMax > 0) svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: sy(0), y2: sy(0), class: 'ql-baseline-line' }));
+    if (xMin < 0 && xMax > 0) svg.appendChild(svgEl('line', { x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + innerH, class: 'ql-zero-line' }));
+    if (yMin < 0 && yMax > 0) svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: sy(0), y2: sy(0), class: 'ql-zero-line' }));
 
     // especies (opcional), debajo de todo lo demás
     if (rdaShowSpecies) {
@@ -1458,8 +1458,8 @@ export function render(container) {
       svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: gy, y2: gy, class: 'ql-gridline' }));
     }
     // ejes 0 (si caen dentro)
-    if (xMin < 0 && xMax > 0) svg.appendChild(svgEl('line', { x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + innerH, class: 'ql-baseline-line' }));
-    if (yMin < 0 && yMax > 0) svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: sy(0), y2: sy(0), class: 'ql-baseline-line' }));
+    if (xMin < 0 && xMax > 0) svg.appendChild(svgEl('line', { x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + innerH, class: 'ql-zero-line' }));
+    if (yMin < 0 && yMax > 0) svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: sy(0), y2: sy(0), class: 'ql-zero-line' }));
     svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: m.t + innerH, y2: m.t + innerH, class: 'ql-baseline-line' }));
     svg.appendChild(svgEl('line', { x1: m.l, x2: m.l, y1: m.t, y2: m.t + innerH, class: 'ql-baseline-line' }));
 
