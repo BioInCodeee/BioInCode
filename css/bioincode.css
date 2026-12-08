@@ -388,9 +388,9 @@ input[type="number"], input[type="text"], input[type="search"], input[type="emai
   padding: 9px 12px; font-size: 14px; color: var(--ink);
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-input[type="number"]:hover, input[type="text"]:hover, input[type="search"]:hover, select:hover, textarea:hover { background: var(--bc-field-hover); }
+input[type="number"]:hover, input[type="text"]:hover, input[type="search"]:hover, select:hover, textarea:hover { background-color: var(--bc-field-hover); }
 input[type="number"]:focus, input[type="text"]:focus, input[type="search"]:focus, select:focus, textarea:focus {
-  background: var(--surface); border-color: var(--ink); outline: none;
+  background-color: var(--surface); border-color: var(--ink); outline: none;
 }
 input:disabled, select:disabled, textarea:disabled { opacity: .55; }
 select {
@@ -400,9 +400,10 @@ select {
 }
 select:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2314110f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] select, :root[data-theme="dark"] select:focus {
+  background-repeat: no-repeat; background-position: right 14px center;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c3cad6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.ql-settings-input { background: var(--bc-field); }
+.ql-settings-input { background-color: var(--bc-field); }
 
 .ql-field label { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 7px; }
 .ql-field-help { font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); margin-top: 6px; }
@@ -509,3 +510,24 @@ svg.ql-svg[data-dense] rect[data-ce-series-fill] { stroke: var(--surface); strok
 svg.ql-svg[data-fig="temporal"] polyline { stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 svg.ql-svg[data-fig="temporal"] line[stroke^="var(--cat"] { stroke-width: 2.4; stroke-linecap: round; }
 svg.ql-svg[data-fig="temporal"] circle[stroke] { r: 6px; stroke: var(--ink); stroke-width: 1.6; }
+
+/* líneas guía del cero (PCoA y similares): finas y punteadas, no una cruz negra gruesa */
+svg.ql-svg .ql-zero-line { stroke: var(--ink-muted); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .8; }
+/* puntos de dispersión (PCoA, volcano): algo mayores y con contorno oscuro fino */
+svg.ql-svg circle[stroke="var(--surface)"] { r: 5px; stroke: var(--ink); stroke-width: 1; }
+
+/* cromatograma de Sanger: mismo texto de figura que el resto (negrita, sin máquina de escribir) */
+.ql-chroma-wrap svg text { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; fill: var(--ink); }
+.ql-chroma-wrap svg text.ce-title, .ql-chroma-wrap svg text[font-weight="700"] { font-size: 16px; }
+.ql-chroma-wrap { border-width: 2px; border-radius: 16px; }
+.ql-chroma-wrap svg .ql-chroma-axis-label, .ql-chroma-wrap svg .ql-axis-tick-label {
+  font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; fill: var(--ink); letter-spacing: 0;
+}
+.ql-chroma-wrap svg .ql-chroma-axis-label { font-size: 12px; }
+.ql-chroma-wrap svg .ql-axis-tick-label { font-size: 11px; }
+
+/* móvil: las figuras no se encogen hasta volverse ilegibles; se desplazan en horizontal */
+@media (max-width: 640px) {
+  .ql-chartwrap { overflow-x: auto; max-width: 100%; }
+  .ql-chartwrap > svg.ql-svg { min-width: 620px; }
+}
