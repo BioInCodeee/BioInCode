@@ -33,4 +33,4 @@ qiime feature-table tabulate-seqs \
 echo "Hecho: abre rep_seqs_summary.qzv y mira la tabla de estadísticas de"
 echo "longitud para decidir tu clasificador."
 echo "  · el .qzv se ve en https://view.qiime2.org o subiéndolo a BioInCode:"
-echo "    https://bioincodeee.github.io/qiimelab/"
+echo "    https://bioincodeee.github.io/BioInCode/"

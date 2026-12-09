@@ -6,7 +6,7 @@ import { t } from '../lib/i18n.js';
 import { pwa } from '../lib/pwa.js';
 import { wordmarkHtml } from '../lib/brand.js';
 
-const REPO_URL = 'https://github.com/BioInCodeee/qiimelab';
+const REPO_URL = 'https://github.com/BioInCodeee/BioInCode';
 const CONTACT = 'bioincode.info@gmail.com';
 
 export function renderFooter(el) {
