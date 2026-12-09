@@ -1,13 +1,13 @@
 # BioInCode
 
 > **Producto: BioInCode (antes «Smart-175»; «QiimeLab» es un nombre aún anterior).** Ninguno de los dos
-> nombres antiguos aparece ya en lo que ve el usuario. El repositorio en GitHub sigue llamándose `qiimelab`
-> (URL de Pages `bioincodeee.github.io/qiimelab/`; la antigua `lucadoktor.github.io/qiimelab/` da 404) hasta que
-> se renombre en Settings → General; ver `CLAUDE.md`.
+> nombres antiguos aparece ya en lo que ve el usuario. El repositorio es `BioInCodeee/BioInCode`
+> (Pages: `bioincodeee.github.io/BioInCode/`; las antiguas `lucadoktor.github.io/qiimelab/` y
+> `bioincodeee.github.io/qiimelab/` dan 404).
 > Las claves de localStorage de nombres anteriores (`smart-175.*`, `qiimelab.*`) se migran solas a
 > `bioincode.*` al arrancar (`js/lib/storageMigration.js`).
 
-[![verify](https://github.com/BioInCodeee/qiimelab/actions/workflows/verify.yml/badge.svg)](https://github.com/BioInCodeee/qiimelab/actions/workflows/verify.yml)
+[![verify](https://github.com/BioInCodeee/BioInCode/actions/workflows/verify.yml/badge.svg)](https://github.com/BioInCodeee/BioInCode/actions/workflows/verify.yml)
 
 Analiza resultados de **QIIME2** y archivos **FASTQ** enteramente en el
 navegador: barplots taxonómicos, diversidad alfa y beta, abundancia
@@ -25,13 +25,13 @@ barra lateral).
 
 ## Probarlo
 
-- **En línea**, sin instalar nada: <https://bioincodeee.github.io/qiimelab/>
+- **En línea**, sin instalar nada: <https://bioincodeee.github.io/BioInCode/>
   (GitHub Pages, rama `main`).
 
 - **En local**, con Python (suele venir instalado):
 
   ```bash
-  cd qiimelab            # la carpeta de este repo
+  cd BioInCode           # la carpeta de este repo
   python3 -m http.server 8000
   # abre http://localhost:8000
   ```
@@ -146,7 +146,7 @@ diccionario se publican; solo el resultado ya anonimizado.
 ## Estructura
 
 ```
-qiimelab/
+BioInCode/
 ├── index.html
 ├── favicon.svg               # logotipo (dendrograma sobre baldosa de marca)
 ├── icon-maskable.svg         # icono adaptable para la PWA (fondo a sangre)

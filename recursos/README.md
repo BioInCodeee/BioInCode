@@ -12,7 +12,7 @@ métricas…) es una variable comentada al principio del script con `# EJEMPLO`.
 
 Los artefactos `.qzv` que generan estos scripts se pueden ver en
 [view.qiime2.org](https://view.qiime2.org) **o subiéndolos directamente a
-BioInCode** ([bioincodeee.github.io/qiimelab](https://bioincodeee.github.io/qiimelab/))
+BioInCode** ([bioincodeee.github.io/BioInCode](https://bioincodeee.github.io/BioInCode/))
 para visualizarlos sin salir del navegador.
 
 ## `pipeline-qiime2/`

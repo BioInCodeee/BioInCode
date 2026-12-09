@@ -68,4 +68,4 @@ qiime demux summarize \
 
 echo "Hecho: ${RES_DIR}/02_cutadapt/demux_trimmed.qza"
 echo "  · los .qzv se ven en https://view.qiime2.org o subiéndolos a BioInCode:"
-echo "    https://bioincodeee.github.io/qiimelab/"
+echo "    https://bioincodeee.github.io/BioInCode/"
