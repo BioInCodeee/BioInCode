@@ -40,8 +40,8 @@ try {
   check('el selector de paleta existe con 2 grupos (paleta de la app + catálogo)', chooser.groups && chooser.groups.length === 2, JSON.stringify(chooser));
   check('la paleta por defecto de la app es la primera opción y viene pre-seleccionada',
     chooser.firstValue === 'app:categorical' && chooser.firstSelected, JSON.stringify(chooser));
-  check('el catálogo trae las 13 paletas categóricas (Okabe-Ito, Tol, ColorBrewer)',
-    chooser.groups[1] && chooser.groups[1].n === 13, JSON.stringify(chooser));
+  check('el catálogo trae las 17 paletas categóricas (13 de Okabe-Ito, Tol y ColorBrewer + 4 de BioInCode)',
+    chooser.groups[1] && chooser.groups[1].n === 17, JSON.stringify(chooser));
 
   const before = await c.ev(`(() => [...document.querySelectorAll('[data-ce-series-fill^="s"]')].slice(0, 3).map((n) => getComputedStyle(n).fill))()`);
   check('hay barras pintadas antes de aplicar nada', before.length === 3, JSON.stringify(before));
