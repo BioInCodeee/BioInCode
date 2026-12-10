@@ -6,6 +6,7 @@ import { t, getLang, setLang, LANGS } from '../lib/i18n.js';
 import { getProfileName, setProfileName } from '../lib/profile.js';
 import { getTheme, setTheme } from '../lib/theme.js';
 import { getDensity, setDensity } from '../lib/density.js';
+import { getCvd, setCvd } from '../lib/colorMode.js';
 
 // Sistema de iconos propio: 24×24, trazo 1.7, extremos redondeados, sin
 // relleno salvo los puntos de datos. Cada glifo abstrae su módulo.
@@ -341,6 +342,34 @@ export function renderShell(container, currentRoute) {
     themeSeg.appendChild(b);
   });
   setWrap.appendChild(themeSeg);
+
+  const cvdSeg = document.createElement('div');
+  cvdSeg.className = 'ql-segmented ql-segmented-block';
+  cvdSeg.dataset.seg = 'cvd';
+  cvdSeg.setAttribute('role', 'group');
+  cvdSeg.setAttribute('aria-label', t('shell.colors'));
+  [[false, t('shell.colorsStandard')], [true, t('shell.colorsCvd')]].forEach(([v, lbl]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const on = getCvd() === v;
+    b.className = 'ql-seg-btn' + (on ? ' is-on' : '');
+    if (on) b.setAttribute('aria-pressed', 'true');
+    b.textContent = lbl;
+    b.addEventListener('click', () => {
+      if (getCvd() === v) return;
+      setCvd(v);
+      cvdSeg.querySelectorAll('.ql-seg-btn').forEach((btn) => {
+        const isOn = btn === b;
+        btn.classList.toggle('is-on', isOn);
+        if (isOn) btn.setAttribute('aria-pressed', 'true');
+        else btn.removeAttribute('aria-pressed');
+      });
+    });
+    cvdSeg.appendChild(b);
+  });
+  setWrap.appendChild(cvdSeg);
+  setWrap.insertAdjacentHTML('beforeend',
+    '<p class="ql-sidebar-note" style="margin:4px 0 10px;">' + t('shell.colorsHelp') + '</p>');
 
   const nameInput = document.createElement('input');
   nameInput.type = 'text';

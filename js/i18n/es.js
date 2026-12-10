@@ -31,6 +31,8 @@ export default {
     settings: 'Ajustes', greeting: 'Hola, {name}',
     reportCta: 'Generar informe completo', reportCtaTitle: 'Reúne en un documento imprimible (o PDF) los métodos, figuras, tablas y avisos de todo lo que has ejecutado en esta sesión',
     theme: 'Tema', themeLight: 'Claro', themeDark: 'Oscuro', themeAuto: 'Automático',
+    colors: 'Colores', colorsStandard: 'Estándar', colorsCvd: 'Para daltónicos',
+    colorsHelp: 'El modo para daltónicos cambia los colores de las figuras por una paleta que se distingue bien con protanopía, deuteranopía y tritanopía.',
     nameLabel: 'Tu nombre (opcional, se guarda solo en este navegador)',
     namePlaceholder: 'Tu nombre (opcional)',
   },

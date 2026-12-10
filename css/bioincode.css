@@ -458,20 +458,21 @@ svg.ql-svg text.ce-title { font-family: var(--fig-font, "Inter", system-ui, sans
 svg.ql-svg .vn-set-total { font-size: 12px; }
 
 /* ============================================================
-   Estilo de las figuras (decisión del dueño, dic 2026): como en los artículos
-   científicos — texto grande en negrita, ejes y marco negros de 2 px, rejilla
-   inexistente, rellenos pastel con contorno oscuro. Los colores y tamaños que
-   elija el usuario en el editor (--fig-*) siguen mandando. Los colores de DATOS
-   no cambian de significado.
+   Estilo de las figuras (decisión del dueño, 10 dic 2026, a partir de figuras de
+   referencia): limpio y ligero. Ejes finos oscuros solo a la izquierda y abajo,
+   rejilla horizontal muy suave, texto pequeño de peso normal, títulos en negrita,
+   rellenos sin contorno negro (los segmentos se separan con un filo del color del
+   fondo) y puntos con anillo claro. Los colores y tamaños que elija el usuario en
+   el editor (--fig-*) siguen mandando. Los colores de DATOS no cambian de significado.
    ============================================================ */
 svg.ql-svg text { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); }
-svg.ql-svg .ql-tick-label { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; fill: var(--fig-tick-color, var(--ink)); font-size: var(--fig-tick-size, 12px); }
-svg.ql-svg .ql-axis-label { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; fill: var(--fig-axis-title-color, var(--ink)); font-size: var(--fig-axis-title-size, 14px); }
-svg.ql-svg text.ce-title { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; font-size: 17px; fill: var(--ink); }
-svg.ql-svg .ql-gridline { display: none; }
-svg.ql-svg .ql-baseline-line { stroke: var(--fig-axis-color, var(--ink)); stroke-width: var(--fig-axis-width, 2.2); }
-svg.ql-svg .ql-panel-border { stroke: var(--fig-panel-border-color, var(--ink)); stroke-width: var(--fig-panel-border-width, 2.2); }
-svg.ql-svg rect[data-ce-series-fill] { stroke: var(--ink); stroke-width: .8; stroke-opacity: 1; }
+svg.ql-svg .ql-tick-label { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 400; fill: var(--fig-tick-color, var(--ink-2, var(--ink))); font-size: var(--fig-tick-size, 11.5px); }
+svg.ql-svg .ql-axis-label { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 500; fill: var(--fig-axis-title-color, var(--ink)); font-size: var(--fig-axis-title-size, 12.5px); }
+svg.ql-svg text.ce-title { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; font-size: 16px; fill: var(--ink); }
+svg.ql-svg .ql-gridline { stroke: var(--fig-grid-color, var(--border)); stroke-width: var(--fig-grid-width, 1); stroke-dasharray: none; opacity: var(--fig-grid-opacity, .8); }
+svg.ql-svg .ql-baseline-line { stroke: var(--fig-axis-color, var(--ink)); stroke-width: var(--fig-axis-width, 1.3); }
+svg.ql-svg .ql-panel-border { stroke: var(--fig-panel-border-color, var(--border-strong)); stroke-width: var(--fig-panel-border-width, 1); }
+svg.ql-svg rect[data-ce-series-fill] { stroke: var(--surface); stroke-width: .9; stroke-opacity: 1; }
 /* Venn: contornos oscuros (los puntos y elipses de PCoA conservan el color de su serie) */
 svg.ql-svg:has(.vn-set-total) :is(circle, ellipse)[data-ce-series-fill] { stroke: var(--ink); stroke-width: 2.2; stroke-opacity: 1; }
 
@@ -507,17 +508,17 @@ svg.ql-svg:has(.vn-set-total) :is(circle, ellipse)[data-ce-series-fill] { stroke
 svg.ql-svg[data-dense] rect[data-ce-series-fill] { stroke: var(--surface); stroke-width: .5; }
 
 /* evolución temporal: líneas y puntos con presencia (como en las figuras de artículo) */
-svg.ql-svg[data-fig="temporal"] polyline { stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+svg.ql-svg[data-fig="temporal"] polyline { stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 svg.ql-svg[data-fig="temporal"] line[stroke^="var(--cat"] { stroke-width: 2.4; stroke-linecap: round; }
-svg.ql-svg[data-fig="temporal"] circle[stroke] { r: 6px; stroke: var(--ink); stroke-width: 1.6; }
+svg.ql-svg[data-fig="temporal"] circle[stroke] { r: 5px; stroke: var(--surface); stroke-width: 1.6; }
 
 /* líneas guía del cero (PCoA y similares): finas y punteadas, no una cruz negra gruesa */
 svg.ql-svg .ql-zero-line { stroke: var(--ink-muted); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .8; }
 /* puntos de dispersión (PCoA, volcano): algo mayores y con contorno oscuro fino */
-svg.ql-svg circle[stroke="var(--surface)"] { r: 5px; stroke: var(--ink); stroke-width: 1; }
+svg.ql-svg circle[stroke="var(--surface)"] { r: 5px; stroke: var(--surface); stroke-width: 1.4; }
 
 /* cromatograma de Sanger: mismo texto de figura que el resto (negrita, sin máquina de escribir) */
-.ql-chroma-wrap svg text { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 700; fill: var(--ink); }
+.ql-chroma-wrap svg text { font-family: var(--fig-font, "Liberation Sans", Arial, Helvetica, sans-serif); font-weight: 500; fill: var(--ink); }
 .ql-chroma-wrap svg text.ce-title, .ql-chroma-wrap svg text[font-weight="700"] { font-size: 16px; }
 .ql-chroma-wrap { border-width: 2px; border-radius: 16px; }
 .ql-chroma-wrap svg .ql-chroma-axis-label, .ql-chroma-wrap svg .ql-axis-tick-label {
@@ -567,3 +568,24 @@ table.ql-table tbody tr:nth-child(even) td { background: transparent; }
 table.ql-table tbody tr:hover td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 
 .ql-footer-ios { font-size: 11.5px; color: var(--ink-muted); }
+
+/* ---------- modo apto para daltónicos (html[data-cvd="on"], js/lib/colorMode.js) ----------
+   Okabe-Ito reordenada para que ninguna pareja adyacente falle bajo las 3 dicromacias,
+   y el par enriquecido/reducido pasa a bermellón/azul. */
+:root[data-cvd="on"] {
+  --cat-1: #0072b2; --cat-2: #e69f00; --cat-3: #009e73; --cat-4: #332288;
+  --cat-5: #56b4e9; --cat-6: #d55e00; --cat-7: #cc79a7;
+  --enriched: #d55e00; --depleted: #0072b2;
+}
+:root[data-cvd="on"][data-theme="dark"] {
+  --cat-1: #56b4e9; --cat-2: #e69f00; --cat-3: #009e73; --cat-4: #a89cf0;
+  --cat-5: #2f86c8; --cat-6: #d55e00; --cat-7: #cc79a7;
+  --enriched: #f0803c; --depleted: #56b4e9;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-cvd="on"]:not([data-theme]) {
+    --cat-1: #56b4e9; --cat-2: #e69f00; --cat-3: #009e73; --cat-4: #a89cf0;
+    --cat-5: #2f86c8; --cat-6: #d55e00; --cat-7: #cc79a7;
+    --enriched: #f0803c; --depleted: #56b4e9;
+  }
+}

@@ -9,7 +9,7 @@
 import { PALETTE_CATALOG } from './paletteCatalog.js';
 
 /**
- * Categórica — 8 tonos, ORDEN FIJO (nunca ciclar: una 9ª serie va a "Otros").
+ * Categórica (Océano, desde el 10 dic 2026) — 8 tonos, ORDEN FIJO (nunca ciclar: una 9ª serie va a "Otros").
  * Los 7 primeros son exactamente --cat-1..7 de css/tokens.css (tema claro);
  * el 8º es --enriched (tema claro) — ya validado en tests/cvd.mjs/contrast.mjs
  * por su otro uso, así que no se inventa un tono nuevo sin verificar.
@@ -19,7 +19,7 @@ import { PALETTE_CATALOG } from './paletteCatalog.js';
  * scatter" (los 4 primeros) no tiene ningún FAIL en ninguna pareja.
  */
 export const CATEGORICAL = [
-  '#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948',
+  '#203888', '#518ddd', '#6fb0d0', '#e0a63f', '#e19c66', '#6a4c93', '#3a8f6b', '#e34948',
 ];
 
 /** En scatter/PCoA/red de co-ocurrencia (cualquier punto puede acabar junto a
