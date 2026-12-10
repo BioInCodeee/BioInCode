@@ -37,6 +37,7 @@ export default {
   footer: { by: 'por', source: 'Código en GitHub' },
   pwa: {
     install: 'Instalar app',
+    iosHint: 'En iPhone: Compartir, Añadir a pantalla de inicio',
     offline: 'Sin conexión: los datos que ya cargaste siguen aquí; todo se procesa en tu navegador.',
     updateReady: 'Hay una versión nueva de BioInCode.',
     reload: 'Recargar',

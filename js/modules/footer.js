@@ -28,5 +28,18 @@ export function renderFooter(el) {
     btn.textContent = t('pwa.install');
     btn.addEventListener('click', () => pwa.promptInstall());
     el.querySelector('.ql-footer-inner').appendChild(btn);
+  } else if (isIosBrowser()) {
+    // Safari de iPhone/iPad no lanza beforeinstallprompt: se explica el camino manual.
+    const hint = document.createElement('span');
+    hint.className = 'ql-footer-ios';
+    hint.textContent = t('pwa.iosHint');
+    el.querySelector('.ql-footer-inner').appendChild(hint);
   }
+}
+
+// iPhone/iPad en el navegador (no ya instalada). iPadOS se presenta como Mac con pantalla táctil.
+function isIosBrowser() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return ios && !navigator.standalone;
 }

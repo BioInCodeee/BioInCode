@@ -131,8 +131,8 @@ check('centro neutro: distinto de ambos polos', DIVERGENT.mid !== DIVERGENT.neg 
 
 // ---- 5. catálogo ampliado (Fase 2, Paso 1) ----
 console.log('\n-- catálogo ampliado (js/lib/paletteCatalog.js) --');
-check('40 paletas adicionales (42 del JSON de origen − smart175 − smart175-div, ya cubiertas por la paleta por defecto)',
-  PALETTE_CATALOG.length === 40, PALETTE_CATALOG.length + ' entradas');
+check('48 paletas adicionales (40 del JSON de origen sin smart175/smart175-div + 8 bioincode-*)',
+  PALETTE_CATALOG.length === 48, PALETTE_CATALOG.length + ' entradas');
 
 const ids = PALETTE_CATALOG.map((p) => p.id);
 check('ids todos distintos', new Set(ids).size === ids.length);

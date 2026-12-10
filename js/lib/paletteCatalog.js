@@ -33,11 +33,25 @@
 // más series de las que maxSafeN cubre, en vez de fingir que toda paleta
 // categórica sirve para cualquier nº de series por igual.
 //
+// Las 8 entradas 'bioincode-*' (Costa, Pastel, Océano, Pizarra, cada una
+// categórica y divergente) se añadieron el 10 dic 2026 a partir de una
+// referencia visual (figurelabs.ai). Se validan igual que el resto: maxSafeN
+// sale de paletteValidator.js, y 'Pastel' solo distingue 1 serie bajo
+// dicromacia, por lo que el editor avisa al aplicarla a más.
+//
 // type: 'qualitative' (categórica, series discretas) | 'sequential' (un
 // solo tono, orden — abundancia/distancia) | 'diverging' (dos tonos +
 // centro neutro — signo +/−, como el log2FC o una correlación).
 
 export const PALETTE_CATALOG = [
+  { id: "bioincode-costa", name: "BioInCode · Costa", type: "qualitative", overflowMode: "cycle", maxSafeN: 3, maxCleanN: 1, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#299d8f", "#8ab07c", "#e7c66b", "#f3a361", "#e66d50"] },
+  { id: "bioincode-pastel", name: "BioInCode · Pastel", type: "qualitative", overflowMode: "cycle", maxSafeN: 1, maxCleanN: 1, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#f9eba7", "#fbd6be", "#f6c0ce", "#cac0e3", "#abdaec"] },
+  { id: "bioincode-oceano", name: "BioInCode · Océano", type: "qualitative", overflowMode: "cycle", maxSafeN: 5, maxCleanN: 3, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#203888", "#518ddd", "#a7d2e4", "#f5d7a3", "#e19c66"] },
+  { id: "bioincode-pizarra", name: "BioInCode · Pizarra", type: "qualitative", overflowMode: "cycle", maxSafeN: 4, maxCleanN: 3, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#46788e", "#78b7c9", "#f6e093", "#e58b7b", "#97b319"] },
+  { id: "bioincode-costa-div", name: "BioInCode · Costa (divergente)", type: "diverging", overflowMode: "clamp", maxSafeN: null, maxCleanN: null, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#299d8f", "#5faea1", "#88bfb2", "#add0c5", "#d2e0d7", "#f6f1ea", "#f6d7cb", "#f4beac", "#f1a48e", "#ec8970", "#e66d50"] },
+  { id: "bioincode-pastel-div", name: "BioInCode · Pastel (divergente)", type: "diverging", overflowMode: "clamp", maxSafeN: null, maxCleanN: null, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#6fa8c7", "#8bb7ce", "#a6c5d6", "#c1d4dd", "#dbe2e3", "#f6f1ea", "#f0d9d9", "#e9c2c8", "#e1abb8", "#d893a8", "#cf7c98"] },
+  { id: "bioincode-oceano-div", name: "BioInCode · Océano (divergente)", type: "diverging", overflowMode: "clamp", maxSafeN: null, maxCleanN: null, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#203888", "#455d9e", "#6e81b2", "#99a6c6", "#c7cbd8", "#f6f1ea", "#f3e0d0", "#efcfb6", "#ebbe9c", "#e6ad81", "#e19c66"] },
+  { id: "bioincode-pizarra-div", name: "BioInCode · Pizarra (divergente)", type: "diverging", overflowMode: "clamp", maxSafeN: null, maxCleanN: null, source: "Referencia visual de figurelabs.ai; hex transcritos de la imagen y ajustados", license: "valores de color, sin licencia aplicable", colors: ["#46788e", "#698fa0", "#8ca7b2", "#afbfc5", "#d2d8d7", "#f6f1ea", "#f4ddd3", "#f2c8bd", "#efb4a7", "#eaa091", "#e58b7b"] },
   { id: "okabe-ito", name: "Okabe-Ito (Wong)", type: "qualitative", overflowMode: "cycle", maxSafeN: 6, maxCleanN: 2, source: "Okabe & Ito 2008; Wong, Nature Methods 2011", license: "dominio público / atribución", colors: ["#e69f00", "#56b4e9", "#009e73", "#f0e442", "#0072b2", "#d55e00", "#cc79a7", "#000000"] },
   { id: "tol-bright", name: "Paul Tol · Bright", type: "qualitative", overflowMode: "cycle", maxSafeN: 2, maxCleanN: 1, source: "Paul Tol, SRON Technical Note (personal.sron.nl/~pault)", license: "uso libre con atribución", colors: ["#4477aa", "#ee6677", "#228833", "#ccbb44", "#66ccee", "#aa3377", "#bbbbbb"] },
   { id: "tol-vibrant", name: "Paul Tol · Vibrant", type: "qualitative", overflowMode: "cycle", maxSafeN: 4, maxCleanN: 3, source: "Paul Tol, SRON Technical Note", license: "uso libre con atribución", colors: ["#ee7733", "#0077bb", "#33bbee", "#ee3377", "#cc3311", "#009988", "#bbbbbb"] },
