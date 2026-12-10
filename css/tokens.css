@@ -89,13 +89,13 @@
   --critical: #d03b3b;
 
   /* DATOS · paleta categórica (orden fijo, no ciclar) — barplots taxonómicos */
-  --cat-1: #2a78d6; /* azul */
-  --cat-2: #eb6834; /* naranja */
-  --cat-3: #1baf7a; /* aguamarina */
-  --cat-4: #eda100; /* amarillo */
-  --cat-5: #e87ba4; /* magenta */
-  --cat-6: #008300; /* verde */
-  --cat-7: #4a3aa7; /* violeta */
+  --cat-1: #203888; /* azul marino (Océano) */
+  --cat-2: #518ddd; /* azul */
+  --cat-3: #6fb0d0; /* celeste */
+  --cat-4: #e0a63f; /* arena */
+  --cat-5: #e19c66; /* naranja suave */
+  --cat-6: #6a4c93; /* violeta */
+  --cat-7: #3a8f6b; /* verde */
   --cat-8: #a6a49c; /* "otros" — siempre gris, nunca un 9º tono */
 
   /* tipografía */
