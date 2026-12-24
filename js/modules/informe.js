@@ -28,6 +28,7 @@ import { serializeForExport, embedFonts } from '../lib/figureExport.js';
 import { getSnapshots, harvest, takeNotedMethods, hasExternal, MAX_TABLE_ROWS } from '../lib/reportLog.js';
 import { APP_VERSION } from '../lib/version.js';
 import { escapeHtml } from '../lib/dom.js';
+import { hashReasonKey } from '../lib/fileHash.js';
 import { slotFilled } from './shell.js';
 
 // ruta → archivo del módulo y título (clave nav.*)
@@ -212,6 +213,29 @@ async function buildReport(snaps, includeMethods) {
       report.appendChild(sec);
     } else {
       toc.firstChild.remove();
+    }
+  }
+
+  // ---- archivos de entrada con su huella ----
+  // Va justo detrás de los métodos porque es la otra mitad de lo mismo: los
+  // métodos dicen QUÉ se hizo, esto dice SOBRE QUÉ exactamente. Salen TODOS los
+  // archivos: el que no tiene huella dice por qué, no se omite.
+  if (includeMethods) {
+    const files = state.files || [];
+    await Promise.all(files.map((f) => f.hashing));
+    if (files.length) {
+      const sec = el('section', 'ql-report-section');
+      sec.appendChild(el('h2', null, t('informe.inputsHeading')));
+      sec.appendChild(el('p', 'ql-report-para', t('informe.inputsNote')));
+      const tbl = document.createElement('table');
+      tbl.className = 'ql-table';
+      tbl.innerHTML = '<thead><tr><th>' + escapeHtml(t('informe.inputsFile')) + '</th>'
+        + '<th>' + escapeHtml(t('informe.inputsSha')) + '</th></tr></thead><tbody>'
+        + files.map((f) => '<tr><td>' + escapeHtml(f.name) + '</td>'
+          + '<td class="mono" style="word-break:break-all;">' + escapeHtml(f.sha256 || t(hashReasonKey(f))) + '</td></tr>').join('')
+        + '</tbody>';
+      sec.appendChild(tbl);
+      report.appendChild(sec);
     }
   }
 

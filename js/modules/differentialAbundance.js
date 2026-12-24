@@ -13,6 +13,7 @@ import { svgEl, escapeHtml, delegateHover, plotClip } from '../lib/dom.js';
 import { showTooltip as showTooltipCentral, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
 import { rStr } from '../lib/rScript.js';
+import { trackHash } from '../lib/fileHash.js';
 
 const MARGIN = { top: 48, right: 28, bottom: 86, left: 58 };
 const W = 900, H = 560;
@@ -849,6 +850,7 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
     const da = ing.results.find((r) => r.kind === 'differentialAbundance');
     if (!da) return { error: t('differential.cmpNotRecognised', { name: file.name }) };
     const fileId = registerFile(file.name, file.size, 'Comparación: ' + file.name);
+    await trackHash(fileId, file);
     addDiffComparison({
       label: comparisonLabel(file.name) || file.name.replace(/\.[^.]+$/, ''),
       sourceFileId: fileId,

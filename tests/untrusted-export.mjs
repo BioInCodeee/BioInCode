@@ -95,6 +95,8 @@ const bad = importSession({ state: { metadata: { headers: 'x', rows: 'y' }, taxo
 check('los huecos con forma incorrecta se descartan y se avisa',
   bad.ok && state.metadata === null && state.taxonomy === null && bad.warnings.filter((w) => w.includes('descartado')).length === 2);
 check('nombre y tamaño de archivo salen siempre con su tipo', typeof state.files[0].name === 'string' && state.files[0].size === 0);
+importSession({ state: { files: [{ name: 'a', sha256: '<b>' }, { name: 'b', sha256: 'a'.repeat(64) }] } });
+check('una huella que no es SHA-256 se descarta', state.files[0].sha256 === undefined && state.files[1].sha256 === 'a'.repeat(64));
 importSession(JSON.parse('{"state":{"metadata":{"headers":["id"],"rows":[{"id":"s","__proto__":{"pwn":1}}]}}}'));
 check('__proto__ en el JSON no altera los objetos', state.metadata.rows[0].pwn === undefined && ({}).pwn === undefined);
 

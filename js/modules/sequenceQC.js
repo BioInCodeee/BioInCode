@@ -8,6 +8,7 @@ import { t, getLang } from '../lib/i18n.js';
 import { analyzeFastq } from '../lib/fastq.js';
 import { loadRealSequenceQC, exampleDownloadBlock } from '../lib/exampleData.js';
 import { svgEl, escapeHtml } from '../lib/dom.js';
+import { trackHash } from '../lib/fileHash.js';
 import { attachChartEditor } from '../lib/chartEditor.js';
 
 const CAT = ['--cat-1', '--cat-2', '--cat-3', '--cat-4', '--cat-5', '--cat-6', '--cat-7'];
@@ -1009,6 +1010,7 @@ export function render(container) {
     if (arr.length === 0) return;
     arr.forEach((file) => {
       const fileId = registerFile(file.name, file.size, 'FASTQ');
+      trackHash(fileId, file);
       addSequenceQC({ sourceFileId: fileId, name: file.name, file, report: null });
     });
     // addSequenceQC ya dispara notify -> paint

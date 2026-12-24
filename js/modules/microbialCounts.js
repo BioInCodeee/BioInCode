@@ -20,6 +20,7 @@ import { attachChartEditor, getFigureOptions } from '../lib/chartEditor.js';
 import { orderCategories } from '../lib/categoryOrder.js';
 import { ingestFile } from '../lib/ingest.js';
 import { parseTable } from '../lib/csv.js';
+import { trackHash } from '../lib/fileHash.js';
 import { summariseCountSeries, splitByFacet } from '../lib/countStats.js';
 import { fisherLSD, compactLetterDisplay } from '../lib/stats.js';
 import { drawSignificanceBrackets, countBracketRows } from '../lib/statAnnotations.js';
@@ -73,6 +74,7 @@ export function render(container) {
       return;
     }
     const fileId = registerFile(file.name, file.size, t('recuentos.fileNote') + ' - ' + file.name);
+    await trackHash(fileId, file);
     const base = file.name.replace(/\.[^.]+$/, '');
     const generic = /^(valor|value|count|counts|recuento|log|log10|dato|resultado)$/i;
     const cols = (mc.valueCols && mc.valueCols.length) ? mc.valueCols : [mc.valueCol];

@@ -12,6 +12,7 @@
 
 import { state, registerFile, setSlot, addAlphaMetric, addBetaMetric, addTaxaBarplotLevel, addDiffComparison } from '../state.js';
 import { ingestFile } from './ingest.js';
+import { trackHash } from './fileHash.js';
 import { routeResultToState } from './route.js';
 import { t } from './i18n.js';
 
@@ -250,6 +251,7 @@ export async function ingestExampleFile(relPath, note) {
   const filename = relPath.split('/').pop();
   const file = new File([blob], filename, { type: blob.type });
   const fileId = registerFile(filename, blob.size, note || ('Ejemplo real: ' + relPath));
+  await trackHash(fileId, file);
   const { results, warnings } = await ingestFile(file);
   const labels = results.map((r) => routeResultToState(fileId, r));
   const fileEntry = state.files.find((f) => f.id === fileId);
@@ -321,6 +323,7 @@ async function addDiffComparisonFromExample(relPath) {
   const da = results.find((r) => r.kind === 'differentialAbundance');
   if (!da) throw new Error('"' + filename + '" no se reconoce como tabla de abundancia diferencial.');
   const fileId = registerFile(filename, blob.size, 'Ejemplo real: comparación ' + filename.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' '));
+  await trackHash(fileId, file);
   addDiffComparison({
     label: comparisonLabelFromName(filename) || filename,
     sourceFileId: fileId,
