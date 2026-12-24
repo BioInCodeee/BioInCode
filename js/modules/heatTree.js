@@ -13,6 +13,7 @@
 import { state, subscribe } from '../state.js';
 import { t, getLang } from '../lib/i18n.js';
 import { svgEl, escapeHtml, delegateHover } from '../lib/dom.js';
+import { neutralizeFormula } from '../lib/csv.js';
 import { attachChartEditor, getColorScaleOptions } from '../lib/chartEditor.js';
 import { makeColorScale } from '../lib/colorScale.js';
 import { createTooltip, showTooltip, hideTooltip } from '../lib/tooltip.js';
@@ -563,7 +564,7 @@ export function render(container) {
         copyBtn.textContent = t('heattree.copyTable');
         copyBtn.addEventListener('click', () => {
           const tsv = [[t('heattree.colTaxon'), t('heattree.colRank'), 'log2FC', 'p', 'q'].join('\t')]
-            .concat(rows.map((r) => [r.path, r.depth, r.log2fc.toFixed(4), r.p, r.q].join('\t')))
+            .concat(rows.map((r) => [neutralizeFormula(r.path), r.depth, r.log2fc.toFixed(4), r.p, r.q].join('\t')))
             .join('\n');
           try {
             navigator.clipboard.writeText(tsv);

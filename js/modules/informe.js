@@ -129,6 +129,9 @@ async function buildStandaloneHtml(reportEl, lang) {
     + '.ql-standalone .ql-report{margin:0 auto;}'
     + '@media print{body.ql-standalone{padding:0;}}';
   return '<!doctype html><html lang="' + escapeHtml(lang) + '" data-theme="light"><head><meta charset="utf-8">'
+    // El archivo se abre fuera de la web, donde no llega la CSP de index.html:
+    // lleva la suya, que no deja ejecutar scripts ni pedir nada a la red.
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'">'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">'
     + '<title>' + escapeHtml(t('informe.docTitle')) + '</title>'
     + '<style>' + fontsCss + '</style>'

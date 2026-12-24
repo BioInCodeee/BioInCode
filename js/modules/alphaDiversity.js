@@ -284,7 +284,7 @@ export function render(container) {
       '</div>' +
       (kw ? omnibusHtml(omnibusTest(statsControls.testChoice, groupNames.map((g) => groupData[g]), kw))
         : '<p class="ql-field-help">' + t('alpha.kwOneGroup') + '</p>') +
-      (plotStyle === 'violin' && lowN && lowN.length ? '<p class="ql-field-help">' + t('alpha.violinLowN', { groups: lowN.join(', ') }) + '</p>' : '');
+      (plotStyle === 'violin' && lowN && lowN.length ? '<p class="ql-field-help">' + t('alpha.violinLowN', { groups: escapeHtml(lowN.join(', ')) }) + '</p>' : '');
 
     editor = attachChartEditor({
       key: ceKey, svg, mount: chartPanel, filename: t('alpha.title') + '-' + metric, lang: getLang(),

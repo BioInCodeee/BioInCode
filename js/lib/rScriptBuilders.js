@@ -327,7 +327,7 @@ export function permanovaScript(o) {
     'pw <- permutest(disp, pairwise = TRUE, permutations = ' + o.permutations + ')\n' +
     'print(p.adjust(pw$pairwise$permuted, method = "BH"))\n\n' +
     '# boxplot de las distancias al centroide (el mismo diagnóstico que dibuja la app)\n' +
-    'boxplot(disp, xlab = "' + o.groupCol.replace(/"/g, '\\"') + '", ylab = "Distancia al centroide")');
+    'boxplot(disp, xlab = ' + rStr(o.groupCol) + ', ylab = "Distancia al centroide")');
   parts.push(rSection('Cómo leerlos juntos'));
   parts.push(rComment('PERMANOVA significativo + PERMDISP no significativo → el caso limpio: cambia la ' +
     'composición (desplazamiento del centro).\n' +

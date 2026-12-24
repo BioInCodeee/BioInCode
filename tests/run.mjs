@@ -73,6 +73,8 @@ const SUITE = [
   { name: 'phenotypes', file: 'phenotypes.mjs', kind: 'estático' },
   { name: 'ingest', file: 'ingest.mjs', kind: 'estático' },
   { name: 'zipbomb', file: 'zipbomb.mjs', kind: 'estático' },
+  { name: 'untrusted-export', file: 'untrusted-export.mjs', kind: 'estático' },
+  { name: 'hostile-session', file: 'hostile-session.mjs', kind: 'navegador' },
   { name: 'aligner', file: 'aligner.mjs', kind: 'estático' },
   { name: 'alluvial', file: 'alluvial.mjs', kind: 'estático' },
   { name: 'alluvial-opacity', file: 'alluvial-opacity.mjs', kind: 'navegador' },

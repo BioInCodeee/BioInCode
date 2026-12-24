@@ -481,7 +481,7 @@ function renderReport(container, r, fileName) {
     p.className = 'ql-field-help';
     p.style.marginTop = '12px';
     p.innerHTML = r.primer16S.detected
-      ? '⚠ ' + t('qc.primer16S.detected', { pct: r.primer16S.pct.toFixed(0), name: r.primer16S.name })
+      ? '⚠ ' + t('qc.primer16S.detected', { pct: r.primer16S.pct.toFixed(0), name: escapeHtml(r.primer16S.name) })
       : t('qc.primer16S.notDetected');
     statsCard.appendChild(p);
   }
@@ -619,7 +619,7 @@ function renderReport(container, r, fileName) {
       r.overrep.forEach((o) => {
         const tr = document.createElement('tr');
         tr.innerHTML = '<td><span class="mono" style="font-size:11px;">' + escapeHtml(o.seqPreview) + '</span></td>' +
-          '<td class="ql-num tabular">' + o.seqLen + '</td><td class="ql-num tabular">' + fmtInt(o.count) + '</td><td class="ql-num tabular">' + o.pct.toFixed(2) + ' %</td>';
+          '<td class="ql-num tabular">' + fmtInt(o.seqLen) + '</td><td class="ql-num tabular">' + fmtInt(o.count) + '</td><td class="ql-num tabular">' + o.pct.toFixed(2) + ' %</td>';
         tb.appendChild(tr);
       });
       tbl.appendChild(tb);

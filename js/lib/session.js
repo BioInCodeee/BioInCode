@@ -118,13 +118,24 @@ export function exportSession() {
   return out;
 }
 
+/** Una tabla restaurada debe tener la forma que los módulos dan por hecha:
+ *  `headers` lista y `rows` lista de objetos (si están), también dentro de
+ *  `metrics`. */
+function hasValidShape(slot) {
+  if (!slot || typeof slot !== 'object') return false;
+  if (slot.headers != null && !Array.isArray(slot.headers)) return false;
+  if (slot.rows != null && !(Array.isArray(slot.rows) && slot.rows.every((r) => r && typeof r === 'object'))) return false;
+  if (slot.metrics == null) return true;
+  return typeof slot.metrics === 'object' && Object.values(slot.metrics).every((m) => m == null || typeof m !== 'object' || hasValidShape(m));
+}
+
 /** Deep-clone + reasigna cualquier campo `sourceFileId` según `idMap`. */
 function remapIds(node, idMap) {
   if (Array.isArray(node)) return node.map((x) => remapIds(x, idMap));
   if (node && typeof node === 'object') {
     const out = {};
     for (const k in node) {
-      if (!Object.prototype.hasOwnProperty.call(node, k)) continue;
+      if (!Object.prototype.hasOwnProperty.call(node, k) || k === '__proto__') continue; // __proto__ cambiaría el prototipo de `out`
       const v = node[k];
       out[k] = (k === 'sourceFileId' && typeof v === 'string')
         ? (idMap[v] || v)
@@ -156,6 +167,47 @@ export function describeSession(sess) {
   };
 }
 
+/** Construye el estado nuevo a partir del JSON, sin tocar el actual. Puede
+ *  lanzar si el archivo está mal formado. */
+function prepareState(src, warnings) {
+  // archivos con ids secuenciales frescos + mapa old→new
+  const idMap = Object.create(null);
+  const files = [];
+  (Array.isArray(src.files) ? src.files : []).forEach((f, i) => {
+    const newId = 'f' + (i + 1);
+    if (f && f.id) idMap[f.id] = newId;
+    files.push({
+      id: newId,
+      name: String((f && f.name) || ('archivo ' + (i + 1))),
+      size: (f && Number.isFinite(f.size)) ? f.size : 0,
+      note: String((f && f.note) || ''),
+    });
+  });
+  const next = { files };
+
+  // cada slot: deep-clone + remap de sourceFileId (también los anidados en
+  //    alphaDiversity.metrics / betaDiversity.metrics / sequenceQC)
+  SLOT_KEYS.forEach((k) => {
+    next[k] = null;
+    if (src[k] == null) return;
+    if (hasValidShape(src[k])) next[k] = remapIds(src[k], idMap);
+    else warnings.push('Se ha descartado «' + k + '»: no tiene la forma de una tabla de BioInCode.');
+  });
+  next.sequenceQC = (Array.isArray(src.sequenceQC) ? src.sequenceQC : []).map((e) => ({
+    sourceFileId: (e && e.sourceFileId && idMap[e.sourceFileId]) || (e && e.sourceFileId) || null,
+    name: e && e.name ? String(e.name) : '',
+    file: null, // el FASTQ crudo no viaja en la sesión
+    report: (e && e.report != null) ? remapIds(e.report, idMap) : null,
+  })).filter((e) => e.name);
+  next.diffComparisons = (Array.isArray(src.diffComparisons) ? src.diffComparisons : [])
+    .map((c) => remapIds(c, idMap))
+    .filter((c) => hasValidShape(c) && Array.isArray(c.headers) && Array.isArray(c.rows));
+  next.microbialCounts = (Array.isArray(src.microbialCounts) ? src.microbialCounts : [])
+    .map((s) => remapIds(s, idMap))
+    .filter((s) => hasValidShape(s) && Array.isArray(s.headers) && Array.isArray(s.rows) && s.mapping);
+  return next;
+}
+
 /**
  * Restaura la sesión (DESTRUCTIVO — reemplaza la actual por completo).
  * @returns {{ ok: boolean, warnings: string[] }}
@@ -177,39 +229,19 @@ export function importSession(rawSess) {
 
   const src = sess.state;
 
-  // 1. limpiar TODO (sin notify)
+  // Todo se prepara ANTES de borrar nada: si el archivo está dañado, la sesión
+  // abierta se queda como estaba.
+  let next;
+  try { next = prepareState(src, warnings); } catch (e) {
+    return { ok: false, warnings: ['El archivo de sesión está dañado y no se ha podido leer. La sesión actual no ha cambiado.'] };
+  }
+
+  // 1. limpiar TODO (sin notify) y poner lo preparado
   clearAllState();
+  Object.assign(state, next);
+  setNextFileId(next.files.length + 1);
 
-  // 2. archivos con ids secuenciales frescos + mapa old→new
-  const idMap = {};
-  const files = [];
-  (Array.isArray(src.files) ? src.files : []).forEach((f, i) => {
-    const newId = 'f' + (i + 1);
-    if (f && f.id) idMap[f.id] = newId;
-    files.push({ id: newId, name: (f && f.name) || ('archivo ' + (i + 1)), size: (f && f.size) || 0, note: (f && f.note) || '' });
-  });
-  state.files = files;
-  setNextFileId(files.length + 1);
-
-  // 3. cada slot: deep-clone + remap de sourceFileId (también los anidados en
-  //    alphaDiversity.metrics / betaDiversity.metrics / sequenceQC)
-  SLOT_KEYS.forEach((k) => {
-    state[k] = (src[k] != null) ? remapIds(src[k], idMap) : null;
-  });
-  state.sequenceQC = (Array.isArray(src.sequenceQC) ? src.sequenceQC : []).map((e) => ({
-    sourceFileId: (e && e.sourceFileId && idMap[e.sourceFileId]) || (e && e.sourceFileId) || null,
-    name: e && e.name,
-    file: null, // el FASTQ crudo no viaja en la sesión
-    report: (e && e.report != null) ? jclone(e.report) : null,
-  })).filter((e) => e.name);
-  state.diffComparisons = (Array.isArray(src.diffComparisons) ? src.diffComparisons : [])
-    .map((c) => remapIds(c, idMap))
-    .filter((c) => c && Array.isArray(c.headers) && Array.isArray(c.rows));
-  state.microbialCounts = (Array.isArray(src.microbialCounts) ? src.microbialCounts : [])
-    .map((s) => remapIds(s, idMap))
-    .filter((s) => s && Array.isArray(s.headers) && Array.isArray(s.rows) && s.mapping);
-
-  // 4. estilos de gráfico: quita los actuales, mete los guardados
+  // 2. estilos de gráfico: quita los actuales, mete los guardados
   try {
     Object.keys(localStorage).forEach((key) => {
       if (key.indexOf(CHART_STYLE_PREFIX) === 0 || key.indexOf(LEGACY_CHART_STYLE_PREFIX) === 0) localStorage.removeItem(key);
@@ -227,7 +259,7 @@ export function importSession(rawSess) {
     });
   } catch (e) { warnings.push('No se han podido restaurar los estilos de gráfico (localStorage no disponible).'); }
 
-  // 5. idioma / nombre local — vía su API pública (se autoguardan y avisan a
+  // 3. idioma / nombre local — vía su API pública (se autoguardan y avisan a
   //    sus suscriptores; son no-op si no cambia nada)
   try {
     if (typeof sess.lang === 'string' && sess.lang && sess.lang !== getLang()) setLang(sess.lang);
@@ -237,7 +269,7 @@ export function importSession(rawSess) {
     if ((pn || '') !== (getProfileName() || '')) setProfileName(pn);
   } catch (e) { /* noop */ }
 
-  // 6. un solo notify(): cada módulo montado ya hace subscribe(paint)
+  // 4. un solo notify(): cada módulo montado ya hace subscribe(paint)
   notify();
 
   return { ok: true, warnings };

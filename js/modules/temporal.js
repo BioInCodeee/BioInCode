@@ -438,10 +438,10 @@ export function render(container) {
           'data-ce-series-fill': s.id, 'data-si': si, 'data-pi': pi,
         });
         c.addEventListener('mouseenter', () => {
-          const lines = [escapeHtml(s.label), o.xCol + ': ' + p.x];
+          const lines = [s.label, o.xCol + ': ' + p.x];
           if (o.viewMode === 'mean') lines.push(o.yLabel + ': ' + p.y.toFixed(3) + ' ± ' + p[errBar].toFixed(3) + ' (n=' + p.n + ')');
           else { lines.push(o.yLabel + ': ' + p.y.toFixed(3)); if (p.sid) lines.push(p.sid); }
-          showTooltip(chartWrap, sx(p.x), sy(p.y), '', lines.join('<br>'), { svg, W, H, tooltip, rawHtml: true });
+          showTooltip(chartWrap, sx(p.x), sy(p.y), '', lines.map(escapeHtml).join('<br>'), { svg, W, H, tooltip, rawHtml: true });
         });
         c.addEventListener('mouseleave', () => hideTooltip(tooltip));
         layer.appendChild(c);

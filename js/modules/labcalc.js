@@ -941,7 +941,7 @@ export function render(container) {
       }
       const res = parseChemicalFormula(f);
       if (!res.ok) {
-        formulaResult.innerHTML = `<div class="ql-calc-alert ql-calc-alert-error">${res.error}</div>`;
+        formulaResult.innerHTML = `<div class="ql-calc-alert ql-calc-alert-error">${escapeHtml(res.error)}</div>`;
         return;
       }
 
@@ -1039,7 +1039,7 @@ export function render(container) {
 
       const res = calcNucleicAcidMW(type, len);
       if (!res.ok) {
-        naResult.innerHTML = `<div class="ql-calc-alert ql-calc-alert-error">${res.error}</div>`;
+        naResult.innerHTML = `<div class="ql-calc-alert ql-calc-alert-error">${escapeHtml(res.error)}</div>`;
         return;
       }
 

@@ -29,7 +29,8 @@ export function findChrome() {
 let _r;
 export function hasR() {
   if (_r !== undefined) return _r;
-  try { execFileSync('Rscript', ['--version'], { stdio: 'ignore' }); _r = true; }
+  // que exista no basta: un R instalado puede no arrancar (librerías rotas)
+  try { execFileSync('Rscript', ['-e', 'cat(1)'], { stdio: 'ignore' }); _r = true; }
   catch { _r = false; }
   return _r;
 }

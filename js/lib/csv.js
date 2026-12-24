@@ -64,9 +64,16 @@ export function normalizeHeader(s) {
  *   los metadatos de QIIME2.
  * @returns {string} Termina en salto de línea.
  */
+/** Una celda de texto que Excel o LibreOffice ejecutarían como fórmula
+ *  («=HYPERLINK(…)», «+cmd|…») se antepone con un apóstrofo. Los nombres
+ *  normales que empiezan por + o - («-80C», «+control») y los números no se tocan. */
+export function neutralizeFormula(s) {
+  return /^\s*(?:[=@]|[+-].*[(|!])/.test(s) ? "'" + s : s;
+}
+
 export function toDelimitedText(headers, rows, delimiter = '\t') {
   const esc = (v) => {
-    const s = v == null ? '' : String(v);
+    const s = v == null ? '' : typeof v === 'number' ? String(v) : neutralizeFormula(String(v));
     return /["\r\n]/.test(s) || s.includes(delimiter) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [headers.map(esc).join(delimiter)];

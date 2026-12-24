@@ -13,6 +13,7 @@ import { attachChartEditor, getFigureOptions } from '../lib/chartEditor.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
 import { groupColor, CAT_VARS } from '../lib/groupBoxplot.js';
 import { svgEl, escapeHtml, delegateHover, plotClip } from '../lib/dom.js';
+import { neutralizeFormula } from '../lib/csv.js';
 import { orderCategories } from '../lib/categoryOrder.js';
 
 // Colores de serie: la paleta categórica de la app (--cat-N, la misma que usan
@@ -1362,11 +1363,11 @@ export function render(container) {
 
   function generateCsv(matrix) {
     const lines = [];
-    lines.push(matrix.headers.map((h) => `"${h.replace(/"/g, '""')}"`).join(','));
+    lines.push(matrix.headers.map((h) => `"${neutralizeFormula(h).replace(/"/g, '""')}"`).join(','));
     matrix.rows.forEach((r) => {
       const rowVals = matrix.headers.map((h) => {
         const val = r[h] !== undefined ? r[h] : 0;
-        return typeof val === 'number' ? val.toFixed(4) : `"${String(val).replace(/"/g, '""')}"`;
+        return typeof val === 'number' ? val.toFixed(4) : `"${neutralizeFormula(String(val)).replace(/"/g, '""')}"`;
       });
       lines.push(rowVals.join(','));
     });

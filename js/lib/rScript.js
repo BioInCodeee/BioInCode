@@ -21,7 +21,7 @@ export const R_EMBED_MAX_ROWS = 500;
 
 /** Literal de cadena de R. */
 export function rStr(s) {
-  return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t') + '"';
+  return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\t/g, '\\t') + '"';
 }
 
 /** Número de R con precisión completa (String() de JS ya da la
@@ -150,7 +150,7 @@ export function validationNote(ids) {
  */
 export function rHeader(o) {
   const bar = '# ' + '='.repeat(74);
-  const out = [bar, '#  BioInCode · script de R equivalente', '#  ' + o.title,
+  const out = [bar, '#  BioInCode · script de R equivalente', rComment(o.title, '#  '),
     '#  Generado el ' + new Date().toISOString().slice(0, 10) + ' con los datos y opciones de la sesión.', bar, '#'];
   out.push('# QUÉ REPRODUCE', rComment(o.what), '#');
   out.push('# PAQUETES Y FUNCIONES DE R QUE USA');
@@ -185,6 +185,7 @@ export function rPackages(pkgs) {
 
 /** Encabezado de sección dentro del script. */
 export function rSection(title) {
+  title = String(title).replace(/\s+/g, ' '); // un salto de línea sacaría el resto del comentario
   return '\n# ---- ' + title + ' ' + '-'.repeat(Math.max(4, 68 - title.length));
 }
 

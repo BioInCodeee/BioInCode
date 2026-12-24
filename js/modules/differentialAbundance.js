@@ -12,6 +12,7 @@ import { annotateKO, keggEntryUrl } from '../lib/koAnnotate.js';
 import { svgEl, escapeHtml, delegateHover, plotClip } from '../lib/dom.js';
 import { showTooltip as showTooltipCentral, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
+import { rStr } from '../lib/rScript.js';
 
 const MARGIN = { top: 48, right: 28, bottom: 86, left: 58 };
 const W = 900, H = 560;
@@ -32,32 +33,34 @@ function niceStep(range, targetTicks) {
   return step * mag;
 }
 
-function buildRScript(taxonCol, lfcCol, padjCol, lfcThresh, padjThresh, sourceFileName, isKO) {
+export function buildRScript(taxonCol, lfcCol, padjCol, lfcThresh, padjThresh, sourceFileName, isKO) {
   const ent = isKO ? 'ko' : 'taxon';       // solo cambia el texto, no la lógica
   const entPl = isKO ? 'kos' : 'taxones';
-  return `# Volcano plot de abundancia diferencial${isKO ? ' funcional (KOs)' : ''} — generado por BioInCode
+  // Los nombres vienen del archivo del usuario: van siempre como cadena de R
+  // (rStr), nunca como código. Así también funcionan los que llevan espacios.
+  return `# Volcano plot de abundancia diferencial${isKO ? ' funcional (KOs)' : ''}, generado por BioInCode
 # Reproduce, en R, el mismo gráfico y los mismos umbrales que has usado aquí.
 
 library(ggplot2)
 
-## 1. Cargar tu tabla de resultados (la misma que subiste: ${sourceFileName || 'tu_tabla.csv'})
-res <- read.csv("${sourceFileName || 'tu_tabla.csv'}", check.names = FALSE)
+## 1. Cargar tu tabla de resultados (la misma que subiste)
+res <- read.csv(${rStr(sourceFileName || 'tu_tabla.csv')}, check.names = FALSE)
 
-## Renombra si tus columnas no se llaman exactamente así:
-## res\$${ent}${' '.repeat(Math.max(1, 15 - ent.length))}<- res\$${taxonCol}
-## res\$log2FoldChange  <- res\$${lfcCol}
-## res\$padj            <- res\$${padjCol}
+## Tus columnas, con los nombres que usa el resto del script
+res$${ent}${' '.repeat(Math.max(1, 15 - ent.length))}<- res[[${rStr(taxonCol)}]]
+res$log2FoldChange <- res[[${rStr(lfcCol)}]]
+res$padj           <- res[[${rStr(padjCol)}]]
 
 ## 2. Umbrales (los mismos que en BioInCode)
 lfc_threshold  <- ${lfcThresh}
 padj_threshold <- ${padjThresh}
 
 res$estado <- "No significativo"
-res$estado[res$${lfcCol} >=  lfc_threshold & res$${padjCol} < padj_threshold] <- "Enriquecido"
-res$estado[res$${lfcCol} <= -lfc_threshold & res$${padjCol} < padj_threshold] <- "Reducido"
+res$estado[res$log2FoldChange >=  lfc_threshold & res$padj < padj_threshold] <- "Enriquecido"
+res$estado[res$log2FoldChange <= -lfc_threshold & res$padj < padj_threshold] <- "Reducido"
 
 ## 3. Volcano plot
-ggplot(res, aes(x = ${lfcCol}, y = -log10(${padjCol}), color = estado)) +
+ggplot(res, aes(x = log2FoldChange, y = -log10(padj), color = estado)) +
   geom_point(alpha = 0.85, size = 2) +
   scale_color_manual(values = c(
     "Enriquecido"        = "#e34948",

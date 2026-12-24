@@ -993,7 +993,7 @@ export function render(container) {
     const cov = computeCoverage(refs, query, { maxMismatches: s.covTol });
 
     resultsCard.innerHTML = '<h2>' + t('primers.covResultsTitle', {
-      label: primerB ? (primerA.label + ' + ' + primerB.label) : primerA.label,
+      label: escapeHtml(primerB ? (primerA.label + ' + ' + primerB.label) : primerA.label),
     }) + '</h2>';
 
     const stats = document.createElement('div');

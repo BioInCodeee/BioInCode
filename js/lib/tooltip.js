@@ -89,11 +89,9 @@ export function showTooltip(wrap, targetX, targetY, title, rows, opts = {}) {
     const shouldEscape = !opts.rawHtml;
     const renderStr = (val) => {
       if (val == null) return '';
-      if (!shouldEscape) return String(val);
-      const s = String(val);
-      // Si ya contiene etiquetas HTML o entidades conocidas, respetarlas
-      if (/<[a-z][\s\S]*>|&(?:rarr|larr|middot|hellip|#\d+);/i.test(s)) return s;
-      return escapeHtml(s);
+      // Sin heurísticas de «esto ya parece HTML»: un nombre de muestra puede
+      // parecerlo. Quien necesite etiquetas pasa rawHtml y escapa sus datos.
+      return shouldEscape ? escapeHtml(String(val)) : String(val);
     };
 
     if (title != null && title !== '') {

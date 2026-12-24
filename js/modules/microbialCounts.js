@@ -223,7 +223,7 @@ export function render(container) {
       const editCard = document.createElement('div');
       editCard.style.cssText = 'border:1px solid var(--border);border-radius:var(--radius-md);padding:10px;margin-top:8px;';
       editCard.innerHTML = '<p class="ql-field-help" style="margin:0 0 8px;"><strong>' +
-        t('recuentos.editingVar', { name: colName }) + '</strong></p>';
+        t('recuentos.editingVar', { name: escapeHtml(colName) }) + '</strong></p>';
       const scroll = document.createElement('div');
       scroll.className = 'ql-table-scroll';
       scroll.style.maxHeight = '260px';
@@ -739,7 +739,7 @@ export function render(container) {
       w.style.cssText = 'border-color:color-mix(in srgb, var(--warning) 45%, var(--border-strong));';
       w.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>' +
         t('recuentos.unevenWarn', {
-          list: usable.filter((g) => g.n !== summary.modeN).map((g) => g.key + ' (n=' + g.n + ')').join(', '),
+          list: usable.filter((g) => g.n !== summary.modeN).map((g) => escapeHtml(g.key) + ' (n=' + g.n + ')').join(', '),
           mode: summary.modeN,
         });
       controls.appendChild(w);
