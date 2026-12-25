@@ -25,7 +25,7 @@
  */
 export function neighborJoining(distMatrix, labels) {
   const n = labels.length;
-  if (n < 2) throw new Error('se necesitan al menos 2 secuencias para construir un árbol');
+  if (n < 2) throw new Error('libErr.treeTwoSeqs');
 
   const nodesById = new Map();
   labels.forEach((label, i) => nodesById.set(i, { id: i, label, children: [] }));

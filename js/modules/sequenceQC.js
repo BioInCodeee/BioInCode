@@ -25,6 +25,10 @@ const QC_PRESETS = [50000, 200000, 500000, Infinity];
 
 // Estimación tosca del nº de lecturas de un archivo por su tamaño (una lectura
 // 16S ≈ 250 nt + calidad + cabecera ≈ 620 B; un .gz comprime ~3,5×).
+// la biblioteca da nombres neutros; la explicación va en el idioma activo
+const ADAPTER_KEYS = { CTGTCTCTTATA: 'qc.adapterNextera', GGGGGGGGGGGG: 'qc.adapterPolyG' };
+function adapterLabel(s) { return ADAPTER_KEYS[s.kmer] ? t(ADAPTER_KEYS[s.kmer]) : s.name; }
+
 function estReadsFromSize(file) {
   if (!file || !file.size) return null;
   const perRead = 620;
@@ -175,8 +179,7 @@ async function analyze(entry, repaint) {
     running.delete(entry.name);
     // límites anti bomba (fastq.js): se traducen aquí, en el idioma del
     // usuario — el worker no lo conoce y solo manda el código
-    const LIMIT_KEYS = { ratio: 'zip.ratioTooHigh', line: 'qc.lineTooLong' };
-    errors.set(entry.name, e && LIMIT_KEYS[e.code] ? t(LIMIT_KEYS[e.code], e.params) : ((e && e.message) ? e.message : String(e)));
+    errors.set(entry.name, t((e && e.message) || String(e), e && e.params));
     repaint();
   }
 }
@@ -645,7 +648,7 @@ function renderReport(container, r, fileName) {
     } else {
       drawLines(body, {
         n: r.adapter.position.length, xValues: r.adapter.position, yMax: Math.max(2, Math.ceil(r.adapter.maxPct * 1.2)), pct: true, xLabel: t('qc.adapter.colPos'),
-        series: r.adapter.series.map((s, i) => ({ name: s.name, colorVar: CAT[i % CAT.length], values: s.values })),
+        series: r.adapter.series.map((s, i) => ({ name: adapterLabel(s), colorVar: CAT[i % CAT.length], values: s.values })),
       }, qk('adapter'));
     }
   }

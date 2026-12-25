@@ -274,7 +274,7 @@ export function bootstrapWithWorker(alignedSeqs, opts = {}) {
           failed: d.result.failed,
         });
       } else {
-        reject(new Error(d.error || 'el bootstrap falló en el worker'));
+        reject(new Error(d.error || 'libErr.bootstrapFailed'));
       }
     };
     worker.onerror = () => {

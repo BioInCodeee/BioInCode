@@ -849,7 +849,7 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
     catch (e) { return { error: (e && e.message) || String(e) }; }
     const da = ing.results.find((r) => r.kind === 'differentialAbundance');
     if (!da) return { error: t('differential.cmpNotRecognised', { name: file.name }) };
-    const fileId = registerFile(file.name, file.size, 'Comparación: ' + file.name);
+    const fileId = registerFile(file.name, file.size, t('load.comparison', { name: file.name }));
     await trackHash(fileId, file);
     addDiffComparison({
       label: comparisonLabel(file.name) || file.name.replace(/\.[^.]+$/, ''),
@@ -891,7 +891,7 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
       useInd.type = 'button'; useInd.className = 'ql-btn'; useInd.textContent = t('differential.cmpUseIndividual');
       useInd.addEventListener('click', () => {
         const da = state.differentialAbundance;
-        const fname = (state.files.find((f) => f.id === da.sourceFileId) || {}).name || 'comparación';
+        const fname = (state.files.find((f) => f.id === da.sourceFileId) || {}).name || t('load.comparisonName');
         addDiffComparison({
           label: comparisonLabel(fname) || fname.replace(/\.[^.]+$/, ''),
           sourceFileId: da.sourceFileId,

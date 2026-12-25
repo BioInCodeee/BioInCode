@@ -14,11 +14,11 @@ export const FONTS = [
   // Liberation (SIL OFL, autoalojadas en fonts/): mismas métricas que Arial /
   // Times New Roman, para figuras que van a un documento de Word. En la pila,
   // detrás, la fuente comercial por si se abre el SVG donde no hay Liberation.
-  ['"Liberation Sans", Arial, Helvetica, sans-serif', 'Liberation Sans (compatible con Arial)', 'fontLiberationSans'],
-  ['"Liberation Serif", "Times New Roman", Times, serif', 'Liberation Serif (compatible con Times New Roman)', 'fontLiberationSerif'],
-  ['system-ui, sans-serif', 'Sistema'],
-  ['Georgia, "Times New Roman", serif', 'Serif del sistema'],
-  ['ui-monospace, Menlo, monospace', 'Mono del sistema'],
+  ['"Liberation Sans", Arial, Helvetica, sans-serif', null, 'fontLiberationSans'],
+  ['"Liberation Serif", "Times New Roman", Times, serif', null, 'fontLiberationSerif'],
+  ['system-ui, sans-serif', null, 'fontSystem'],
+  ['Georgia, "Times New Roman", serif', null, 'fontSystemSerif'],
+  ['ui-monospace, Menlo, monospace', null, 'fontSystemMono'],
 ];
 
 // ---- motor de variables CSS de rol (--fig-*) — Paso 2 de

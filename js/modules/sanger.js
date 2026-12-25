@@ -65,6 +65,13 @@ export function renderAlignmentHTML(result, opts = {}) {
 
   const lines = [headerLine];
 
+  // rótulos de la izquierda alineados en monoespaciada (un carácter chino ocupa dos)
+  const cells = (x) => [...x].reduce((n, c) => n + (c > '\u2e80' ? 2 : 1), 0);
+  const labelA = t('sanger.alnQuery'), labelB = t('sanger.alnRef');
+  const nameW = Math.max(cells(labelA), cells(labelB)) + 1;
+  const nameA = labelA + ' '.repeat(nameW - cells(labelA));
+  const nameB = labelB + ' '.repeat(nameW - cells(labelB));
+
   let curA = startA;
   let curB = startB;
 
@@ -116,9 +123,9 @@ export function renderAlignmentHTML(result, opts = {}) {
     const padLen = Math.max(6, String(Math.max(endPosA, endPosB)).length);
 
     lines.push('');
-    lines.push(`Consenso   ${String(curA).padStart(padLen)}  ${htmlA}  ${endPosA}`);
-    lines.push(`${' '.repeat(11 + padLen + 2)}${matchLine}`);
-    lines.push(`Referencia ${String(curB).padStart(padLen)}  ${htmlB}  ${endPosB}`);
+    lines.push(`${nameA}${String(curA).padStart(padLen)}  ${htmlA}  ${endPosA}`);
+    lines.push(`${' '.repeat(nameW + padLen + 2)}${matchLine}`);
+    lines.push(`${nameB}${String(curB).padStart(padLen)}  ${htmlB}  ${endPosB}`);
 
     curA = endPosA;
     curB = endPosB;
@@ -419,8 +426,8 @@ export function renderMinimapHTML(overlapDataOrCols, opts = {}) {
 
   return `<div class="ql-minimap-wrap">
     <div class="ql-minimap-header">
-      <strong>${t('sanger.minimapTitle') || 'Minimapa de la secuencia'}</strong>
-      <span>${t('sanger.minimapHint') || 'Clic o arrastra para navegar'}</span>
+      <strong>${t('sanger.minimapTitle')}</strong>
+      <span>${t('sanger.minimapHint')}</span>
     </div>
     <div class="ql-minimap-container" role="region" aria-label="Minimapa de solapamiento">
       <div class="ql-minimap-track">
@@ -605,7 +612,7 @@ export function buildReadsFasta(resultItem = {}) {
  * @param {Object} resultItem
  */
 export function openReadsModal(resultItem = {}) {
-  const sampleId = resultItem.id || 'Muestra';
+  const sampleId = resultItem.id || t('common.sample');
   const reads = collectReadSequences(resultItem);
 
   openPanel({
@@ -687,15 +694,15 @@ export function openOverlapModal(resultItem, opts = {}) {
     }
   }
 
-  const sampleId = resultItem.id || 'Muestra';
+  const sampleId = resultItem.id || t('common.sample');
   const consensus = resultItem.consensus || '';
   const overlapData = buildOverlapData(fSeq, rcSeq, consensus, opts);
 
   let modal = null;
   modal = openPanel({
-    title: (t('sanger.overlapPanelTitle') || 'Inspección de solapamiento') + ': ' + sampleId,
+    title: t('sanger.overlapPanelTitle') + ': ' + sampleId,
     extraClass: 'ql-modal-overlap',
-    closeLabel: 'Cerrar',
+    closeLabel: t('ui.close'),
     render: (bodyEl) => {
       const wrap = document.createElement('div');
       wrap.className = 'ql-overlap-modal-body';
@@ -735,14 +742,14 @@ export function openOverlapModal(resultItem, opts = {}) {
       const footer = document.createElement('div');
       footer.className = 'ql-overlap-modal-footer';
       footer.innerHTML = '<span class="ql-field-help" style="margin:0;">' +
-        'Total: <strong>' + (overlapData.cols ? overlapData.cols.length : 0) + ' columnas</strong> | ' +
-        (t('sanger.minimapHint') || 'Clic o arrastra en el minimapa para navegar') +
+        t('sanger.overlapColumns', { n: overlapData.cols ? overlapData.cols.length : 0 }) + ' | ' +
+        t('sanger.minimapHint') +
         '</span>';
 
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'ql-btn ql-btn-sm';
-      closeBtn.textContent = 'Cerrar';
+      closeBtn.textContent = t('ui.close');
       closeBtn.addEventListener('click', () => {
         if (modal && typeof modal.close === 'function') modal.close();
       });
@@ -1430,8 +1437,7 @@ export function drawChromatogram(svg, read, trimRange) {
       transform: 'rotate(-90 ' + xTrace + ' ' + yTraceCenter + ')',
       'data-axis': 'y-trace',
     });
-    const iKey = t('sanger.axisIntensity');
-    labelIntensity.textContent = (iKey && iKey !== 'sanger.axisIntensity') ? iKey : 'Intensidad (RFU)';
+    labelIntensity.textContent = t('sanger.axisIntensity');
     svg.appendChild(labelIntensity);
     labels.intensity = labelIntensity;
 
@@ -1465,8 +1471,7 @@ export function drawChromatogram(svg, read, trimRange) {
     transform: 'rotate(-90 ' + xQual + ' ' + yQualCenter + ')',
     'data-axis': 'y-qual',
   });
-  const qKey = t('sanger.axisQuality');
-  labelQuality.textContent = (qKey && qKey !== 'sanger.axisQuality') ? qKey : 'Calidad (Phred Q)';
+  labelQuality.textContent = t('sanger.axisQuality');
   svg.appendChild(labelQuality);
   labels.quality = labelQuality;
 
@@ -1516,8 +1521,7 @@ export function drawChromatogram(svg, read, trimRange) {
     'dominant-baseline': 'central',
     'data-axis': 'x-pos',
   });
-  const pKey = t('sanger.axisPosition');
-  labelPosition.textContent = (pKey && pKey !== 'sanger.axisPosition') ? pKey : 'Posición (pb)';
+  labelPosition.textContent = t('sanger.axisPosition');
   svg.appendChild(labelPosition);
   labels.position = labelPosition;
 
@@ -1631,7 +1635,7 @@ export function attachChromatogramTooltip(cfg) {
     const confStr = formatConfidence(conf);
 
     if (tooltip) {
-      tooltip.textContent = `Base: ${base} | Phred: ${qStr} | Confianza: ${confStr}`;
+      tooltip.textContent = t('sanger.ttBase', { base, q: qStr, conf: confStr });
       tooltip.style.display = 'block';
 
       if (chartWrap) {
@@ -2454,7 +2458,7 @@ export function render(container) {
       closeBtn.type = 'button';
       closeBtn.className = 'ql-btn ql-btn-ghost ql-btn-sm';
       closeBtn.textContent = '✕';
-      closeBtn.setAttribute('aria-label', 'Cerrar');
+      closeBtn.setAttribute('aria-label', t('ui.close'));
       closeBtn.addEventListener('click', () => {
         const pTr = panel.closest('tr.ql-ref-compare-row');
         if (pTr) pTr.remove(); else panel.remove();

@@ -1,103 +1,26 @@
-// chartI18n.js — textos propios del editor en los 5 idiomas (independiente
-// de js/lib/i18n.js; el idioma llega por cfg.lang).
-//
-// Parte del editor de figuras troceado desde js/lib/chartEditor.js (Fase 0b,
-// sin cambios de comportamiento). Reparto y patrón `ctx`: js/lib/chart/chartEditor.js.
+// chartI18n.js: textos del editor de figuras. Viven en js/i18n/*.js, sección
+// `figure` (y `chartEditor` para los nombres de los elementos); aquí solo se
+// arma el objeto T del idioma que llega por cfg.lang, con las frases que llevan
+// datos convertidas en funciones.
 
-const I18N = {
-  es: { customize: 'Personalizar', groupData: 'Datos y estructura', groupDataHint: 'Ejes, orden, tamaños, estadística y escala de color. Estos cambios recalculan el gráfico.', groupLook: 'Apariencia', groupLookHint: 'Títulos, tipografía, colores y presets. Solo cambian cómo se ve.', done: 'Terminar', reset: 'Restablecer', downloadBtn: 'Descargar', exportFormatLabel: 'Formato de descarga', exportFormats: { svg: 'SVG (vectorial)', png: 'PNG (300 ppp)', tiff: 'TIFF (300 ppp)', pdf: 'PDF (imagen, 300 ppp)' },
-        hint: 'Arrastra los textos (o enfócalos con el tabulador y muévelos con las flechas). Haz clic o pulsa Intro para cambiar su estilo.',
-        lead: 'Esta figura es editable:', leadRest: 'cambia textos, colores y posiciones, y descárgala en SVG, PNG, TIFF o PDF.',
-        text: 'Texto', color: 'Color', hex: 'Hex', font: 'Fuente', size: 'Tamaño', bold: 'Negrita', italic: 'Cursiva', close: 'Cerrar',
-        handle: (name) => name + ', elemento arrastrable: muévelo con las flechas (Mayús = paso mayor), Intro para editar su estilo',
-        paletteTitle: 'Paleta de la figura', paletteCategorical: 'Categórica', paletteSequential: 'Secuencial', paletteDivergent: 'Divergente',
-        paletteWarnClash: (name) => 'parecido a "' + name + '" para algunos tipos de daltonismo',
-        paletteWarnContrast: 'poco contraste sobre el fondo de la figura',
-        paletteInvalidHex: 'no es un color hex válido (usa #RRGGBB)',
-        paletteAppDefault: 'por defecto', paletteApply: 'Aplicar', paletteChoose: 'Elegir paleta',
-        paletteWarnSafeN: (n, max) => n + ' series superan las ' + max + ' que esta paleta distingue con seguridad bajo daltonismo',
-        paletteSafeN: (max) => 'Nº de series seguro bajo daltonismo: ' + max,
-        paletteOpacity: 'Opacidad',
-        paletteFillSolid: 'Sólido', paletteFillGradient: 'Degradado', paletteFillPattern: 'Patrón',
-        paletteGradientAngle: 'Ángulo', paletteGradientStop: (n) => 'Parada ' + n,
-        paletteAddStop: '+ añadir parada intermedia', paletteRemoveStop: 'Quitar parada intermedia',
-        palettePatternKind: 'Tipo', palettePatternDiagonal: 'Rayado diagonal', palettePatternDots: 'Puntos', palettePatternGrid: 'Cuadrícula',
-        palettePatternFg: 'Trazo', palettePatternBg: 'Fondo', palettePatternTransparentBg: 'Fondo transparente',
-        palettePatternSpacing: 'Separación', palettePatternStroke: 'Grosor', palettePatternAngle: 'Ángulo del rayado',
-        paletteBorderTitle: 'Borde independiente', paletteBorderColor: 'Color del borde',
-        paletteBorderWidth: 'Grosor', paletteBorderRadius: 'Radio de esquina',
-        fullscreen: 'Pantalla completa', fullscreenExit: 'Salir de pantalla completa', fullscreenTitle: 'Editor de la figura, vista ampliada',
-        titlesTitle: 'Títulos de la figura', chartTitle: 'Título del Gráfico', xAxisTitle: 'Título Eje X', yAxisTitle: 'Título Eje Y',
-        geometryTitle: 'Geometría', geoMarker: 'Tamaño de los puntos', geoLine: 'Grosor de las líneas', geoBar: 'Anchura de barras y cajas', geoCell: 'Tamaño de las celdas', marginsGenericLabel: 'Margen extra del lienzo (px)',
-        figureStyleTitle: 'Estilo de la figura', globalFontLabel: 'Usar tipografía global', globalFontSelect: 'Tipografía global de la figura', globalFontHelp: 'Aplica la misma fuente a todos los textos (títulos, ejes, leyenda), por encima de la de cada elemento.', axisFont: 'Fuente de ejes y marcas', fontLiberationSans: 'Liberation Sans (compatible con Arial)', fontLiberationSerif: 'Liberation Serif (compatible con Times New Roman)', axisFontOverridden: 'Desactivado: manda la tipografía global', gridLabel: 'Rejilla', axisLabel: 'Eje', tickLabel: 'Marcas de eje', axisTitleLabel: 'Título de eje',
-        gridVisibleLabel: 'Mostrar rejilla', legendVisibleLabel: 'Mostrar leyenda', pointsVisibleLabel: 'Mostrar puntos individuales',
-        panelBorderLabel: 'Marco del panel', panelBgLabel: 'Fondo del panel', legendPosition: 'Posición',
-        dashLabel: 'Trazo', dashSolid: 'Sólida', dashDotted: 'Punteada', dashDashed: 'Discontinua',
-        statsTitle: 'Significación estadística', statsMode: 'Mostrar', statsModeStars: 'Solo asteriscos',
-        statsModeExact: 'Solo p exacto', statsModeBoth: 'Asteriscos + p', statsStyle: 'Estilo',
-        statsThreshold: 'Umbral de significación', statsMethod: 'Ajuste de p (varias comparaciones)',
-        statsTestLabel: 'Test a usar', statsTestAuto: 'Automático (recomendado)',
-        statsTestStudent: 't-test de Student', statsTestWelch: 't-test de Welch', statsTestMW: 'Mann-Whitney U',
-        statsTestAnovaTukey: 'ANOVA + Tukey HSD', statsTestWelchGH: 'ANOVA de Welch + Games-Howell', statsTestKruskalDunn: 'Kruskal-Wallis + Dunn', statsTestPairedT: 't-test pareado', statsTestWilcoxonSigned: 'Wilcoxon con signo', statsTestAutoApplied: (name) => 'Automático → ' + name, statsApplied: 'Test aplicado:', statsAppliedAuto: '(elegido automáticamente)', statsAppliedManual: '(elegido a mano)', statsWhy: 'Por qué:', statsAutoWouldBe: (name) => 'El automático habría elegido ' + name + ':',
-        colorScaleTitle: 'Escala de color', csPalette: 'Paleta', csDomain: 'Dominio (mín–máx)',
-        csDomainMin: 'Mínimo del dominio', csDomainMax: 'Máximo del dominio', csResetDomain: 'Restablecer',
-        csMidpoint: 'Punto medio', csSteps: 'Nº de pasos (0 = continuo)', csInvert: 'Invertir escala',
-        csShowValue: 'Valor en celda', csCellBorder: 'Borde de celda',
-        structureTitle: 'Estructura', axisDomain: 'Rango del eje', axisLog: 'Escala logarítmica', axisDomainX: 'Rango del eje X', axisDomainY: 'Rango del eje Y', axisLogX: 'Escala logarítmica (X)', axisLogY: 'Escala logarítmica (Y)',
-        categoryOrderLabel: 'Orden de categorías', orderOriginal: 'Original', orderAlphaAsc: 'Alfabético A-Z',
-        orderAlphaDesc: 'Alfabético Z-A', orderValueAsc: 'Por valor (ascendente)', orderValueDesc: 'Por valor (descendente)', orderCluster: 'Por similitud (clustering)',
-        gridMinorLabel: 'Rejilla menor', marginsLabel: 'Márgenes (±px)',
-        marginSide: (side) => ({ top: 'Margen superior', right: 'Margen derecho', bottom: 'Margen inferior', left: 'Margen izquierdo' }[side] || side),
-        presetsTitle: 'Presets', presetSaveLabel: 'Guardar el estilo actual como preset',
-        presetNamePlaceholder: 'Nombre del preset', presetSaveBtn: 'Guardar', presetApplyBtn: 'Aplicar',
-        presetDeleteBtn: 'Borrar', presetNone: 'Sin presets guardados todavía',
-        exportTitle: 'Exportación', presetHelp: 'Guarda el estilo actual con un nombre y aplícalo a cualquier gráfico. Se guardan en este navegador.', exportWidthLabel: 'Ancho de exportación (mm)', exportWidthHelp: 'Vacío = tamaño natural en píxeles.' },
-  en: { customize: 'Customise', groupData: 'Data and structure', groupDataHint: 'Axes, order, sizes, statistics and colour scale. These changes recalculate the chart.', groupLook: 'Appearance', groupLookHint: 'Titles, typography, colours and presets. They only change how it looks.', done: 'Done', reset: 'Reset', downloadBtn: 'Download', exportFormatLabel: 'Download format', exportFormats: { svg: 'SVG (vector)', png: 'PNG (300 dpi)', tiff: 'TIFF (300 dpi)', pdf: 'PDF (image, 300 dpi)' },
-        hint: 'Drag the labels (or focus them with Tab and move them with the arrow keys). Click or press Enter to change the style.',
-        lead: 'This figure is editable:', leadRest: 'change text, colours and positions, then download it as SVG, PNG, TIFF or PDF.',
-        text: 'Text', color: 'Colour', hex: 'Hex', font: 'Font', size: 'Size', bold: 'Bold', italic: 'Italic', close: 'Close',
-        handle: (name) => name + ', draggable element: move it with the arrow keys (Shift = larger step), Enter to edit its style',
-        paletteTitle: 'Figure palette', paletteCategorical: 'Categorical', paletteSequential: 'Sequential', paletteDivergent: 'Divergent',
-        paletteWarnClash: (name) => 'similar to "' + name + '" for some kinds of colour blindness',
-        paletteWarnContrast: 'low contrast against the figure background',
-        paletteInvalidHex: 'not a valid hex colour (use #RRGGBB)',
-        paletteAppDefault: 'default', paletteApply: 'Apply', paletteChoose: 'Choose palette',
-        paletteWarnSafeN: (n, max) => n + ' series exceed the ' + max + ' this palette safely tells apart under colour blindness',
-        paletteSafeN: (max) => 'Series safe under colour blindness: ' + max,
-        paletteOpacity: 'Opacity',
-        paletteFillSolid: 'Solid', paletteFillGradient: 'Gradient', paletteFillPattern: 'Pattern',
-        paletteGradientAngle: 'Angle', paletteGradientStop: (n) => 'Stop ' + n,
-        paletteAddStop: '+ add middle stop', paletteRemoveStop: 'Remove middle stop',
-        palettePatternKind: 'Type', palettePatternDiagonal: 'Diagonal hatch', palettePatternDots: 'Dots', palettePatternGrid: 'Grid',
-        palettePatternFg: 'Stroke', palettePatternBg: 'Background', palettePatternTransparentBg: 'Transparent background',
-        palettePatternSpacing: 'Spacing', palettePatternStroke: 'Thickness', palettePatternAngle: 'Hatch angle',
-        paletteBorderTitle: 'Independent border', paletteBorderColor: 'Border colour',
-        paletteBorderWidth: 'Thickness', paletteBorderRadius: 'Corner radius',
-        fullscreen: 'Full screen', fullscreenExit: 'Exit full screen', fullscreenTitle: 'Figure editor: enlarged view',
-        titlesTitle: 'Figure titles', chartTitle: 'Chart Title', xAxisTitle: 'X Axis Title', yAxisTitle: 'Y Axis Title',
-        geometryTitle: 'Geometry', geoMarker: 'Point size', geoLine: 'Line width', geoBar: 'Bar and box width', geoCell: 'Cell size', marginsGenericLabel: 'Extra canvas margin (px)',
-        figureStyleTitle: 'Figure style', globalFontLabel: 'Use global typography', globalFontSelect: 'Global figure typography', globalFontHelp: 'Applies the same font to every text (titles, axes, legend), overriding each element’s own font.', axisFont: 'Axis and tick font', fontLiberationSans: 'Liberation Sans (Arial-compatible)', fontLiberationSerif: 'Liberation Serif (Times New Roman-compatible)', axisFontOverridden: 'Disabled: global typography applies', gridLabel: 'Gridlines', axisLabel: 'Axis', tickLabel: 'Tick labels', axisTitleLabel: 'Axis titles',
-        gridVisibleLabel: 'Show gridlines', legendVisibleLabel: 'Show legend', pointsVisibleLabel: 'Show individual points',
-        panelBorderLabel: 'Panel border', panelBgLabel: 'Panel background', legendPosition: 'Position',
-        dashLabel: 'Dash', dashSolid: 'Solid', dashDotted: 'Dotted', dashDashed: 'Dashed',
-        statsTitle: 'Statistical significance', statsMode: 'Show', statsModeStars: 'Stars only',
-        statsModeExact: 'Exact p only', statsModeBoth: 'Stars + p', statsStyle: 'Style',
-        statsThreshold: 'Significance threshold', statsMethod: 'p adjustment (multiple comparisons)',
-        statsTestLabel: 'Test to use', statsTestAuto: 'Automatic (recommended)',
-        statsTestStudent: 'Student’s t-test', statsTestWelch: 'Welch’s t-test', statsTestMW: 'Mann-Whitney U',
-        statsTestAnovaTukey: 'ANOVA + Tukey HSD', statsTestWelchGH: 'Welch ANOVA + Games-Howell', statsTestKruskalDunn: 'Kruskal-Wallis + Dunn', statsTestPairedT: 'Paired t-test', statsTestWilcoxonSigned: 'Wilcoxon signed-rank', statsTestAutoApplied: (name) => 'Automatic → ' + name, statsApplied: 'Test applied:', statsAppliedAuto: '(chosen automatically)', statsAppliedManual: '(chosen manually)', statsWhy: 'Why:', statsAutoWouldBe: (name) => 'The automatic choice would be ' + name + ':',
-        colorScaleTitle: 'Colour scale', csPalette: 'Palette', csDomain: 'Domain (min–max)',
-        csDomainMin: 'Domain minimum', csDomainMax: 'Domain maximum', csResetDomain: 'Reset',
-        csMidpoint: 'Midpoint', csSteps: 'Number of steps (0 = continuous)', csInvert: 'Invert scale',
-        csShowValue: 'Value in cell', csCellBorder: 'Cell border',
-        structureTitle: 'Structure', axisDomain: 'Axis range', axisLog: 'Logarithmic scale', axisDomainX: 'X axis range', axisDomainY: 'Y axis range', axisLogX: 'Logarithmic scale (X)', axisLogY: 'Logarithmic scale (Y)',
-        categoryOrderLabel: 'Category order', orderOriginal: 'Original', orderAlphaAsc: 'Alphabetical A-Z',
-        orderAlphaDesc: 'Alphabetical Z-A', orderValueAsc: 'By value (ascending)', orderValueDesc: 'By value (descending)', orderCluster: 'By similarity (clustering)',
-        gridMinorLabel: 'Minor gridlines', marginsLabel: 'Margins (±px)',
-        marginSide: (side) => ({ top: 'Top margin', right: 'Right margin', bottom: 'Bottom margin', left: 'Left margin' }[side] || side),
-        presetsTitle: 'Presets', presetSaveLabel: 'Save the current style as a preset',
-        presetNamePlaceholder: 'Preset name', presetSaveBtn: 'Save', presetApplyBtn: 'Apply',
-        presetDeleteBtn: 'Delete', presetNone: 'No saved presets yet',
-        exportTitle: 'Export', presetHelp: 'Save the current style under a name and apply it to any chart. Stored in this browser.', exportWidthLabel: 'Export width (mm)', exportWidthHelp: 'Empty = natural pixel size.' },
+import es from '../../i18n/es.js';
+import { tIn } from '../i18n.js';
+
+// clave → nombres de sus parámetros, en el orden en que los pasa el editor
+const PARAMS = {
+  handle: ['name'], paletteWarnClash: ['name'], paletteWarnSafeN: ['n', 'max'], paletteSafeN: ['max'],
+  paletteGradientStop: ['n'], statsTestAutoApplied: ['name'], statsAutoWouldBe: ['name'],
 };
-export function tr(lang) { return I18N[lang] || I18N.es; }
+
+export function tr(lang) {
+  const T = {};
+  Object.keys(es.figure).forEach((k) => {
+    const names = PARAMS[k];
+    T[k] = names
+      ? (...args) => tIn(lang, 'figure.' + k, Object.fromEntries(names.map((n, i) => [n, args[i]])))
+      : tIn(lang, 'figure.' + k);
+  });
+  T.exportFormats = { svg: T.fmtSvg, png: T.fmtPng, tiff: T.fmtTiff, pdf: T.fmtPdf };
+  T.marginSide = (side) => T['margin' + side[0].toUpperCase() + side.slice(1)] || side;
+  return T;
+}

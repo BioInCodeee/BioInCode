@@ -3,21 +3,6 @@
 // aquí y se suscriben a los cambios; el módulo de carga es el único que
 // escribe.
 
-export const SLOT_LABELS = {
-  metadata: 'Metadatos de las muestras',
-  taxonomy: 'Taxonomía',
-  taxaBarplot: 'Tabla de abundancia por taxón (taxa barplot)',
-  taxaCounts: 'Tabla de conteos taxón × muestra',
-  alphaDiversity: 'Diversidad alfa',
-  betaDiversity: 'Matriz de distancias (diversidad beta)',
-  differentialAbundance: 'Abundancia diferencial',
-  functionalKO: 'Abundancia de KOs por muestra (PICRUSt2)',
-  functionalCategories: 'Lista de KOs por módulo funcional',
-  ordination: 'Ordenación PCoA (ordination.txt)',
-  sequenceQC: 'Archivos FASTQ para control de calidad',
-  microbialCounts: 'Recuentos microbianos (placa / NMP)',
-};
-
 export const state = {
   files: [], // { id, name, size, note }
   metadata: null, // { sourceFileId, headers, rows, sampleIdKey }

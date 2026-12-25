@@ -3,6 +3,8 @@
 // para visualizar flujos y dinámicas de composición taxonómica a través de grupos
 // o puntos temporales. Sin dependencias externas.
 
+import { t } from './i18n.js';
+
 /**
  * Genera la cadena de comando SVG path (d) para una cinta/flujo aluvial entre dos nodos.
  *
@@ -65,7 +67,7 @@ export function computeGroupTaxaMatrix(rows, sampleKey, taxonHeaders, resolveGro
 
   rows.forEach((row) => {
     const sampleId = String(row[sampleKey] || '').trim();
-    const group = (resolveGroup ? resolveGroup(sampleId) : '') || sampleId || 'Muestra';
+    const group = (resolveGroup ? resolveGroup(sampleId) : '') || sampleId || t('common.sample');
     if (!group) return;
 
     groupCounts[group] = (groupCounts[group] || 0) + 1;

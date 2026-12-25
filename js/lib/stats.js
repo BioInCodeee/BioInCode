@@ -706,7 +706,7 @@ function ssWithin(d2, labelIdx, nGroups) {
 export function permanova(distMatrix, groups, opt = {}) {
   const perms = Math.max(0, Math.floor(opt.permutations != null ? opt.permutations : 999));
   const n = distMatrix.length;
-  if (!n || groups.length !== n) return { error: 'La matriz y las etiquetas no tienen el mismo tamaño.' };
+  if (!n || groups.length !== n) return { error: 'libErr.size' };
 
   const gName = [];
   const gIndex = new Map();
@@ -718,8 +718,8 @@ export function permanova(distMatrix, groups, opt = {}) {
     labelIdx[i] = idx;
   }
   const a = gName.length;
-  if (a < 2) return { error: 'Hacen falta al menos 2 grupos.' };
-  if (a >= n) return { error: 'Cada muestra está en su propio grupo; no hay réplicas.' };
+  if (a < 2) return { error: 'libErr.twoGroups' };
+  if (a >= n) return { error: 'libErr.noReplicates' };
 
   // distancias al cuadrado
   const d2 = [];
@@ -789,10 +789,10 @@ export function fDistPValue(f, d1, d2) {
  */
 export function oneWayAnova(groups) {
   const k = groups.length;
-  if (k < 2) return { error: 'Hacen falta al menos 2 grupos.' };
+  if (k < 2) return { error: 'libErr.twoGroups' };
   const ns = groups.map((g) => g.length);
   const N = ns.reduce((a, b) => a + b, 0);
-  if (N - k <= 0) return { error: 'No hay grados de libertad dentro de grupos (faltan réplicas).' };
+  if (N - k <= 0) return { error: 'libErr.noDf' };
   const means = groups.map(mean);
   const grandMean = mean(groups.flat());
   let ssBetween = 0, ssWithin = 0;
@@ -937,7 +937,7 @@ export function fisherDiscriminantCoefficient(a, b) {
 export function lefseLdaScore(a, b, opt = {}) {
   const iterations = opt.iterations != null ? opt.iterations : 30;
   const fraction = opt.fraction != null ? opt.fraction : 2 / 3;
-  if (a.length < 2 || b.length < 2) return { error: 'Hacen falta al menos 2 valores en cada clase.' };
+  if (a.length < 2 || b.length < 2) return { error: 'libErr.twoValues' };
   const rnd = mulberry32s(opt.seed != null ? opt.seed : 0x1D5A);
   const na = Math.max(2, Math.min(a.length, Math.round(a.length * fraction)));
   const nb = Math.max(2, Math.min(b.length, Math.round(b.length * fraction)));
@@ -946,7 +946,7 @@ export function lefseLdaScore(a, b, opt = {}) {
     const w = fisherDiscriminantCoefficient(sampleWithoutReplacement(a, na, rnd), sampleWithoutReplacement(b, nb, rnd));
     if (Number.isFinite(w)) coefs.push(w);
   }
-  if (!coefs.length) return { error: 'Ninguna iteración del bootstrap dio un coeficiente válido (varianza combinada nula en todas).' };
+  if (!coefs.length) return { error: 'libErr.ldaFailed' };
   const med = quartiles(coefs.slice().sort((x, y) => x - y)).median;
   return { coefficient: med, score: Math.log10(Math.abs(med)), iterations: coefs.length };
 }

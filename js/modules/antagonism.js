@@ -542,7 +542,7 @@ export function render(container, opts = {}) {
 
     const headers = s.mode === 'enfrentamiento'
       ? [t('antag.colSource'), t('antag.colRFacing'), t('antag.colRFree'),
-        t('antag.colGap'), 'PICR (%)', t('antag.colNotes')]
+        t('antag.colGap'), t('antag.colPicr'), t('antag.colNotes')]
       : [t('antag.colSource'), t('antag.colDiameter'), t('antag.colNotes')];
 
     const scroll = el('div', 'ql-table-scroll scroll-x');

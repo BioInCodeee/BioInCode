@@ -44,7 +44,7 @@ export function solveLinearSystem(A, B) {
     // pivoteo parcial: la fila con mayor valor absoluto en esta columna
     let piv = col;
     for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
-    if (Math.abs(M[piv][col]) < 1e-12) throw new Error('Matriz singular o casi singular (variables explicativas colineales)');
+    if (Math.abs(M[piv][col]) < 1e-12) throw new Error('libErr.singularMatrix');
     if (piv !== col) [M[col], M[piv]] = [M[piv], M[col]];
     const pivVal = M[col][col];
     for (let j = col; j < n + p; j++) M[col][j] /= pivVal;

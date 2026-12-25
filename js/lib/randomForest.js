@@ -112,10 +112,10 @@ function predictTree(node, x) {
 export function randomForest(X, y, opts = {}) {
   const n = X.length;
   const nFeatures = X[0]?.length || 0;
-  if (n < 4) throw new Error('Hacen falta al menos 4 muestras.');
-  if (nFeatures < 1) throw new Error('No hay ninguna variable (taxón) con la que entrenar.');
+  if (n < 4) throw new Error('libErr.fourSamples');
+  if (nFeatures < 1) throw new Error('libErr.noFeatures');
   const classes = new Set(y);
-  if (classes.size < 2) throw new Error('Hacen falta al menos 2 grupos distintos.');
+  if (classes.size < 2) throw new Error('libErr.twoDistinctGroups');
 
   const nTree = opts.nTree ?? 200;
   const mtry = Math.max(1, Math.round(opts.mtry ?? Math.sqrt(nFeatures)));

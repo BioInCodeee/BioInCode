@@ -8,6 +8,7 @@
 
 import { findPrimerSites, findAmplicons } from './primerTemplate.js';
 import { normalizeHeader } from './csv.js';
+import { t } from './i18n.js';
 
 /** Cobertura de UN primer o de UNA PAREJA ({forward, reverse}) contra una
  *  lista de referencias [{id, seq}]. */
@@ -53,7 +54,7 @@ export function groupCoverageByTaxon(coverage, taxonomyMap, depth) {
   const groups = new Map();
   coverage.perRef.forEach((r) => {
     const raw = taxonomyMap ? taxonomyMap[r.id] : null;
-    const label = raw ? taxonAtRank(raw, depth) : '(sin taxonomía)';
+    const label = raw ? taxonAtRank(raw, depth) : t('primers.noTaxonomy');
     if (!groups.has(label)) groups.set(label, { label, total: 0, covered: 0, ids: [] });
     const g = groups.get(label);
     g.total++;

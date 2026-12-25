@@ -21,9 +21,9 @@ const DEFAULT_MAX_READS = 200000;
 // Es una BÚSQUEDA HEURÍSTICA por k-mer, no el algoritmo exacto de FastQC.
 export const ADAPTERS = [
   { name: 'Illumina Universal / TruSeq', kmer: 'AGATCGGAAGAG' },
-  { name: 'Nextera (transposasa)', kmer: 'CTGTCTCTTATA' },
+  { name: 'Nextera', kmer: 'CTGTCTCTTATA' },
   { name: 'Illumina Small RNA 3′', kmer: 'TGGAATTCTCGG' },
-  { name: 'poli-G (química de 2 colores)', kmer: 'GGGGGGGGGGGG' },
+  { name: 'poly-G', kmer: 'GGGGGGGGGGGG' },
 ];
 
 // Núcleo muy conservado del primer 16S V3 (341F: CCTACGGGNGGCWGCAG). Si
@@ -70,7 +70,7 @@ export async function* readFastq(file, { maxReads = Infinity, limits = ZIP_LIMIT
   let outBytes = 0;
   if (gz) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('Este navegador no soporta descompresión gzip en streaming (falta DecompressionStream). Prueba con una versión reciente de Chrome, Edge o Firefox, o descomprime el .fastq.gz antes de subirlo.');
+      throw new Error('libErr.gzipStream');
     }
     stream = stream.pipeThrough(new DecompressionStream('gzip'));
   }
@@ -100,7 +100,7 @@ export async function* readFastq(file, { maxReads = Infinity, limits = ZIP_LIMIT
         if (outBytes > limits.RATIO_MIN_BYTES && ratio > limits.MAX_COMPRESSION_RATIO) {
           try { await reader.cancel(); } catch (e) { /* noop */ }
           throw new FastqLimitError('ratio', { name: file.name, ratio: Math.round(ratio), max: limits.MAX_COMPRESSION_RATIO },
-            '"' + file.name + '" se expandiría más de ' + limits.MAX_COMPRESSION_RATIO + '× al descomprimir: se detiene la lectura.');
+            'zip.ratioTooHigh');
         }
       }
       buf += decoder.decode(value, { stream: true });
@@ -122,7 +122,7 @@ export async function* readFastq(file, { maxReads = Infinity, limits = ZIP_LIMIT
         try { await reader.cancel(); } catch (e) { /* noop */ }
         const mb = Math.round(limits.MAX_FASTQ_LINE / (1024 * 1024));
         throw new FastqLimitError('line', { name: file.name, max: mb + ' MB' },
-          '"' + file.name + '": una línea de más de ' + mb + ' MB sin salto de línea; no parece un FASTQ.');
+          'qc.lineTooLong');
       }
     }
     buf += decoder.decode();

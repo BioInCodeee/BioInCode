@@ -92,6 +92,7 @@ const SUITE = [
   { name: 'dom_tooltip', file: 'dom_tooltip.mjs', kind: 'estático' },
   { name: 'glosario-links', file: 'glosario-links.mjs', kind: 'estático' },
   { name: 'i18n-parity', file: 'i18n-parity.mjs', kind: 'estático' },
+  { name: 'hardcoded-text', file: 'hardcoded-text.mjs', kind: 'estático' },
   { name: 'pformat', file: 'pformat.mjs', kind: 'estático' },
   { name: 'diseno', file: 'diseno.mjs', kind: 'estático' },
   { name: 'mapa-placa', file: 'mapa-placa.mjs', kind: 'estático' },

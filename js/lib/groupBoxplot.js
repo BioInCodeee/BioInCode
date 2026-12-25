@@ -8,6 +8,7 @@
 import { kruskalWallis, quartiles, oneWayAnova, gaussianKDE } from './stats.js';
 import { mannWhitneyU, studentT, welchT, dunnTest } from './pairwiseStats.js';
 import { svgEl } from './dom.js';
+import { tIn } from './i18n.js';
 import { showTooltip, hideTooltip } from './tooltip.js';
 import { drawSignificanceBrackets, countBracketRows } from './statAnnotations.js';
 import { getStatsOptions, getFigureOptions } from './chartEditor.js';
@@ -28,17 +29,10 @@ export function mulberry32(a) {
   };
 }
 
-/** Etiqueta localizada (es/en, resto cae a es — mismo criterio que el resto
- *  de la app) de una posición predefinida de leyenda (Paso 4/G6). Este
- *  archivo no importa js/lib/i18n.js (es una librería de dibujo compartida,
- *  no un módulo de página), así que las 3 palabras que hacen falta viven
- *  aquí mismo en vez de forzar una dependencia nueva para tan poco texto. */
+/** Etiqueta (idioma `lang`) de una posición predefinida de la leyenda. */
 export function legendPositionLabel(id, lang) {
-  const dict = {
-    es: { bottom: 'Abajo', top: 'Arriba', right: 'Derecha' },
-    en: { bottom: 'Bottom', top: 'Top', right: 'Right' },
-  };
-  return (dict[lang] || dict.es)[id] || id;
+  const key = { bottom: 'legendBottom', top: 'legendTop', right: 'legendRight' }[id];
+  return key ? tIn(lang, 'chartEditor.' + key) : id;
 }
 
 /** Comparaciones por pares -- qué test usar lo decide `recommendTest()`

@@ -261,29 +261,3 @@ export const DEFAULT_FAPROTAX = {
   ]
 };
 
-export const FUNCTION_NAMES = {
-  nitrification: { es: 'Nitrificación', en: 'Nitrification' },
-  aerobic_ammonia_oxidation: { es: 'Oxidación aerobia de amonio', en: 'Aerobic ammonia oxidation' },
-  nitrite_oxidation: { es: 'Oxidación de nitrito', en: 'Nitrite oxidation' },
-  nitrogen_fixation: { es: 'Fijación biológica de nitrógeno', en: 'Biological nitrogen fixation' },
-  denitrification: { es: 'Desnitrificación', en: 'Denitrification' },
-  nitrate_reduction: { es: 'Reducción de nitrato', en: 'Nitrate reduction' },
-  sulfate_respiration: { es: 'Respiración de sulfato', en: 'Sulfate respiration' },
-  sulfur_oxidation: { es: 'Oxidación de compuestos de azufre', en: 'Sulfur compound oxidation' },
-  methanogenesis: { es: 'Metanogénesis', en: 'Methanogenesis' },
-  methanotrophy: { es: 'Metanotrofia / Oxidación de metano', en: 'Methanotrophy / Methane oxidation' },
-  fermentation: { es: 'Fermentación', en: 'Fermentation' },
-  cellulolysis: { es: 'Degradación de celulosa (Celulolisis)', en: 'Cellulolysis' },
-  chitinolysis: { es: 'Degradación de quitina (Quitinolisis)', en: 'Chitinolysis' },
-  hydrocarbon_degradation: { es: 'Degradación de hidrocarburos', en: 'Hydrocarbon degradation' },
-  aromatic_hydrocarbon_degradation: { es: 'Degradación de hidrocarburos aromáticos', en: 'Aromatic hydrocarbon degradation' },
-  human_pathogens: { es: 'Potenciales patógenos humanos', en: 'Potential human pathogens' },
-  intracellular_parasites: { es: 'Parásitos intracelulares', en: 'Intracellular parasites' },
-  predatory_or_exoparasitic: { es: 'Bacterias depredadoras o exoparásitas', en: 'Predatory or exoparasitic bacteria' },
-  chemoheterotrophy: { es: 'Quimioheterotrofia', en: 'Chemoheterotrophy' },
-  phototrophy: { es: 'Fototrofia / Fotosíntesis', en: 'Phototrophy / Photosynthesis' },
-  iron_respiration: { es: 'Respiración / Reducción de hierro', en: 'Iron respiration / reduction' },
-  manganese_oxidation: { es: 'Oxidación de manganeso', en: 'Manganese oxidation' },
-  Sin_funcion_asignada: { es: 'Sin función asignada', en: 'Unassigned function' }
-};
-

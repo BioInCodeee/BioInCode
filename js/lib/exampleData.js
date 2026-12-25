@@ -127,7 +127,7 @@ export function loadExampleCommunityData() {
   const fileId = registerFile(
     'ejemplo_comunidad.bioincode',
     0,
-    'Datos sintéticos generados en el navegador (metadatos + barplot + alfa + beta), para probar los módulos sin subir nada.'
+    t('example.noteCommunity')
   );
 
   setSlot('metadata', {
@@ -185,7 +185,7 @@ export function loadExampleDifferentialAbundance() {
     padj = Math.min(padj, 0.98);
     return { taxon: name, log2FoldChange: lfc, padj: Number(padj.toPrecision(3)) };
   });
-  const fileId = registerFile('ejemplo_abundancia_diferencial.csv', 0, 'Tabla sintética estilo DESeq2, generada en el navegador.');
+  const fileId = registerFile('ejemplo_abundancia_diferencial.csv', 0, t('example.noteDiff'));
   setSlot('differentialAbundance', {
     sourceFileId: fileId,
     headers: ['taxon', 'log2FoldChange', 'padj'],
@@ -220,7 +220,7 @@ export function loadExampleFunctionalDifferential() {
     padj = Math.min(padj, 0.98);
     return { KO: ko, log2FoldChange: lfc, padj: Number(padj.toPrecision(3)) };
   });
-  const fileId = registerFile('ejemplo_abundancia_diferencial_KO.csv', 0, 'Tabla sintética estilo DESeq2 por KO, generada en el navegador.');
+  const fileId = registerFile('ejemplo_abundancia_diferencial_KO.csv', 0, t('example.noteDiffKo'));
   setSlot('differentialAbundance', {
     sourceFileId: fileId,
     headers: ['KO', 'log2FoldChange', 'padj'],
@@ -244,19 +244,18 @@ export async function ingestExampleFile(relPath, note) {
   const url = EXAMPLE_BASE + relPath;
   const resp = await fetch(url);
   if (!resp.ok) {
-    throw new Error('No se ha podido descargar "' + relPath + '" (' + resp.status + '). ' +
-      '¿Estás sirviendo la carpeta datos-ejemplo/ junto a la app?');
+    throw new Error(t('example.downloadFailed', { path: relPath, status: resp.status }));
   }
   const blob = await resp.blob();
   const filename = relPath.split('/').pop();
   const file = new File([blob], filename, { type: blob.type });
-  const fileId = registerFile(filename, blob.size, note || ('Ejemplo real: ' + relPath));
+  const fileId = registerFile(filename, blob.size, note || t('example.real', { name: relPath }));
   await trackHash(fileId, file);
   const { results, warnings } = await ingestFile(file);
   const labels = results.map((r) => routeResultToState(fileId, r));
   const fileEntry = state.files.find((f) => f.id === fileId);
   if (fileEntry) {
-    fileEntry.note = labels.length ? labels.join(' · ') : ('sin clasificar: ' + warnings.join('; '));
+    fileEntry.note = labels.length ? labels.join(' · ') : t('example.unclassified', { reason: warnings.join('; ') });
   }
   return { fileId, results, warnings };
 }
@@ -280,21 +279,21 @@ async function ingestMany(specs) {
 /** Metadatos + taxonomía + barplot (género) + conteos (género) + alfa (Shannon, Observed) + beta (Bray-Curtis). */
 export function loadRealCommunityData() {
   return ingestMany([
-    ['metadatos/sample-metadata.tsv', 'Ejemplo real: metadatos (42 muestras, 14 grupos)'],
-    ['taxonomia/taxonomy.tsv', 'Ejemplo real: taxonomía SILVA (recorte de 2.500 ASVs, hasta género)'],
-    ['barplot/genero_abundancia_relativa_TOP14.csv', 'Ejemplo real: abundancia relativa por género (TOP14 + Others)'],
-    ['venn/genero_conteos_absolutos.csv', 'Ejemplo real: conteos absolutos por género (para Simpson, Chao1 y los estimadores por grupo)'],
-    ['diversidad-alfa/shannon.tsv', 'Ejemplo real: Shannon por muestra'],
-    ['diversidad-alfa/observed_features.tsv', 'Ejemplo real: riqueza (Observed Features) por muestra'],
-    ['diversidad-beta/bray_curtis.qza', 'Ejemplo real: matriz Bray-Curtis (.qza, se abre en el navegador)'],
-    ['pcoa/bray_curtis_ordination.txt', 'Ejemplo real: PCoA Bray-Curtis (ordination.txt de scikit-bio)'],
+    ['metadatos/sample-metadata.tsv', t('example.metadata')],
+    ['taxonomia/taxonomy.tsv', t('example.taxonomy')],
+    ['barplot/genero_abundancia_relativa_TOP14.csv', t('example.relAbundance')],
+    ['venn/genero_conteos_absolutos.csv', t('example.absCounts')],
+    ['diversidad-alfa/shannon.tsv', t('example.shannon')],
+    ['diversidad-alfa/observed_features.tsv', t('example.observed')],
+    ['diversidad-beta/bray_curtis.qza', t('example.brayCurtis')],
+    ['pcoa/bray_curtis_ordination.txt', t('example.pcoaSkbio')],
   ]);
 }
 
 /** Una tabla DESeq2 real (por defecto Grupo D vs Control). */
 export function loadRealDifferentialAbundance(which) {
   const file = which || 'DESeq2_D_vs_Control.csv';
-  return ingestMany([['abundancia-diferencial/' + file, 'Ejemplo real: DESeq2 ' + file.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' ')]]);
+  return ingestMany([['abundancia-diferencial/' + file, t('example.deseq2', { name: file.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' ') })]]);
 }
 
 /** Las 3 tablas DESeq2 reales, cargadas en la vista "Comparar varias"
@@ -315,14 +314,14 @@ export async function loadRealDiffComparisons() {
  *  comparación (vista "Comparar varias"). */
 async function addDiffComparisonFromExample(relPath) {
   const resp = await fetch(EXAMPLE_BASE + relPath);
-  if (!resp.ok) throw new Error('No se ha podido descargar "' + relPath + '" (' + resp.status + ').');
+  if (!resp.ok) throw new Error(t('example.downloadFailed', { path: relPath, status: resp.status }));
   const blob = await resp.blob();
   const filename = relPath.split('/').pop();
   const file = new File([blob], filename, { type: blob.type });
   const { results, warnings } = await ingestFile(file);
   const da = results.find((r) => r.kind === 'differentialAbundance');
-  if (!da) throw new Error('"' + filename + '" no se reconoce como tabla de abundancia diferencial.');
-  const fileId = registerFile(filename, blob.size, 'Ejemplo real: comparación ' + filename.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' '));
+  if (!da) throw new Error(t('differential.cmpNotRecognised', { name: filename }));
+  const fileId = registerFile(filename, blob.size, t('example.comparison', { name: filename.replace(/^DESeq2_|\.csv$/g, '').replace(/_/g, ' ') }));
   await trackHash(fileId, file);
   addDiffComparison({
     label: comparisonLabelFromName(filename) || filename,
@@ -344,25 +343,25 @@ function comparisonLabelFromName(fileName) {
 /** Lista de KOs por módulo funcional + abundancia de KOs por muestra (PICRUSt2, gzip). */
 export function loadRealFunctional() {
   return ingestMany([
-    ['funcional-picrust2/KOlist.csv', 'Ejemplo real: 53 KOs curados por módulo funcional'],
-    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', 'Ejemplo real: abundancia de KOs por muestra (PICRUSt2, .tsv.gz)'],
+    ['funcional-picrust2/KOlist.csv', t('example.koList')],
+    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', t('example.koAbundance')],
   ]);
 }
 
 /** Lo mismo que loadRealFunctional() + los metadatos (para el módulo de índices funcionales). */
 export function loadRealFunctionalWithMeta() {
   return ingestMany([
-    ['metadatos/sample-metadata.tsv', 'Ejemplo real: metadatos (42 muestras, 14 grupos)'],
-    ['funcional-picrust2/KOlist.csv', 'Ejemplo real: 53 KOs curados por módulo funcional'],
-    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', 'Ejemplo real: abundancia de KOs por muestra (PICRUSt2, .tsv.gz)'],
+    ['metadatos/sample-metadata.tsv', t('example.metadata')],
+    ['funcional-picrust2/KOlist.csv', t('example.koList')],
+    ['funcional-picrust2/KO_pred_metagenome_unstrat.tsv.gz', t('example.koAbundance')],
   ]);
 }
 
 /** Tabla de conteos absolutos por género (taxón × muestra) — para Venn/UpSet. */
 export function loadRealCounts() {
   return ingestMany([
-    ['venn/genero_conteos_absolutos.csv', 'Ejemplo real: conteos absolutos por género (taxón × muestra)'],
-    ['metadatos/sample-metadata.tsv', 'Ejemplo real: metadatos (42 muestras, 14 grupos)'],
+    ['venn/genero_conteos_absolutos.csv', t('example.countsTable')],
+    ['metadatos/sample-metadata.tsv', t('example.metadata')],
   ]);
 }
 
@@ -396,7 +395,7 @@ export function loadExampleCounts() {
     return row;
   });
 
-  const fileId = registerFile('ejemplo_conteos.csv', 0, 'Conteos sintéticos taxón × muestra con 4 grupos e intersecciones a propósito.');
+  const fileId = registerFile('ejemplo_conteos.csv', 0, t('example.noteCounts4'));
   setSlot('taxaCounts', { sourceFileId: fileId, headers, rows, taxonKey: 'taxon' });
   if (!state.metadata) {
     setSlot('metadata', {
@@ -447,7 +446,7 @@ export function loadExampleCounts10Sets() {
     return row;
   });
 
-  const fileId = registerFile('ejemplo_conteos_10_grupos.csv', 0, 'Conteos sintéticos taxón × muestra con 10 grupos (sitios A–J) e intersecciones a propósito.');
+  const fileId = registerFile('ejemplo_conteos_10_grupos.csv', 0, t('example.noteCounts10'));
   setSlot('taxaCounts', { sourceFileId: fileId, headers, rows, taxonKey: 'taxon' });
   // los metadatos sintéticos se sustituyen; unos metadatos reales, no
   if (!state.metadata || state.metadata.synthetic) {
@@ -464,7 +463,7 @@ export function loadExampleCounts10Sets() {
 
 /** Coordenadas PCoA ya calculadas (ordination.txt de scikit-bio). */
 export function loadRealOrdination() {
-  return ingestMany([['pcoa/bray_curtis_ordination.txt', 'Ejemplo real: PCoA Bray-Curtis (ordination.txt)']]);
+  return ingestMany([['pcoa/bray_curtis_ordination.txt', t('example.pcoa')]]);
 }
 
 // ---- recuento microbiano (SINTÉTICO: cifras y nombres 100% inventados,
@@ -475,7 +474,7 @@ export function loadRealOrdination() {
  *  aviso de valores descartados. */
 export function loadExampleMicrobialCountsPlate() {
   return ingestMany([
-    ['recuentos/recuento_placa_ejemplo.csv', 'Ejemplo sintético: recuento en placa (UFC/mL, réplicas en filas)'],
+    ['recuentos/recuento_placa_ejemplo.csv', t('example.plateCount')],
   ]);
 }
 
@@ -483,15 +482,15 @@ export function loadExampleMicrobialCountsPlate() {
  *  "laboratorio"). A un grupo le falta una réplica (tubo perdido). */
 export function loadExampleMicrobialCountsMPN() {
   return ingestMany([
-    ['recuentos/recuento_nmp_ejemplo.csv', 'Ejemplo sintético: recuento por NMP (NMP/mL, réplicas en filas)'],
+    ['recuentos/recuento_nmp_ejemplo.csv', t('example.mpnCount')],
   ]);
 }
 
 /** Par de FASTQ 16S reales (submuestra anonimizada, R1 + R2) para el módulo de QC. */
 export function loadRealSequenceQC() {
   return ingestMany([
-    ['qc/muestra_ejemplo_R1.fastq.gz', 'Ejemplo real: FASTQ 16S R1 (submuestra anonimizada)'],
-    ['qc/muestra_ejemplo_R2.fastq.gz', 'Ejemplo real: FASTQ 16S R2 (submuestra anonimizada)'],
+    ['qc/muestra_ejemplo_R1.fastq.gz', t('example.fastqR1')],
+    ['qc/muestra_ejemplo_R2.fastq.gz', t('example.fastqR2')],
   ]);
 }
 
@@ -512,21 +511,21 @@ export function mountExampleButtons(hostEl, { synthetic, real, realLabel, synthe
     const b = document.createElement('button');
     b.type = 'button';
     b.className = primary ? 'ql-btn ql-btn-primary' : 'ql-btn';
-    b.textContent = realLabel || 'Cargar ejemplo real (estudio de microbioma 16S)';
+    b.textContent = realLabel || t('common.loadRealExample');
     b.addEventListener('click', async () => {
       b.disabled = true;
       const prev = b.textContent;
-      b.textContent = 'Descargando y procesando…';
+      b.textContent = t('common.loadingProcessing');
       msg.textContent = '';
       try {
         const warnings = await real();
         if (Array.isArray(warnings) && warnings.length) {
-          msg.textContent = 'Cargado, con avisos: ' + warnings.join(' · ');
+          msg.textContent = t('example.loadedWithWarnings', { list: warnings.join(' · ') });
         }
       } catch (e) {
         b.disabled = false;
         b.textContent = prev;
-        msg.textContent = 'No se pudo cargar el ejemplo real: ' + (e && e.message ? e.message : e);
+        msg.textContent = t('example.loadFailed', { reason: e && e.message ? e.message : e });
       }
     });
     row.appendChild(b);
@@ -536,7 +535,7 @@ export function mountExampleButtons(hostEl, { synthetic, real, realLabel, synthe
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ql-btn';
-    b.textContent = syntheticLabel || 'Cargar ejemplo sintético (rápido)';
+    b.textContent = syntheticLabel || t('common.loadSyntheticExample');
     b.addEventListener('click', () => { try { synthetic(); } catch (e) { msg.textContent = String(e && e.message || e); } });
     row.appendChild(b);
   }

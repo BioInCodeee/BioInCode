@@ -33,7 +33,7 @@ const FORMATS = Object.keys(PLATE_FORMATS).map(Number).sort((a, b) => a - b);
 // ---------------------------------------------------------------- estado ---
 
 function defaultState() {
-  return { format: 96, map: {}, series: { prefix: 'Muestra ', start: 1, direction: 'row' } };
+  return { format: 96, map: {}, series: { prefix: t('common.sample') + ' ', start: 1, direction: 'row' } };
 }
 
 function load() {
@@ -44,7 +44,7 @@ function load() {
         format: Number(raw.format),
         map: (raw.map && typeof raw.map === 'object') ? raw.map : {},
         series: {
-          prefix: String(raw.series?.prefix ?? 'Muestra '),
+          prefix: String(raw.series?.prefix ?? t('common.sample') + ' '),
           start: Number.isFinite(+raw.series?.start) ? +raw.series.start : 1,
           direction: raw.series?.direction === 'column' ? 'column' : 'row',
         },

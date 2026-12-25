@@ -4,21 +4,7 @@
 // mismo con cada tipo de archivo.
 
 import { state, setSlot, addAlphaMetric, addBetaMetric, addTaxaBarplotLevel, addSequenceQC, addMicrobialCountSeries } from '../state.js';
-
-export const KIND_LABELS = {
-  metadata: 'Metadatos',
-  taxonomy: 'Taxonomía',
-  taxaBarplotLevel: 'Barplot taxonómico',
-  taxaCounts: 'Conteos taxón × muestra',
-  microbialCounts: 'Recuento microbiano (placa / NMP)',
-  alphaDiversity: 'Diversidad alfa',
-  betaDiversity: 'Diversidad beta',
-  differentialAbundance: 'Abundancia diferencial',
-  functionalKO: 'Abundancia funcional (KOs PICRUSt2)',
-  functionalCategories: 'Módulos funcionales (lista de KOs)',
-  ordination: 'Ordenación PCoA',
-  sequenceQC: 'Control de calidad FASTQ',
-};
+import { t } from './i18n.js';
 
 let autoLevelSeq = 0;
 
@@ -30,11 +16,11 @@ export function routeResultToState(fileId, result) {
   switch (result.kind) {
     case 'metadata':
       setSlot('metadata', { sourceFileId: fileId, headers: result.headers, rows: result.rows, sampleIdKey: result.sampleIdKey });
-      return 'Metadatos (' + result.rows.length + ' muestras)';
+      return t('load.metadata', { n: result.rows.length });
 
     case 'taxonomy':
       setSlot('taxonomy', { sourceFileId: fileId, headers: result.headers, rows: result.rows });
-      return 'Taxonomía (' + result.rows.length + ' features)';
+      return t('load.taxonomy', { n: result.rows.length });
 
     case 'taxaBarplotLevel': {
       const level = result.level != null ? result.level : ('auto-' + (++autoLevelSeq));
@@ -54,37 +40,37 @@ export function routeResultToState(fileId, result) {
         });
         setSlot('metadata', { sourceFileId: fileId, headers: ['sample-id', result.groupColumn], rows, sampleIdKey: 'sample-id', synthetic: true });
       }
-      return 'Barplot taxonómico: nivel ' + level + ' (' + result.rows.length + ' muestras)';
+      return t('load.barplot', { level, n: result.rows.length });
     }
 
     case 'alphaDiversity':
       addAlphaMetric(result.metricName, fileId, result.values);
-      return 'Diversidad alfa: ' + result.metricName + ' (' + Object.keys(result.values).length + ' muestras)';
+      return t('load.alpha', { name: result.metricName, n: Object.keys(result.values).length });
 
     case 'betaDiversity':
       addBetaMetric(result.metricName, fileId, result.sampleIds, result.matrix);
-      return 'Diversidad beta: ' + result.metricName + ' (' + result.sampleIds.length + ' muestras)';
+      return t('load.beta', { name: result.metricName, n: result.sampleIds.length });
 
     case 'differentialAbundance': {
       const et = result.entityType || 'taxon';
       setSlot('differentialAbundance', { sourceFileId: fileId, headers: result.headers, rows: result.rows, mapping: result.mapping, entityType: et });
-      return 'Abundancia diferencial: ' + result.rows.length + (et === 'ko' ? ' KOs' : ' taxones');
+      return t(et === 'ko' ? 'load.diffKo' : 'load.diffTaxa', { n: result.rows.length });
     }
 
     case 'taxaCounts':
       setSlot('taxaCounts', { sourceFileId: fileId, headers: result.headers, rows: result.rows, taxonKey: result.taxonKey });
-      return 'Conteos taxón × muestra (' + result.rows.length + ' taxones × ' + (result.headers.length - 1) + ' muestras)';
+      return t('load.counts', { taxa: result.rows.length, n: result.headers.length - 1 });
 
     case 'microbialCounts': {
       // una serie por columna de valor (varios organismos en la misma tabla)
       const fileEntry = state.files.find((f) => f.id === fileId);
-      const fbase = (fileEntry && fileEntry.name ? fileEntry.name : 'recuento').replace(/\.[^.]+$/, '');
+      const fbase = (fileEntry && fileEntry.name ? fileEntry.name : t('load.countName')).replace(/\.[^.]+$/, '');
       const cols = (result.valueCols && result.valueCols.length) ? result.valueCols : [result.valueCol];
       const generic = /^(valor|value|count|counts|recuento|log|log10|dato|resultado)$/i;
       cols.forEach((vc, k) => {
         const rawLabel = String(result.headers[vc] || '').trim();
         const label = (!rawLabel || generic.test(rawLabel.replace(/[^a-z0-9]/gi, '')))
-          ? (cols.length > 1 ? fbase + ' - ' + (rawLabel || ('serie ' + (k + 1))) : fbase)
+          ? (cols.length > 1 ? fbase + ' - ' + (rawLabel || t('load.seriesN', { n: k + 1 })) : fbase)
           : rawLabel;
         addMicrobialCountSeries({
           label,
@@ -99,28 +85,27 @@ export function routeResultToState(fileId, result) {
           },
         });
       });
-      return 'Recuento microbiano: ' + cols.length + (cols.length === 1 ? ' organismo' : ' organismos') +
-        ' × ' + result.rows.length + ' filas';
+      return t(cols.length === 1 ? 'load.microbialOne' : 'load.microbialMany', { n: cols.length, rows: result.rows.length });
     }
 
     case 'functionalKO':
       setSlot('functionalKO', { sourceFileId: fileId, headers: result.headers, rows: result.rows, koKey: result.koKey });
-      return 'Abundancia funcional: ' + (result.rows.length) + ' KOs × ' + (result.headers.length - 1) + ' muestras';
+      return t('load.functionalKO', { kos: result.rows.length, n: result.headers.length - 1 });
 
     case 'functionalCategories':
       setSlot('functionalCategories', { sourceFileId: fileId, headers: result.headers, rows: result.rows, mapping: result.mapping });
-      return 'Módulos funcionales: ' + result.rows.length + ' KOs categorizados';
+      return t('load.functionalCategories', { n: result.rows.length });
 
     case 'sequenceQC':
       addSequenceQC({ sourceFileId: fileId, name: result.name, file: result.file, report: null });
-      return 'FASTQ para control de calidad: ' + result.name;
+      return t('load.fastq', { name: result.name });
 
     case 'ordination':
       setSlot('ordination', {
         sourceFileId: fileId, metricName: result.metricName, sampleIds: result.sampleIds,
         coords: result.coords, proportionExplained: result.proportionExplained, eigvals: result.eigvals,
       });
-      return 'Ordenación PCoA: ' + result.metricName + ' (' + result.sampleIds.length + ' muestras)';
+      return t('load.ordination', { name: result.metricName, n: result.sampleIds.length });
 
     default:
       return result.kind;

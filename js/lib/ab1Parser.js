@@ -88,11 +88,11 @@ function decodeFloat(view, entry) {
  */
 export function parseAb1(buffer) {
   if (!buffer || buffer.byteLength < 34) {
-    throw new Error(t('sanger.errBadAb1') || 'El archivo .ab1 está dañado o es demasiado corto para contener una cabecera ABIF válida.');
+    throw new Error(t('sanger.errBadAb1'));
   }
   const view = new DataView(buffer);
   if (decodeAscii(view, 0, 4) !== 'ABIF') {
-    throw new Error('No es un archivo .ab1 (ABIF) válido: falta la cabecera "ABIF".');
+    throw new Error(t('sanger.errNotAb1'));
   }
   const root = readDirEntry(view, 6);
   const dirOff = view.getInt32(root.dataField);
@@ -105,7 +105,7 @@ export function parseAb1(buffer) {
   const get = (key) => tags.get(key);
 
   const pbasEntry = get('PBAS2') || get('PBAS1');
-  if (!pbasEntry) throw new Error('El .ab1 no contiene la secuencia llamada (tag PBAS).');
+  if (!pbasEntry) throw new Error(t('sanger.errNoPbas'));
   const sequence = decodeCharArray(view, pbasEntry).toUpperCase();
 
   const pconEntry = get('PCON2') || get('PCON1');

@@ -34,8 +34,8 @@ const STORE_KEY = 'bioincode.diseno';
 function defaultState() {
   return {
     factors: [
-      { name: 'Tratamiento', levels: 'Control, T1, T2' },
-      { name: 'Tiempo', levels: 'Inicial, Final' },
+      { name: t('diseno.defFactor1'), levels: 'Control, T1, T2' },
+      { name: t('diseno.defFactor2'), levels: t('diseno.defLevels2') },
     ],
     bio: 3,
     tech: 1,

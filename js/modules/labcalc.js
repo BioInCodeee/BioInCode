@@ -27,18 +27,6 @@ export const ATOMIC_WEIGHTS = {
   Tl: 204.38, Pb: 207.2, Bi: 208.98, U: 238.03,
 };
 
-export const ELEMENT_NAMES = {
-  H: 'Hidrógeno / Hydrogen', C: 'Carbono / Carbon', N: 'Nitrógeno / Nitrogen',
-  O: 'Oxígeno / Oxygen', Na: 'Sodio / Sodium', Mg: 'Magnesio / Magnesium',
-  P: 'Fósforo / Phosphorus', S: 'Azufre / Sulfur', Cl: 'Cloro / Chlorine',
-  K: 'Potasio / Potassium', Ca: 'Calcio / Calcium', Fe: 'Hierro / Iron',
-  Cu: 'Cobre / Copper', Zn: 'Cinc / Zinc', Mn: 'Manganeso / Manganese',
-  Co: 'Cobalto / Cobalt', Ni: 'Níquel / Nickel', I: 'Yodo / Iodine',
-  Br: 'Bromo / Bromine', F: 'Flúor / Fluorine', Al: 'Aluminio / Aluminium',
-  Si: 'Silicio / Silicon', Ag: 'Plata / Silver', Ba: 'Bario / Barium',
-  Pb: 'Plomo / Lead', Li: 'Litio / Lithium',
-};
-
 // Factores de conversión a SI base
 export const MASS_UNITS = { g: 1, mg: 1e-3, 'µg': 1e-6, ug: 1e-6, ng: 1e-9 };
 export const VOL_UNITS = { L: 1, mL: 1e-3, 'µL': 1e-6, uL: 1e-6 };
@@ -57,11 +45,11 @@ export const CONC_UNITS = {
  */
 export function parseChemicalFormula(formula) {
   if (!formula || typeof formula !== 'string') {
-    return { ok: false, error: 'La fórmula debe ser una cadena no vacía.' };
+    return { ok: false, error: t('calc.errFormulaType') };
   }
   const clean = formula.trim().replace(/\s+/g, '');
   if (!clean) {
-    return { ok: false, error: 'Introduce una fórmula química.' };
+    return { ok: false, error: t('calc.errFormulaEmpty') };
   }
 
   // Separar hidratos por ·, * o punto entre grupos químicos
@@ -77,12 +65,12 @@ export function parseChemicalFormula(formula) {
       coeff = parseInt(m[1], 10);
       body = m[2];
     } else if (m && !m[2]) {
-      return { ok: false, error: `Segmento inválido: ${rawPart}` };
+      return { ok: false, error: t('calc.errSegment', { x: rawPart }) };
     }
 
     const tokens = body.match(/([A-Z][a-z]?|\d+|[()[\]])/g);
     if (!tokens || tokens.join('') !== body) {
-      return { ok: false, error: `Caracteres no reconocidos en la fórmula: ${rawPart}` };
+      return { ok: false, error: t('calc.errChars', { x: rawPart }) };
     }
 
     const stack = [{}];
@@ -94,7 +82,7 @@ export function parseChemicalFormula(formula) {
         i++;
       } else if (tok === ')' || tok === ']') {
         if (stack.length <= 1) {
-          return { ok: false, error: `Paréntesis o corchete de cierre desbalanceado en: ${rawPart}` };
+          return { ok: false, error: t('calc.errCloseBracket', { x: rawPart }) };
         }
         i++;
         let mult = 1;
@@ -109,7 +97,7 @@ export function parseChemicalFormula(formula) {
         }
       } else if (/^[A-Z][a-z]?$/.test(tok)) {
         if (!ATOMIC_WEIGHTS[tok]) {
-          return { ok: false, error: `Elemento químico desconocido o no soportado: "${tok}"` };
+          return { ok: false, error: t('calc.errElement', { x: tok }) };
         }
         i++;
         let count = 1;
@@ -120,12 +108,12 @@ export function parseChemicalFormula(formula) {
         const target = stack[stack.length - 1];
         target[tok] = (target[tok] || 0) + count;
       } else {
-        return { ok: false, error: `Sintaxis inesperada cerca de: ${tok}` };
+        return { ok: false, error: t('calc.errSyntax', { x: tok }) };
       }
     }
 
     if (stack.length !== 1) {
-      return { ok: false, error: `Paréntesis o corchete de apertura sin cerrar en: ${rawPart}` };
+      return { ok: false, error: t('calc.errOpenBracket', { x: rawPart }) };
     }
 
     for (const [el, cnt] of Object.entries(stack[0])) {
@@ -140,7 +128,7 @@ export function parseChemicalFormula(formula) {
     mw += weight;
     elements.push({
       symbol,
-      name: ELEMENT_NAMES[symbol] || symbol,
+      name: t('calc.el_' + symbol),
       count,
       atomicWeight: ATOMIC_WEIGHTS[symbol],
       weight,
@@ -170,7 +158,7 @@ export function parseChemicalFormula(formula) {
 export function calcNucleicAcidMW(type, length) {
   const len = parseInt(length, 10);
   if (!Number.isFinite(len) || len <= 0) {
-    return { ok: false, error: 'Introduce una longitud en bases o nucleótidos mayor a 0.' };
+    return { ok: false, error: t('calc.errNaLength') };
   }
 
   let mw = 0;
@@ -189,7 +177,7 @@ export function calcNucleicAcidMW(type, length) {
       formulaStr = `(${len} nt × 320.5) + 159.0`;
       break;
     default:
-      return { ok: false, error: `Tipo de ácido nucleico desconocido: ${type}` };
+      return { ok: false, error: t('calc.errNaType', { x: type }) };
   }
 
   return {
@@ -367,13 +355,13 @@ export function fmtLabNumber(val, decimals = 4) {
  */
 export function getDefaultMasterMixReagents() {
   return [
-    { id: 'h2o', name: t('calc.mmDefaultH2O') || 'H2O PCR-grade', unitVol: 11.0, inMix: true },
-    { id: 'buffer', name: t('calc.mmDefaultBuffer') || 'Tampón PCR (10X)', unitVol: 2.5, inMix: true },
-    { id: 'dntps', name: t('calc.mmDefaultDNTPs') || 'dNTPs (10 mM)', unitVol: 0.5, inMix: true },
-    { id: 'fwd', name: t('calc.mmDefaultFwd') || 'Cebador Forward (10 µM)', unitVol: 0.4, inMix: true },
-    { id: 'rev', name: t('calc.mmDefaultRev') || 'Cebador Reverse (10 µM)', unitVol: 0.4, inMix: true },
-    { id: 'taq', name: t('calc.mmDefaultTaq') || 'Taq Polimerasa (5 U/µL)', unitVol: 0.2, inMix: true },
-    { id: 'template', name: t('calc.mmDefaultTemplate') || 'Molde de ADN', unitVol: 5.0, inMix: false },
+    { id: 'h2o', name: t('calc.mmDefaultH2O'), unitVol: 11.0, inMix: true },
+    { id: 'buffer', name: t('calc.mmDefaultBuffer'), unitVol: 2.5, inMix: true },
+    { id: 'dntps', name: t('calc.mmDefaultDNTPs'), unitVol: 0.5, inMix: true },
+    { id: 'fwd', name: t('calc.mmDefaultFwd'), unitVol: 0.4, inMix: true },
+    { id: 'rev', name: t('calc.mmDefaultRev'), unitVol: 0.4, inMix: true },
+    { id: 'taq', name: t('calc.mmDefaultTaq'), unitVol: 0.2, inMix: true },
+    { id: 'template', name: t('calc.mmDefaultTemplate'), unitVol: 5.0, inMix: false },
   ];
 }
 
@@ -583,17 +571,17 @@ export function computeCommercialMix(commercial) {
   const volPrimer = primerStock > 0 ? Math.round(((primerFinal * vf) / primerStock) * 10000) / 10000 : 0;
 
   const withoutWater = [
-    { id: 'mix', name: c.mixName || t('calc.mmComMixRowName', { x: fmtLabNumber(mixX, 2) }) || `Master Mix comercial (${fmtLabNumber(mixX, 2)}X)`, unitVol: volMix, inMix: true },
-    { id: 'primerFwd', name: t('calc.mmDefaultFwd') || 'Cebador Forward', unitVol: volPrimer, inMix: true },
-    { id: 'primerRev', name: t('calc.mmDefaultRev') || 'Cebador Reverse', unitVol: volPrimer, inMix: true },
+    { id: 'mix', name: c.mixName || t('calc.mmComMixRowName', { x: fmtLabNumber(mixX, 2) }), unitVol: volMix, inMix: true },
+    { id: 'primerFwd', name: t('calc.mmDefaultFwd'), unitVol: volPrimer, inMix: true },
+    { id: 'primerRev', name: t('calc.mmDefaultRev'), unitVol: volPrimer, inMix: true },
     ...extras.map((e) => ({
       id: e.id,
       name: e.name,
       unitVol: Math.max(0, parseFloat(e.unitVol) || 0),
       inMix: e.inMix !== false,
     })),
-    { id: 'h2o', name: t('calc.mmDefaultH2O') || 'H2O PCR-grade', unitVol: 0, inMix: true },
-    { id: 'template', name: t('calc.mmDefaultTemplate') || 'Molde de ADN', unitVol: templateVol, inMix: false },
+    { id: 'h2o', name: t('calc.mmDefaultH2O'), unitVol: 0, inMix: true },
+    { id: 'template', name: t('calc.mmDefaultTemplate'), unitVol: templateVol, inMix: false },
   ];
 
   const { reagents, water, overflow } = balanceWaterToVolume(withoutWater, vf, 'h2o');
@@ -962,11 +950,11 @@ export function render(container) {
             <table class="ql-calc-table">
               <thead>
                 <tr>
-                  <th>Símbolo</th>
-                  <th>Elemento</th>
-                  <th style="text-align:right;">Átomos</th>
-                  <th style="text-align:right;">Masa (g/mol)</th>
-                  <th style="text-align:right;">% Masa</th>
+                  <th>${t('calc.colSymbol')}</th>
+                  <th>${t('calc.colElement')}</th>
+                  <th style="text-align:right;">${t('calc.colAtoms')}</th>
+                  <th style="text-align:right;">${t('calc.colMass')}</th>
+                  <th style="text-align:right;">${t('calc.colMassPct')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1244,8 +1232,8 @@ export function render(container) {
           <div class="ql-calc-callout">
             <div class="ql-calc-callout-title">${t('calc.formulaExpl')}</div>
             <div class="ql-calc-callout-desc">
-              Despeje: <strong>${res.formulaDesc}</strong> &rarr;
-              Resultado: <strong>${formattedVal} ${res.unit}</strong>
+              ${t('calc.solvedFrom')}: <strong>${res.formulaDesc}</strong> &rarr;
+              ${t('calc.result')}: <strong>${formattedVal} ${res.unit}</strong>
             </div>
           </div>
         `;
@@ -1465,7 +1453,7 @@ export function render(container) {
         if (!res.isValidDilution) {
           summaryEl.innerHTML = `
             <div class="ql-calc-alert ql-calc-alert-error">
-              <strong>Error de dilución:</strong> ${t('calc.dilError')}
+              <strong>${t('calc.dilErrorTitle')}</strong> ${t('calc.dilError')}
             </div>
           `;
         } else {
@@ -1759,7 +1747,7 @@ export function render(container) {
       const calcRes = calculateMasterMix(s.masterMix.reagents, rxnsVal, excessVal);
 
       // Badge informativa de reacciones efectivas
-      badgeEffective.innerHTML = `Factor pipeteo: <strong>${calcRes.numReactions}</strong> + ${calcRes.excessPct}% = <strong>${fmtLabNumber(calcRes.effectiveReactions, 2)}</strong> rxns`;
+      badgeEffective.innerHTML = t('calc.mmEffective', { calc: `<strong>${calcRes.numReactions}</strong> + ${calcRes.excessPct}%`, n: fmtLabNumber(calcRes.effectiveReactions, 2) });
 
       // Tarjetas de estadísticas
       statPerRxn.textContent = `${fmtLabNumber(calcRes.totalPerRxn, 2)} µL`;
@@ -1951,7 +1939,7 @@ export function render(container) {
       const newId = 'reagent_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       s.masterMix.reagents.push({
         id: newId,
-        name: t('calc.mmNewReagentName') || 'Nuevo Reactivo',
+        name: t('calc.mmNewReagentName'),
         unitVol: 1.0,
         inMix: true,
       });
@@ -2303,7 +2291,7 @@ export function render(container) {
       const newId = 'extra_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       cm.extras.push({
         id: newId,
-        name: t('calc.mmNewReagentName') || 'Nuevo reactivo',
+        name: t('calc.mmNewReagentName'),
         unitVol: 0,
         inMix: true,
       });

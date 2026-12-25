@@ -239,7 +239,7 @@ export function render(container) {
     const r = permResult.res;
 
     if (r.error) {
-      card.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(r.error) + '</p>');
+      card.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(t(r.error)) + '</p>');
       container.appendChild(card);
       return;
     }
@@ -450,7 +450,7 @@ export function render(container) {
       };
       const key = ERR[pd.code];
       card.insertAdjacentHTML('beforeend',
-        '<p class="ql-field-help">' + (key ? t(key) : escapeHtml(pd.error)) + '</p>');
+        '<p class="ql-field-help">' + (key ? t(key) : escapeHtml(t(pd.error))) + '</p>');
       container.appendChild(card);
       return;
     }
@@ -734,7 +734,7 @@ export function render(container) {
     try {
       res = rdaMethod === 'cca' ? cca(Y, X, speciesNames, varNames, validSamples) : rda(Y, X, speciesNames, varNames, validSamples);
     } catch (e) {
-      chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(e.message) + '</p>');
+      chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(t(e.message)) + '</p>');
       return;
     }
 

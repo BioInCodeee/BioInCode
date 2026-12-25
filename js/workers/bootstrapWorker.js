@@ -16,7 +16,7 @@ ctx.onmessage = (e) => {
   const { alignedSeqs, replicates, correction, seed } = data.payload || {};
   try {
     if (!Array.isArray(alignedSeqs) || alignedSeqs.length < 3) {
-      throw new TypeError('se necesitan al menos 3 secuencias alineadas para el bootstrap');
+      throw new TypeError('libErr.bootstrapThreeSeqs');
     }
     let lastSent = 0;
     const res = bootstrapSplits(alignedSeqs, {

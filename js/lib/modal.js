@@ -10,6 +10,8 @@
 //   (el llamador monta DOM de verdad en el cuerpo, no un string; lo usa
 //   chartEditor.js para la vista a pantalla completa del editor de gráficos).
 
+import { t } from './i18n.js';
+
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -83,8 +85,8 @@ export function openConfirm(o = {}) {
       b.textContent = label;
       return b;
     };
-    const cancelBtn = mkBtn(o.cancelLabel || 'Cancelar', 'ql-btn');
-    const okBtn = mkBtn(o.confirmLabel || 'Aceptar', 'ql-btn ql-btn-primary' + (o.danger ? ' ql-btn-danger' : ''));
+    const cancelBtn = mkBtn(o.cancelLabel || t('ui.cancel'), 'ql-btn');
+    const okBtn = mkBtn(o.confirmLabel || t('ui.accept'), 'ql-btn ql-btn-primary' + (o.danger ? ' ql-btn-danger' : ''));
     dlg.querySelector('.ql-modal-actions').append(cancelBtn, okBtn);
 
     backdrop.appendChild(dlg);
@@ -141,7 +143,7 @@ export function openPanel(o = {}) {
   h2.id = titleId; h2.className = 'ql-modal-title'; h2.textContent = o.title || '';
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button'; closeBtn.className = 'ql-modal-close';
-  closeBtn.setAttribute('aria-label', o.closeLabel || 'Cerrar');
+  closeBtn.setAttribute('aria-label', o.closeLabel || t('ui.close'));
   closeBtn.innerHTML = '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   head.append(h2, closeBtn);
 

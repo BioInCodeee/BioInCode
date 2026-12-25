@@ -12,7 +12,7 @@
  * @returns {number} NaN si no queda ninguna columna comparable
  */
 export function pDistance(alignedA, alignedB) {
-  if (alignedA.length !== alignedB.length) throw new Error('secuencias alineadas de distinta longitud');
+  if (alignedA.length !== alignedB.length) throw new Error('libErr.seqLengths');
   let diff = 0, compared = 0;
   for (let i = 0; i < alignedA.length; i++) {
     const a = alignedA[i], b = alignedB[i];

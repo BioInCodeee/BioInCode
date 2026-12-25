@@ -113,7 +113,7 @@ export function prepareHelpToggles(root, t) {
     btn.textContent = '?';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', p.id);
-    btn.setAttribute('aria-label', t ? t('shell.showHelp') : 'Mostrar la ayuda de este campo');
+    btn.setAttribute('aria-label', t('shell.showHelp'));
     btn.addEventListener('click', () => {
       const open = p.getAttribute('data-help-open') === '1';
       p.setAttribute('data-help-open', open ? '0' : '1');

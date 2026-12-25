@@ -3,9 +3,9 @@
 // sin dependencias externas.
 
 import { state, subscribe } from '../state.js';
-import { t, getLang } from '../lib/i18n.js';
-import { DEFAULT_FAPROTAX, FAPROTAX_METADATA, FUNCTION_NAMES } from '../lib/faprotax.js';
-import { DEFAULT_PHENOTYPES, PHENOTYPES_METADATA, PHENOTYPE_NAMES } from '../lib/phenotypes.js';
+import { t, tIn, getLang } from '../lib/i18n.js';
+import { DEFAULT_FAPROTAX, FAPROTAX_METADATA } from '../lib/faprotax.js';
+import { DEFAULT_PHENOTYPES, PHENOTYPES_METADATA } from '../lib/phenotypes.js';
 import { groupTaxaByAbundance, OTHER_COLOR } from './taxaBarplot.js';
 import { makeGroupResolver } from '../lib/sampleMatch.js';
 import { loadRealCommunityData, mountExampleButtons } from '../lib/exampleData.js';
@@ -322,7 +322,7 @@ export function parseTaxaMatrix(taxaMatrix, customSampleKey = null) {
 export function mapTaxonomyToFunction(taxaMatrix, databaseJSON, options = {}) {
   const opts = {
     includeUnassigned: true,
-    unassignedLabel: 'Sin función asignada',
+    unassignedLabel: t('inference.unassigned'),
     asPercentage: true,
     normalizeFunctional: true,
     sampleKey: null,
@@ -472,15 +472,9 @@ export function mapTaxonomyToFunction(taxaMatrix, databaseJSON, options = {}) {
  * Traduce el identificador técnico de la función a un nombre legible por el usuario.
  */
 export function formatFunctionName(key, lang = 'es') {
-  if (FUNCTION_NAMES[key]) {
-    return FUNCTION_NAMES[key][lang] || FUNCTION_NAMES[key]['es'] || key;
-  }
-  if (PHENOTYPE_NAMES[key]) {
-    return PHENOTYPE_NAMES[key][lang] || PHENOTYPE_NAMES[key]['es'] || key;
-  }
   const tKey = 'inference.trait_' + key;
-  const translated = t(tKey);
-  if (translated && translated !== tKey) return translated;
+  const translated = tIn(lang, tKey);
+  if (translated !== tKey) return translated;
   return key.replace(/_/g, ' ');
 }
 
@@ -556,9 +550,9 @@ export function render(container) {
     const header = document.createElement('header');
     header.className = 'ql-page-header';
     header.innerHTML =
-      '<p class="ql-eyebrow">' + (isPhenotypes ? (t('inference.eyebrowPhenotypes') || 'RASGOS FENOTÍPICOS Y ECOLÓGICOS') : (t('inference.eyebrow') || 'ANÁLISIS METABÓLICO')) + '</p>' +
-      '<h1 class="ql-page-title">' + (isPhenotypes ? (t('inference.titlePhenotypes') || 'Inferencia Fenotípica y Morfológica') : (t('inference.title') || 'Inferencia Funcional Taxonómica')) + '</h1>' +
-      '<p class="ql-page-sub">' + (isPhenotypes ? (t('inference.subtitlePhenotypes') || 'Predicción de tinción Gram, morfología celular, movilidad, esporulación, temperatura, pH, enzimas y ecología a partir de perfiles 16S/ITS') : (t('inference.subtitle') || 'Predicción estricta de rutas metabólicas y biogeoquímicas a partir de perfiles 16S/ITS')) + '</p>';
+      '<p class="ql-eyebrow">' + (isPhenotypes ? t('inference.eyebrowPhenotypes') : (t('inference.eyebrow'))) + '</p>' +
+      '<h1 class="ql-page-title">' + (isPhenotypes ? t('inference.titlePhenotypes') : (t('inference.title'))) + '</h1>' +
+      '<p class="ql-page-sub">' + (isPhenotypes ? t('inference.subtitlePhenotypes') : (t('inference.subtitle'))) + '</p>';
     container.appendChild(header);
 
     // Aviso Metodológico Permanente (Requisito estricto)
@@ -571,8 +565,8 @@ export function render(container) {
       '<line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' +
       '</svg>' +
       '<div>' +
-      '<strong>' + (t('inference.warningTitle') || 'Nota metodológica:') + '</strong> ' +
-      (t('inference.warningText') || 'La inferencia funcional por 16S/ITS es predictiva. Para confirmación del potencial genómico se requiere secuenciación Shotgun. Cite siempre la base de datos de referencia utilizada.') +
+      '<strong>' + t('inference.warningTitle') + '</strong> ' +
+      t('inference.warningText') +
       '</div>';
     container.appendChild(alertBanner);
 
@@ -585,8 +579,8 @@ export function render(container) {
         '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' +
         '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>' +
         '</svg>' +
-        '<h3>' + (t('inference.emptyTitle') || 'No se han detectado tablas taxonómicas') + '</h3>' +
-        '<p>' + (t('inference.emptyDesc') || 'Para predecir el perfil funcional se necesita una tabla de taxonomía o abundancia por taxón (QIIME2 barplot o conteos).') + '</p>';
+        '<h3>' + t('inference.emptyTitle') + '</h3>' +
+        '<p>' + t('inference.emptyDesc') + '</p>';
       mountExampleButtons(emptyCard, { real: loadRealCommunityData });
       container.appendChild(emptyCard);
       return;
@@ -596,7 +590,7 @@ export function render(container) {
     const inferredMatrix = mapTaxonomyToFunction(taxaInfo.table, activeDb, {
       includeUnassigned: true,
       asPercentage: true,
-      unassignedLabel: t('inference.unassigned') || 'Sin función asignada',
+      unassignedLabel: t('inference.unassigned'),
     });
 
     // Panel de métricas estadísticas
@@ -605,23 +599,23 @@ export function render(container) {
     const stats = inferredMatrix.mappingStats;
     statsContainer.innerHTML =
       '<div class="ql-inference-stat-card">' +
-      '<div class="ql-inference-stat-label">' + (t('inference.statTotalTaxa') || 'Taxones Evaluados') + '</div>' +
+      '<div class="ql-inference-stat-label">' + t('inference.statTotalTaxa') + '</div>' +
       '<div class="ql-inference-stat-val">' + stats.totalTaxa + '</div>' +
       '</div>' +
       '<div class="ql-inference-stat-card">' +
-      '<div class="ql-inference-stat-label">' + (t('inference.statMappedTaxa') || 'Taxones Anotados') + '</div>' +
+      '<div class="ql-inference-stat-label">' + t('inference.statMappedTaxa') + '</div>' +
       '<div class="ql-inference-stat-val" style="color:var(--accent);">' + stats.mappedTaxaCount + '</div>' +
       '</div>' +
       '<div class="ql-inference-stat-card">' +
-      '<div class="ql-inference-stat-label">' + (t('inference.statUnassigned') || 'Sin Función') + '</div>' +
+      '<div class="ql-inference-stat-label">' + t('inference.statUnassigned') + '</div>' +
       '<div class="ql-inference-stat-val" style="color:var(--ink-3);">' + stats.unassignedTaxaCount + '</div>' +
       '</div>' +
       '<div class="ql-inference-stat-card">' +
-      '<div class="ql-inference-stat-label">' + (t('inference.statCoverage') || 'Cobertura Taxonómica') + '</div>' +
+      '<div class="ql-inference-stat-label">' + t('inference.statCoverage') + '</div>' +
       '<div class="ql-inference-stat-val">' + stats.coveragePercent + '%</div>' +
       '</div>' +
       '<div class="ql-inference-stat-card">' +
-      '<div class="ql-inference-stat-label">' + (isPhenotypes ? (t('inference.statTraits') || 'Rasgos Detectados') : (t('inference.statFunctions') || 'Rutas Detectadas')) + '</div>' +
+      '<div class="ql-inference-stat-label">' + (isPhenotypes ? t('inference.statTraits') : (t('inference.statFunctions'))) + '</div>' +
       '<div class="ql-inference-stat-val">' + (inferredMatrix.functions.length - 1) + '</div>' +
       '</div>';
     container.appendChild(statsContainer);
@@ -659,16 +653,16 @@ export function render(container) {
     const dbCard = document.createElement('div');
     dbCard.className = 'ql-field';
     dbCard.innerHTML =
-      '<label for="ql-select-db">' + (t('inference.dbLabel') || 'Base de datos de inferencia') + '</label>' +
+      '<label for="ql-select-db">' + t('inference.dbLabel') + '</label>' +
       '<select id="ql-select-db" class="ql-select" style="width:100%;margin-bottom:8px;">' +
       '<option value="faprotax"' + (selectedDbType === 'faprotax' ? ' selected' : '') + '>' +
-      (t('inference.dbMetabolism') || 'Metabolismo (FAPROTAX)') +
+      t('inference.dbMetabolism') +
       '</option>' +
       '<option value="phenotypes"' + (selectedDbType === 'phenotypes' ? ' selected' : '') + '>' +
-      (t('inference.dbPhenotypes') || 'Fenotipo y Morfología (BacDive/metaTraits)') +
+      t('inference.dbPhenotypes') +
       '</option>' +
       '<option value="custom"' + (selectedDbType === 'custom' ? ' selected' : '') + '>' +
-      (t('inference.dbCustom') || 'Cargar JSON Personalizado') +
+      t('inference.dbCustom') +
       '</option>' +
       '</select>' +
       '<input type="file" id="ql-upload-db" accept=".json" style="display:none;" />' +
@@ -676,7 +670,7 @@ export function render(container) {
       '<span class="ql-badge" style="display:inline-block;">DB: ' + escapeHtml(activeDbInfo.name) + '</span>' +
       (selectedDbType === 'custom' && customDb
         ? '<button type="button" class="ql-btn ql-btn-sm" id="ql-btn-reupload" style="font-size:11px;padding:2px 8px;cursor:pointer;">' +
-          (t('inference.changeCustomFile') || 'Cambiar archivo…') + '</button>'
+          t('inference.changeCustomFile') + '</button>'
         : '') +
       '</div>';
 
@@ -736,7 +730,7 @@ export function render(container) {
           activeDbInfo = customDbInfo;
           paint();
         } catch (err) {
-          alert((t('inference.jsonError') || 'Error al procesar el archivo JSON: ') + err.message);
+          alert(t('inference.jsonError') + err.message);
           selectDb.value = selectedDbType;
         }
       };
@@ -748,12 +742,12 @@ export function render(container) {
     if (taxaInfo.levels && taxaInfo.levels.length > 1) {
       const lvlField = document.createElement('div');
       lvlField.className = 'ql-field';
-      lvlField.innerHTML = '<label>' + (t('barplots.levelLabel') || 'Nivel Taxonómico') + '</label>';
+      lvlField.innerHTML = '<label>' + t('barplots.levelLabel') + '</label>';
       const lvlSelect = document.createElement('select');
       taxaInfo.levels.forEach((l) => {
         const opt = document.createElement('option');
         opt.value = l;
-        opt.textContent = (t('barplots.level', { n: l }) || 'Nivel ' + l) + (Number(l) === 6 ? ' (Género)' : Number(l) === 7 ? ' (Especie)' : '');
+        opt.textContent = t('barplots.level', { n: l }) + (Number(l) === 6 ? t('barplots.levelGenus') : Number(l) === 7 ? t('barplots.levelSpecies') : '');
         if (Number(l) === currentLevel) opt.selected = true;
         lvlSelect.appendChild(opt);
       });
@@ -773,11 +767,11 @@ export function render(container) {
     if (metaCols.length > 0) {
       const grpField = document.createElement('div');
       grpField.className = 'ql-field';
-      grpField.innerHTML = '<label>' + (t('barplots.groupCol') || 'Agrupar por metadato') + '</label>';
+      grpField.innerHTML = '<label>' + t('barplots.groupCol') + '</label>';
       const grpSelect = document.createElement('select');
       const defOpt = document.createElement('option');
       defOpt.value = '';
-      defOpt.textContent = t('barplots.noGroup') || '(Sin agrupar / Muestras individuales)';
+      defOpt.textContent = t('barplots.noGroup');
       grpSelect.appendChild(defOpt);
       metaCols.forEach((col) => {
         const opt = document.createElement('option');
@@ -799,7 +793,7 @@ export function render(container) {
     topNField.className = 'ql-field';
     topNField.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-      '<label for="qlInfTopN" style="margin:0;">' + (t('inference.topNLabel') || 'Top N funciones') + '</label>' +
+      '<label for="qlInfTopN" style="margin:0;">' + t('inference.topNLabel') + '</label>' +
       '<span class="ql-badge">' + topN + '</span>' +
       '</div>' +
       '<input type="range" id="qlInfTopN" min="5" max="50" step="1" value="' + topN + '" style="width:100%;" />';
@@ -815,7 +809,7 @@ export function render(container) {
     minAbundField.className = 'ql-field';
     minAbundField.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-      '<label for="qlInfMinAbund" style="margin:0;">' + (t('inference.minAbundLabel') || 'Abundancia mínima') + '</label>' +
+      '<label for="qlInfMinAbund" style="margin:0;">' + t('inference.minAbundLabel') + '</label>' +
       '<span class="ql-badge">' + minAbundance + '%</span>' +
       '</div>' +
       '<input type="range" id="qlInfMinAbund" min="0" max="10" step="0.5" value="' + minAbundance + '" style="width:100%;" />';
@@ -838,7 +832,7 @@ export function render(container) {
     exportBtn.innerHTML =
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
       '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' +
-      '</svg> ' + (t('inference.exportCsv') || 'Exportar matriz (CSV)');
+      '</svg> ' + t('inference.exportCsv');
     exportBtn.addEventListener('click', () => {
       const csvContent = generateCsv(inferredMatrix);
       const prefix = isPhenotypes ? 'inferencia_fenotipica_' : 'inferencia_funcional_';
@@ -913,7 +907,7 @@ export function render(container) {
       viewBox: `0 0 ${W} ${H}`,
       class: 'ql-svg',
       role: 'img',
-      'aria-label': t('inference.chartAria') || 'Gráfico de barras apiladas de funciones metabólicas',
+      'aria-label': t('inference.chartAria'),
       style: 'max-width:100%;height:auto;display:block;'
     });
 
@@ -965,8 +959,8 @@ export function render(container) {
       'data-ce': 'title'
     });
     mainTitle.textContent = isPhenotypes
-      ? (t('inference.titlePhenotypes') || 'Inferencia Fenotípica y Morfológica')
-      : (t('inference.title') || 'Inferencia Funcional Taxonómica');
+      ? (t('inference.titlePhenotypes'))
+      : t('inference.title');
     svg.appendChild(mainTitle);
 
     const yTitle = svgEl('text', {
@@ -980,7 +974,7 @@ export function render(container) {
       class: 'ql-axis-label ql-chart-y-title',
       'data-ce': 'ytitle'
     });
-    yTitle.textContent = t('inference.yAxisTitle') || 'Abundancia Relativa Funcional (%)';
+    yTitle.textContent = t('inference.yAxisTitle');
     axesG.appendChild(yTitle);
 
     const xTitle = svgEl('text', {
@@ -993,7 +987,7 @@ export function render(container) {
       class: 'ql-axis-label ql-chart-x-title',
       'data-ce': 'xtitle'
     });
-    xTitle.textContent = opts.groupCol ? (t('barplots.axisSamplesBy', { col: opts.groupCol }) || 'Muestras agrupadas') : (t('barplots.axisSamples') || 'Muestras');
+    xTitle.textContent = opts.groupCol ? (t('barplots.axisSamplesBy', { col: opts.groupCol })) : t('barplots.axisSamples');
     axesG.appendChild(xTitle);
     svg.appendChild(axesG);
 
@@ -1064,8 +1058,8 @@ export function render(container) {
     const legendG = svgEl('g', { class: 'ql-legend', 'data-ce': 'legend', transform: `translate(${W - margin.right + 20}, ${margin.top})` });
     const legTitle = svgEl('text', { x: 0, y: 0, 'font-size': '12px', 'font-weight': '600', fill: 'var(--ink)' });
     legTitle.textContent = isPhenotypes
-      ? (t('inference.legendPhenotypes') || 'Rasgos Principales')
-      : (t('inference.legendTitle') || 'Funciones Principales');
+      ? (t('inference.legendPhenotypes'))
+      : t('inference.legendTitle');
     legendG.appendChild(legTitle);
 
     series.forEach((sObj, i) => {
@@ -1181,7 +1175,7 @@ export function render(container) {
       viewBox: `0 0 ${W} ${H}`,
       class: 'ql-svg',
       role: 'img',
-      'aria-label': t('inference.lollipopAria') || 'Lollipop de funciones dominantes',
+      'aria-label': t('inference.lollipopAria'),
       style: 'max-width:100%;height:auto;display:block;',
     });
 
@@ -1207,15 +1201,15 @@ export function render(container) {
       'font-size': '14px', 'font-weight': '600', fill: 'var(--ink-1)', 'data-ce': 'title',
     });
     mainTitle.textContent = isPhenotypes
-      ? (t('inference.titlePhenotypes') || 'Inferencia Fenotípica y Morfológica')
-      : (t('inference.title') || 'Inferencia Funcional Taxonómica');
+      ? (t('inference.titlePhenotypes'))
+      : t('inference.title');
     svg.appendChild(mainTitle);
 
     const xTitle = svgEl('text', {
       x: margin.left + innerW / 2, y: H - 10, 'text-anchor': 'middle', 'font-size': '12px', 'font-weight': '600',
       fill: 'var(--ink-1)', class: 'ql-axis-label ql-chart-x-title', 'data-ce': 'xtitle',
     });
-    xTitle.textContent = t('inference.lollipopAxis') || 'Abundancia relativa media (%)';
+    xTitle.textContent = t('inference.lollipopAxis');
     axesG.appendChild(xTitle);
     const yTitleL = svgEl('text', {
       x: 12, y: margin.top + innerH / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (margin.top + innerH / 2) + ')',
@@ -1286,7 +1280,7 @@ export function render(container) {
     const note = document.createElement('p');
     note.className = 'ql-field-help';
     note.style.margin = '8px 0 0';
-    note.textContent = groupNames ? (t('inference.lollipopGroupNote') || '') : (t('inference.lollipopNoGroupNote') || '');
+    note.textContent = groupNames ? t('inference.lollipopGroupNote') : t('inference.lollipopNoGroupNote');
     card.appendChild(note);
 
     editor = attachChartEditor({
@@ -1303,7 +1297,7 @@ export function render(container) {
       ],
       paletteSeries: [
         ...(groupNames ? groupNames.map((g, gi) => ({ id: 'g' + gi, label: g })) : paletteSeriesFor(values.map((v) => v.sObj))),
-        { id: 'stick', label: t('inference.lollipopStick') || 'Palillo' },
+        { id: 'stick', label: t('inference.lollipopStick') },
       ],
       figureOptions: { axisX: { domain: [0, maxVal] }, categoryOrder: true },
       onFigureOptionsChange: () => paint(),
@@ -1326,7 +1320,7 @@ export function render(container) {
     const trHead = document.createElement('tr');
     matrix.headers.forEach((h) => {
       const th = document.createElement('th');
-      th.textContent = h === matrix.sampleKey ? (t('common.sample') || 'Muestra') : formatFunctionName(h, getLang());
+      th.textContent = h === matrix.sampleKey ? t('common.sample') : formatFunctionName(h, getLang());
       trHead.appendChild(th);
     });
     thead.appendChild(trHead);

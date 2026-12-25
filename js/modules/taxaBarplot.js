@@ -42,11 +42,11 @@ export const OTHER_COL_RE = /^(others?|otros?|resto)$/i;
 const ALLUVIAL_CE_KEY = 'taxaBarplot-alluvial'; // misma key que usa attachChartEditor más abajo
 
 export function shortTaxonName(fullTax) {
-  if (!fullTax) return t('barplots.unclassified') || 'Sin clasificar';
+  if (!fullTax) return t('barplots.unclassified');
   const parts = String(fullTax).split(';').map((p) => p.trim()).filter(Boolean);
   const last = parts[parts.length - 1] || fullTax;
   const cleaned = String(last).replace(/^[a-z]__/i, '');
-  return cleaned || t('barplots.unclassified') || 'Sin clasificar';
+  return cleaned || t('barplots.unclassified');
 }
 
 /**
@@ -233,8 +233,8 @@ export function groupTaxaByAbundance(data, minAbundanceOrOpts = 1, topNParam = 1
 
   if (hasOther) {
     const otherLabel = preAggOtherHeaders.length
-      ? (t('barplots.othersNplus', { n: otherTaxa.length }) || 'Otros')
-      : (otherTaxa.length ? (t('barplots.othersN', { n: otherTaxa.length }) || 'Otros') : (t('barplots.others') || 'Otros'));
+      ? (t('barplots.othersNplus', { n: otherTaxa.length }))
+      : (otherTaxa.length ? (t('barplots.othersN', { n: otherTaxa.length })) : (t('barplots.others')));
     series.push({
       key: '__other__',
       label: otherLabel,
@@ -1010,9 +1010,9 @@ export function render(container) {
         })),
         paletteType: 'categorical',
         geometrySliders: [
-          { id: 'nodeWidth', label: t('chartEditor.nodeWidth') || 'Ancho de los nodos/barras', min: 6, max: 60, step: 2, value: alluvialNodeWidth, unit: 'px' },
-          { id: 'nodeGap', label: t('chartEditor.nodeGap') || 'Separación entre nodos', min: 0, max: 15, step: 1, value: alluvialNodeGap, unit: 'px' },
-          { id: 'linkOpacity', label: t('chartEditor.linkOpacity') || 'Opacidad de los flujos', min: 0.1, max: 0.95, step: 0.05, value: alluvialLinkOpacity, isPercent: true },
+          { id: 'nodeWidth', label: t('chartEditor.nodeWidth'), min: 6, max: 60, step: 2, value: alluvialNodeWidth, unit: 'px' },
+          { id: 'nodeGap', label: t('chartEditor.nodeGap'), min: 0, max: 15, step: 1, value: alluvialNodeGap, unit: 'px' },
+          { id: 'linkOpacity', label: t('chartEditor.linkOpacity'), min: 0.1, max: 0.95, step: 0.05, value: alluvialLinkOpacity, isPercent: true },
         ],
         figureOptions: { categoryOrder: ['original', 'alpha-asc', 'alpha-desc'] },
         onFigureOptionsChange: () => paint(),
@@ -2059,7 +2059,7 @@ export function render(container) {
       try {
         rfRes = randomForest(relMatrix, sampleGroupsArr, { nTree: 300, seed: 42, shadows: true });
       } catch (e) {
-        chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(e.message) + '</p>');
+        chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(t(e.message)) + '</p>');
         return;
       }
       rfShadowMax = rfRes.shadowMax;
@@ -2329,7 +2329,7 @@ export function render(container) {
 
     const failed = results.find((r) => r.error);
     if (failed) {
-      container.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(failed.error) + '</p>');
+      container.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(t(failed.error)) + '</p>');
       return;
     }
 
@@ -2495,7 +2495,7 @@ export function render(container) {
           t('barplots.bmEnrichedIn', { group: s.enrichedGroup }) +
           ' · δ = ' + s.delta.toFixed(3) + (s.ldaScore == null ? '' : ' · LDA = ' + s.ldaScore.toFixed(3)) +
           (s.ancomLog2FC == null ? '' : ' · log2FC = ' + s.ancomLog2FC.toFixed(3)) +
-          (s.rfImportance == null ? '' : ' · importancia = ' + s.rfImportance.toFixed(4)) +
+          (s.rfImportance == null ? '' : ' · ' + t('barplots.ttImportance', { v: s.rfImportance.toFixed(4) })) +
           (s.q == null ? '' : ' · q = ' + formatP(s.q)),
         ], { svg, W, H, tooltip });
       });

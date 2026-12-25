@@ -50,11 +50,11 @@ function pearsonCorr(a, b) {
 
 function checkDims(Y, X) {
   const n = Y.length;
-  if (n < 3) throw new Error('Hacen falta al menos 3 muestras.');
-  if (X.length !== n) throw new Error('La matriz de variables explicativas no tiene el mismo número de muestras que la de respuesta.');
+  if (n < 3) throw new Error('libErr.threeSamples');
+  if (X.length !== n) throw new Error('libErr.rowsMismatch');
   const q = X[0]?.length || 0;
-  if (q < 1) throw new Error('No hay ninguna variable explicativa seleccionada.');
-  if (q >= n - 1) throw new Error('Demasiadas variables explicativas para el número de muestras (hacen falta más muestras que variables + 1), quita alguna variable.');
+  if (q < 1) throw new Error('libErr.noVariables');
+  if (q >= n - 1) throw new Error('libErr.tooManyVariables');
 }
 
 /** Empaqueta autovalores/autovectores ya calculados en el resultado público
@@ -142,10 +142,10 @@ export function cca(Y, X, speciesNames, varNames, sampleIds) {
   const n = Y.length;
   let total = 0;
   for (const row of Y) for (const v of row) {
-    if (v < 0) throw new Error('CCA necesita valores no negativos (abundancias o conteos). Hay algún valor negativo en la tabla.');
+    if (v < 0) throw new Error('libErr.ccaNegative');
     total += v;
   }
-  if (total <= 0) throw new Error('La tabla de abundancias está vacía (todo ceros).');
+  if (total <= 0) throw new Error('libErr.emptyTable');
 
   const rw = Y.map((row) => row.reduce((s, v) => s + v, 0) / total); // pesos de fila (muestra), suman 1
   const cw = speciesNames.map((_, j) => Y.reduce((s, row) => s + row[j], 0) / total); // pesos de columna (especie)

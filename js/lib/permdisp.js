@@ -177,7 +177,7 @@ function permuteF(z, labelIdx, a, perms, rnd, Fobs) {
 export function permdisp(distMatrix, groups, opt = {}) {
   const perms = Math.max(0, Math.floor(opt.permutations != null ? opt.permutations : 999));
   const n = distMatrix.length;
-  if (!n || groups.length !== n) return { code: 'size', error: 'La matriz y las etiquetas no tienen el mismo tamaño.' };
+  if (!n || groups.length !== n) return { code: 'size', error: 'libErr.size' };
 
   const gName = [];
   const gIndex = new Map();
@@ -189,19 +189,19 @@ export function permdisp(distMatrix, groups, opt = {}) {
     labelIdx[i] = idx;
   }
   const a = gName.length;
-  if (a < 2) return { code: 'groups', error: 'Hacen falta al menos 2 grupos.' };
-  if (a >= n) return { code: 'replicates', error: 'Cada muestra está en su propio grupo; no hay réplicas.' };
+  if (a < 2) return { code: 'groups', error: 'libErr.twoGroups' };
+  if (a >= n) return { code: 'replicates', error: 'libErr.noReplicates' };
 
   const groupSizes = gName.map((_, g) => {
     let c = 0; for (let i = 0; i < n; i++) if (labelIdx[i] === g) c++; return c;
   });
   // con un solo miembro la distancia al centroide es 0 por construcción y
   // hunde la dispersión del grupo: mejor avisar que devolver un F engañoso.
-  if (groupSizes.some((c) => c < 2)) return { code: 'singleton', error: 'Algún grupo tiene una sola muestra; no se puede estimar su dispersión.' };
+  if (groupSizes.some((c) => c < 2)) return { code: 'singleton', error: 'libErr.singleton' };
 
   const { pos, neg, eigPos, eigNeg } = pcoaAxes(distMatrix);
   const kPos = eigPos.length, kNeg = eigNeg.length;
-  if (!kPos) return { code: 'noreal', error: 'La matriz de distancias no tiene ningún eje real; no se puede calcular la dispersión.' };
+  if (!kPos) return { code: 'noreal', error: 'libErr.noRealAxis' };
 
   // centroides por grupo, en ejes reales e imaginarios
   const cPos = Array.from({ length: a }, () => new Float64Array(kPos));

@@ -69,7 +69,7 @@ function findEOCD(view) {
   for (let i = view.byteLength - 22; i >= minPos; i--) {
     if (view.getUint32(i, true) === EOCD_SIG) return i;
   }
-  throw new Error('No es un ZIP válido: no se encontró el End Of Central Directory. ¿Seguro que este archivo es un .qza/.qzv de QIIME2?');
+  throw new Error(t('zip.notZip'));
 }
 
 /**
@@ -133,7 +133,7 @@ export async function readZipEntry(buffer, entry, limits = ZIP_LIMITS) {
   const view = new DataView(buffer);
   const lh = entry.localHeaderOffset;
   if (view.getUint32(lh, true) !== LOC_SIG) {
-    throw new Error('Cabecera local de ZIP inválida para "' + entry.name + '".');
+    throw new Error(t('zip.badLocalHeader', { name: entry.name }));
   }
   const nameLen = view.getUint16(lh + 26, true);
   const extraLen = view.getUint16(lh + 28, true);
@@ -146,7 +146,7 @@ export async function readZipEntry(buffer, entry, limits = ZIP_LIMITS) {
 
   if (entry.method === 8) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('Este navegador no soporta descompresión ZIP en el cliente (falta DecompressionStream). Prueba con una versión reciente de Chrome, Edge o Firefox.');
+      throw new Error(t('zip.noZipSupport'));
     }
     // nunca más de lo declarado (ya validado arriba): si la cabecera miente,
     // se corta el flujo en vez de seguir inflando
@@ -156,7 +156,7 @@ export async function readZipEntry(buffer, entry, limits = ZIP_LIMITS) {
     return account(out);
   }
 
-  throw new Error('Método de compresión ZIP no soportado (' + entry.method + ') para "' + entry.name + '".');
+  throw new Error(t('zip.badMethod', { method: entry.method, name: entry.name }));
 }
 
 export async function readZipText(buffer, entry) {
@@ -184,7 +184,7 @@ export async function listQiimeDataFiles(buffer) {
 /** Descomprime un buffer gzip (.gz) y devuelve un Uint8Array con su contenido. */
 export async function gunzipBytes(buffer, limits = ZIP_LIMITS) {
   if (typeof DecompressionStream === 'undefined') {
-    throw new Error('Este navegador no soporta descompresión gzip en el cliente (falta DecompressionStream). Prueba con una versión reciente de Chrome, Edge o Firefox.');
+    throw new Error(t('zip.noGzipSupport'));
   }
   const input = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
   // un .gz no declara su tamaño de forma fiable (ISIZE es módulo 2^32): se

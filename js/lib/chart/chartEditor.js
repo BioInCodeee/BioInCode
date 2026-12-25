@@ -407,7 +407,7 @@ export function attachChartEditor(cfg) {
   function renderTitlesSection() {
     const wrap = document.createElement('div');
     wrap.className = 'ce-titles ce-titles-section';
-    wrap.innerHTML = '<h5>' + (T.titlesTitle || 'Títulos de la figura') + '</h5>';
+    wrap.innerHTML = '<h5>' + T.titlesTitle + '</h5>';
 
     const rows = document.createElement('div');
     rows.className = 'ce-titles-rows';
@@ -415,19 +415,19 @@ export function attachChartEditor(cfg) {
     const titleDefs = [
       {
         id: 'title',
-        label: T.chartTitle || 'Título del Gráfico',
+        label: T.chartTitle,
         selector: '.ql-chart-main-title, .ce-title, [data-ce="title"]',
         cls: 'ql-ce-title-input',
       },
       {
         id: 'xtitle',
-        label: T.xAxisTitle || 'Título Eje X',
+        label: T.xAxisTitle,
         selector: '.ql-chart-x-title, [data-ce="xtitle"]',
         cls: 'ql-ce-xtitle-input',
       },
       {
         id: 'ytitle',
-        label: T.yAxisTitle || 'Título Eje Y',
+        label: T.yAxisTitle,
         selector: '.ql-chart-y-title, [data-ce="ytitle"]',
         cls: 'ql-ce-ytitle-input',
       },

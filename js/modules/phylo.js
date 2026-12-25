@@ -975,7 +975,7 @@ export function render(container) {
         }).catch((err) => {
           bootRunning = null;
           const el = container.querySelector('[data-boot-progress]');
-          if (el) el.textContent = (err && err.message) || String(err);
+          if (el) el.textContent = t((err && err.message) || String(err));
         });
       });
 

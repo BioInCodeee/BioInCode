@@ -7,6 +7,7 @@
 import { isValidHex } from '../paletteValidator.js';
 import { FONTS } from './chartFigureStyle.js';
 import { NS } from './chartStyles.js';
+import { tIn } from '../i18n.js';
 
 export function createElements(ctx) {
   const {
@@ -337,13 +338,9 @@ export function createElements(ctx) {
     });
   }
   function elLabel(id) {
-    const es = lang === 'es';
-    const map = { title: es ? 'Título de la figura' : 'Figure title',
-                  xtitle: es ? 'Título eje X' : 'X axis title',
-                  ytitle: es ? 'Título eje Y' : 'Y axis title',
-                  legend: es ? 'Leyenda' : 'Legend' };
-    if (map[id]) return map[id];
-    if (/^grp\d+$/.test(id) || /^set\d+$/.test(id)) return es ? 'Etiqueta de grupo' : 'Group label';
+    const key = { title: 'elTitle', xtitle: 'elXTitle', ytitle: 'elYTitle', legend: 'elLegend' }[id]
+      || (/^(grp|set)\d+$/.test(id) ? 'elGroup' : null);
+    if (key) return tIn(lang, 'chartEditor.' + key);
     return id;
   }
   function row(label) {

@@ -20,7 +20,7 @@
 import {
   state, notify, clearAllState, setNextFileId, SLOT_KEYS,
 } from '../state.js';
-import { getLang, setLang } from './i18n.js';
+import { t, getLang, setLang } from './i18n.js';
 import { getProfileName, setProfileName } from './profile.js';
 
 // Versión del ESQUEMA del JSON de sesión. Súbela cuando cambie la forma de
@@ -183,7 +183,7 @@ function prepareState(src, warnings) {
     if (f && f.id) idMap[f.id] = newId;
     files.push({
       id: newId,
-      name: String((f && f.name) || ('archivo ' + (i + 1))),
+      name: String((f && f.name) || t('load.fileN', { n: i + 1 })),
       size: (f && Number.isFinite(f.size)) ? f.size : 0,
       note: String((f && f.note) || ''),
       ...(f && /^[0-9a-f]{64}$/.test(f.sha256) ? { sha256: f.sha256 } : {}),
@@ -197,7 +197,7 @@ function prepareState(src, warnings) {
     next[k] = null;
     if (src[k] == null) return;
     if (hasValidShape(src[k])) next[k] = remapIds(src[k], idMap);
-    else warnings.push('Se ha descartado «' + k + '»: no tiene la forma de una tabla de BioInCode.');
+    else warnings.push(t('session.slotDropped', { slot: k }));
   });
   next.sequenceQC = (Array.isArray(src.sequenceQC) ? src.sequenceQC : []).map((e) => ({
     sourceFileId: (e && e.sourceFileId && idMap[e.sourceFileId]) || (e && e.sourceFileId) || null,
@@ -221,16 +221,15 @@ function prepareState(src, warnings) {
 export function importSession(rawSess) {
   const warnings = [];
   if (!rawSess || typeof rawSess !== 'object' || typeof rawSess.state !== 'object' || !rawSess.state) {
-    return { ok: false, warnings: ['El archivo no parece una sesión de BioInCode.'] };
+    return { ok: false, warnings: [t('session.notASession')] };
   }
 
   // migrar a la versión de esquema actual antes de tocar nada
   const { sess, from, migrated, tooNew } = migrateSession(rawSess);
   if (tooNew) {
-    warnings.push('La sesión es de una versión de BioInCode más nueva (esquema ' + from +
-      ', esta build usa el ' + SCHEMA_VERSION + '). Se restaura lo que case por nombre de slot.');
+    warnings.push(t('session.tooNew', { fmt: from, cur: SCHEMA_VERSION }));
   } else if (migrated) {
-    warnings.push('Sesión migrada del esquema ' + from + ' al ' + SCHEMA_VERSION + '.');
+    warnings.push(t('session.migrated', { fmt: from, cur: SCHEMA_VERSION }));
   }
 
   const src = sess.state;
@@ -239,7 +238,7 @@ export function importSession(rawSess) {
   // abierta se queda como estaba.
   let next;
   try { next = prepareState(src, warnings); } catch (e) {
-    return { ok: false, warnings: ['El archivo de sesión está dañado y no se ha podido leer. La sesión actual no ha cambiado.'] };
+    return { ok: false, warnings: [t('session.damaged')] };
   }
 
   // 1. limpiar TODO (sin notify) y poner lo preparado
@@ -263,7 +262,7 @@ export function importSession(rawSess) {
       const val = cs[key];
       localStorage.setItem(targetKey, typeof val === 'string' ? val : JSON.stringify(val));
     });
-  } catch (e) { warnings.push('No se han podido restaurar los estilos de gráfico (localStorage no disponible).'); }
+  } catch (e) { warnings.push(t('session.stylesNotRestored')); }
 
   // 3. idioma / nombre local — vía su API pública (se autoguardan y avisan a
   //    sus suscriptores; son no-op si no cambia nada)

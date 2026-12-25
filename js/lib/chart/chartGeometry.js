@@ -76,7 +76,7 @@ export function createGeometry(ctx) {
   function renderGeometrySection() {
     const wrap = document.createElement('div');
     wrap.className = 'ce-geometry';
-    wrap.innerHTML = '<h5>' + (T.geometryTitle || 'Geometría') + '</h5>';
+    wrap.innerHTML = '<h5>' + T.geometryTitle + '</h5>';
 
     const rows = document.createElement('div');
     rows.className = 'ce-geom-rows';

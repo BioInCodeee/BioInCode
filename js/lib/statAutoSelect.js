@@ -14,6 +14,7 @@
 // distribución del rango studentizado, integración numérica).
 
 import { mean, studentTwoTailedP, fDistPValue } from './stats.js';
+import { t } from './i18n.js';
 import { mannWhitneyU, studentT, welchT, pairedT, wilcoxonSignedRank, dunnTest } from './pairwiseStats.js';
 
 // ---------------------------------------------------------------- qnorm --
@@ -58,10 +59,10 @@ function polyval(coeffs, x) {
  */
 export function shapiroWilk(x) {
   const n = x.length;
-  if (n < 3) return { W: NaN, p: NaN, n, note: 'n<3: normalidad sin verificar' };
-  if (n > 5000) return { W: NaN, p: NaN, n, note: 'n>5000: fuera del rango válido de Shapiro-Wilk' };
+  if (n < 3) return { W: NaN, p: NaN, n, note: t('statReason.noteFewN') };
+  if (n > 5000) return { W: NaN, p: NaN, n, note: t('statReason.noteManyN') };
   const sorted = x.slice().sort((a, b) => a - b);
-  if (sorted[0] === sorted[n - 1]) return { W: NaN, p: NaN, n, note: 'todos los valores idénticos' };
+  if (sorted[0] === sorted[n - 1]) return { W: NaN, p: NaN, n, note: t('statReason.noteIdentical') };
 
   const mtab = new Array(n);
   for (let i = 0; i < n; i++) mtab[i] = qnorm((i + 1 - 0.375) / (n + 0.25));
@@ -148,7 +149,7 @@ function stdNormalCdfLocal(z) {
  */
 export function leveneTest(groups) {
   const k = groups.length;
-  if (k < 2) return { error: 'Hacen falta al menos 2 grupos.' };
+  if (k < 2) return { error: 'libErr.twoGroups' };
   const medians = groups.map((g) => median(g));
   const z = groups.map((g, i) => g.map((v) => Math.abs(v - medians[i])));
   return oneWayF(z);
@@ -167,7 +168,7 @@ function oneWayF(groups) {
   const k = groups.length;
   const ns = groups.map((g) => g.length);
   const N = ns.reduce((a, b) => a + b, 0);
-  if (N - k <= 0) return { error: 'No hay grados de libertad suficientes.' };
+  if (N - k <= 0) return { error: 'libErr.fewDf' };
   const means = groups.map(mean);
   const grandMean = mean(groups.flat());
   let ssBetween = 0, ssWithin = 0;
@@ -191,9 +192,9 @@ function oneWayF(groups) {
  */
 export function welchAnova(groups) {
   const k = groups.length;
-  if (k < 2) return { error: 'Hacen falta al menos 2 grupos.' };
+  if (k < 2) return { error: 'libErr.twoGroups' };
   const ns = groups.map((g) => g.length);
-  if (ns.some((n) => n < 2)) return { error: 'Cada grupo necesita al menos 2 valores.' };
+  if (ns.some((n) => n < 2)) return { error: 'libErr.twoPerGroup' };
   const means = groups.map(mean);
   const vars = groups.map((g, i) => g.reduce((s, v) => s + (v - means[i]) ** 2, 0) / (ns[i] - 1));
   const w = ns.map((n, i) => n / (vars[i] || 1e-300));
@@ -332,11 +333,11 @@ export function ptukeyUpper(q, k, nu) { return Math.max(0, 1 - ptukey(q, k, nu))
  */
 export function tukeyHSD(groups) {
   const k = groups.length;
-  if (k < 2) return { error: 'Hacen falta al menos 2 grupos.' };
+  if (k < 2) return { error: 'libErr.twoGroups' };
   const ns = groups.map((g) => g.length);
   const N = ns.reduce((a, b) => a + b, 0);
   const dfWithin = N - k;
-  if (dfWithin <= 0) return { error: 'No hay grados de libertad suficientes.' };
+  if (dfWithin <= 0) return { error: 'libErr.fewDf' };
   const means = groups.map(mean);
   let ssWithin = 0;
   groups.forEach((g, i) => { g.forEach((v) => { ssWithin += (v - means[i]) ** 2; }); });
@@ -364,9 +365,9 @@ export function tukeyHSD(groups) {
  */
 export function gamesHowell(groups) {
   const k = groups.length;
-  if (k < 2) return { error: 'Hacen falta al menos 2 grupos.' };
+  if (k < 2) return { error: 'libErr.twoGroups' };
   const ns = groups.map((g) => g.length);
-  if (ns.some((n) => n < 2)) return { error: 'Cada grupo necesita al menos 2 valores.' };
+  if (ns.some((n) => n < 2)) return { error: 'libErr.twoPerGroup' };
   const means = groups.map(mean);
   const vars = groups.map((g, i) => g.reduce((s, v) => s + (v - means[i]) ** 2, 0) / (ns[i] - 1));
   const pairwise = [];
@@ -423,37 +424,32 @@ export function recommendTest(groups, opt = {}) {
   if (k === 2) {
     if (opt.paired) {
       recommended = overallNormal ? 'paired-t' : 'wilcoxon-signed';
-      reason = overallNormal
-        ? 'Datos pareados y normales (Shapiro-Wilk, ambos grupos p>' + alpha + ') → t-test pareado.'
-        : 'Datos pareados' + (anyUnverified ? ', normalidad sin verificar (n<3 en algún grupo)' : ' pero no normales (Shapiro-Wilk)') + ' → Wilcoxon con signo (no paramétrico).';
+      reason = t(overallNormal ? 'statReason.pairedNormal'
+        : anyUnverified ? 'statReason.pairedUnverified' : 'statReason.pairedNotNormal', { alpha });
     } else if (!overallNormal) {
       recommended = 'mannwhitney';
-      reason = anyUnverified
-        ? 'n insuficiente para comprobar normalidad en algún grupo → Mann-Whitney U (no paramétrico), por precaución.'
-        : 'Al menos un grupo no pasa Shapiro-Wilk (p≤' + alpha + ') → Mann-Whitney U (no paramétrico).';
+      reason = t(anyUnverified ? 'statReason.twoUnverified' : 'statReason.twoNotNormal', { alpha });
     } else if (varianceInfo && !varianceInfo.homogeneous) {
       recommended = 'welch';
-      reason = 'Ambos grupos normales (Shapiro-Wilk, p>' + alpha + ') pero varianzas heterogéneas (Levene, p=' + varianceInfo.p.toFixed(4) + '≤' + alpha + ') → t-test de Welch.';
+      reason = t('statReason.twoUnequal', { alpha, p: varianceInfo.p.toFixed(4) });
     } else {
       recommended = 'student';
-      reason = 'Ambos grupos normales (Shapiro-Wilk, p>' + alpha + ') y varianzas homogéneas (Levene, p=' + (varianceInfo ? varianceInfo.p.toFixed(4) : '-') + '>' + alpha + ') → t-test de Student.';
+      reason = t('statReason.twoEqual', { alpha, p: varianceInfo ? varianceInfo.p.toFixed(4) : '-' });
     }
   } else if (k > 2) {
     if (!overallNormal) {
       recommended = 'kruskal-dunn';
-      reason = anyUnverified
-        ? 'n insuficiente para comprobar normalidad en algún grupo → Kruskal-Wallis + post-hoc de Dunn, por precaución.'
-        : 'Al menos un grupo no pasa Shapiro-Wilk (p≤' + alpha + ') → Kruskal-Wallis + post-hoc de Dunn (Benjamini-Hochberg).';
+      reason = t(anyUnverified ? 'statReason.manyUnverified' : 'statReason.manyNotNormal', { alpha });
     } else if (varianceInfo && !varianceInfo.homogeneous) {
       recommended = 'welch-anova-gh';
-      reason = 'Todos los grupos normales (Shapiro-Wilk, p>' + alpha + ') pero varianzas heterogéneas (Levene, p=' + varianceInfo.p.toFixed(4) + '≤' + alpha + ') → ANOVA de Welch + post-hoc de Games-Howell.';
+      reason = t('statReason.manyUnequal', { alpha, p: varianceInfo.p.toFixed(4) });
     } else {
       recommended = 'anova-tukey';
-      reason = 'Todos los grupos normales (Shapiro-Wilk, p>' + alpha + ') y varianzas homogéneas (Levene, p=' + (varianceInfo ? varianceInfo.p.toFixed(4) : '-') + '>' + alpha + ') → ANOVA de un factor + post-hoc de Tukey HSD.';
+      reason = t('statReason.manyEqual', { alpha, p: varianceInfo ? varianceInfo.p.toFixed(4) : '-' });
     }
   } else {
     recommended = null;
-    reason = 'Hace falta al menos 2 grupos.';
+    reason = t('libErr.twoGroups');
   }
 
   return { normality: { perGroup, overallNormal, anyUnverified }, variance: varianceInfo, recommended, reason };

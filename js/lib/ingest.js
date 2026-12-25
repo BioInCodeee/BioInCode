@@ -9,6 +9,7 @@ import { parseTable, normalizeHeader } from './csv.js';
 import { listZipEntries, readZipText, gunzipText } from './minizip.js';
 import { readProvenance } from './provenance.js';
 import { parseOrdination, looksLikeOrdination } from './ordination.js';
+import { t } from './i18n.js';
 
 const TAXON_KEYS = ['taxon', 'taxa', 'species', 'genus', 'feature', 'featureid', 'otu', 'asv', 'name', 'organism', 'id'];
 // columna de identidad de una tabla de abundancia diferencial FUNCIONAL (por KO)
@@ -248,7 +249,7 @@ export function classifyTable(headers, rows, fileNameHint) {
  */
 export function diagnoseTable(headers, rows, fileNameHint) {
   if (!Array.isArray(headers) || headers.length === 0) {
-    return 'La tabla no tiene cabeceras legibles. La primera fila debe ser la fila de nombres de columna (sin título ni comentario encima).';
+    return t('ingest.noHeaders');
   }
   const norm = headers.map(normalizeHeader);
   const name = String(fileNameHint || '').toLowerCase();
@@ -258,23 +259,23 @@ export function diagnoseTable(headers, rows, fileNameHint) {
   const lfcIdx = findBestColumn(headers, LFC_KEYS);
   const padjIdx = findBestColumn(headers, PADJ_KEYS);
   if (lfcIdx !== -1 && padjIdx === -1) {
-    return `Tiene una columna de log2FoldChange («${headers[lfcIdx]}») pero no encuentro la de p-valor ajustado (padj / qvalue / FDR). Es una tabla de abundancia diferencial para #/diferencial: necesita columna de identidad, log2FoldChange y padj.`;
+    return t('ingest.noPadj', { col: headers[lfcIdx] });
   }
   if (padjIdx !== -1 && lfcIdx === -1) {
-    return `Tiene una columna de p-valor ajustado («${headers[padjIdx]}») pero no la de log2FoldChange. Es una tabla de abundancia diferencial para #/diferencial: necesita columna de identidad, log2FoldChange y padj.`;
+    return t('ingest.noLfc', { col: headers[padjIdx] });
   }
 
   // 2. barplot taxonómico: alguna cabecera de linaje, pero no las 3 que pide
   const lineageHeaders = headers.filter((h) => (String(h).match(/;/g) || []).length >= 2).length;
   if (lineageHeaders >= 1 && lineageHeaders < 3) {
-    return `Solo ${lineageHeaders} cabecera(s) con formato de linaje (d__;p__;c__…). Un barplot taxonómico para #/barplots necesita al menos 3 columnas de taxón, o el .qzv nativo de «qiime taxa barplot».`;
+    return t('ingest.fewLineages', { n: lineageHeaders });
   }
 
   // 3. diversidad alfa: 2 columnas pero la 2ª no es suficientemente numérica
   if (headers.length === 2 && nRows > 0) {
     const numeric = rows.map((r) => r[headers[1]]).filter(isNumeric).length;
     if (numeric < nRows * 0.9) {
-      return `2 columnas, pero la 2ª no es numérica (${numeric} de ${nRows} valores lo son). Un vector de diversidad alfa para #/alfa es «id de muestra , valor» con casi todos los valores numéricos.`;
+      return t('ingest.alphaNotNumeric', { ok: numeric, n: nRows });
     }
   }
 
@@ -288,14 +289,14 @@ export function diagnoseTable(headers, rows, fileNameHint) {
       ids.forEach((id) => { cells++; if (isNumeric(r[id])) numCells++; });
     });
     if (numCells >= cells * 0.9 && matches < nRows) {
-      return 'Tabla cuadrada y numérica, pero las etiquetas de la primera columna no coinciden con las de las cabeceras. Una matriz de distancias beta para #/beta debe llevar las mismas muestras en filas y columnas, en el mismo orden.';
+      return t('ingest.betaLabels');
     }
   }
 
   // 4b. recuento microbiano: cabecera de recuento pero sin nada categórico
   //     por lo que agrupar (o todo numérico)
   if (norm.some((h) => MICROBIAL_COUNT_STRONG.test(h))) {
-    return 'Tiene una columna con pinta de recuento microbiano (UFC / NMP / aerobios…), pero no encuentro ninguna columna de agrupación (granja, punto, grupo, tiempo…). Un recuento para #/recuentos necesita al menos una columna categórica por la que promediar las réplicas y una columna de valor.';
+    return t('ingest.countNoGroup');
   }
 
   // 5. KOs de PICRUSt2: la primera columna tiene algunos códigos KEGG
@@ -303,30 +304,30 @@ export function diagnoseTable(headers, rows, fileNameHint) {
     const k0 = headers[0];
     const koLike = rows.filter((r) => /^K\d{4,6}$/.test(String(r[k0] ?? '').trim())).length;
     if (koLike > 0 && koLike < nRows * 0.8) {
-      return `La primera columna tiene algunos códigos KEGG (K#####) pero no la mayoría. La tabla de KOs de PICRUSt2 para #/funcional los necesita en casi todas las filas.`;
+      return t('ingest.fewKos');
     }
   }
 
   // 6. metadatos: primera columna tipo sample-id pero sin más columnas
   if (['sampleid', 'id', 'sample'].includes(norm[0]) && headers.length < 2) {
-    return 'La primera columna parece de identificadores de muestra pero no hay más columnas. Los metadatos necesitan al menos una variable además del id.';
+    return t('ingest.onlySampleId');
   }
 
   // 7. sin pistas en el contenido → pista por el nombre del archivo
   const byName = [
-    [/deseq|ancom|aldex|maaslin|lefse|diff.?abund|_da[_.]/, 'una tabla de abundancia diferencial para #/diferencial (identidad + log2FoldChange + padj)'],
-    [/shannon|simpson|pielou|chao|observed|faith|evenness|alpha.?div/, 'un vector de diversidad alfa para #/alfa (id de muestra + valor numérico)'],
-    [/bray|jaccard|unifrac|aitchison|dist.?mat|distance.?matrix|beta.?div/, 'una matriz de distancias beta para #/beta (cuadrada, mismas etiquetas en filas y columnas)'],
-    [/taxonomy|taxon.*assign/, 'una tabla de taxonomía (columnas «Feature ID» y «Taxon»)'],
-    [/sample.?meta|metadata|mapping.?file/, 'unos metadatos (primera columna «sample-id» + variables)'],
-    [/pred_metagenome|picrust|ko.?abund|ko.?table|kegg/, 'la tabla de KOs de PICRUSt2 para #/funcional'],
-    [/kolist|ko.?list|functional.?module|modulo.?funcional/, 'la lista de KOs por módulo funcional para #/funcional'],
-    [/barplot|taxa.?bar|rel.?abund|abundancia.?relativa|top\d+/, 'un barplot taxonómico para #/barplots (muestras en filas, taxones en columnas)'],
-    [/conteos|counts|feature.?table|otu.?table|asv.?table/, 'una tabla de conteos taxón × muestra para #/venn (etiquetas de texto + columnas numéricas por muestra)'],
-    [/ufc|cfu|\bnmp\b|\bmpn\b|recuento|placa|aerobi|coliform|mesofil/, 'un recuento microbiano para #/recuentos (columnas de agrupación + una o varias columnas de valor UFC/NMP, réplicas en filas)'],
+    [/deseq|ancom|aldex|maaslin|lefse|diff.?abund|_da[_.]/, 'nameDiff'],
+    [/shannon|simpson|pielou|chao|observed|faith|evenness|alpha.?div/, 'nameAlpha'],
+    [/bray|jaccard|unifrac|aitchison|dist.?mat|distance.?matrix|beta.?div/, 'nameBeta'],
+    [/taxonomy|taxon.*assign/, 'nameTaxonomy'],
+    [/sample.?meta|metadata|mapping.?file/, 'nameMetadata'],
+    [/pred_metagenome|picrust|ko.?abund|ko.?table|kegg/, 'nameKo'],
+    [/kolist|ko.?list|functional.?module|modulo.?funcional/, 'nameKoList'],
+    [/barplot|taxa.?bar|rel.?abund|abundancia.?relativa|top\d+/, 'nameBarplot'],
+    [/conteos|counts|feature.?table|otu.?table|asv.?table/, 'nameCounts'],
+    [/ufc|cfu|\bnmp\b|\bmpn\b|recuento|placa|aerobi|coliform|mesofil/, 'nameMicrobial'],
   ];
-  for (const [re, what] of byName) {
-    if (re.test(name)) return `Por el nombre parece ${what}. Comprueba que las columnas casan con ese formato (ver la guía de #/cargar).`;
+  for (const [re, key] of byName) {
+    if (re.test(name)) return t('ingest.' + key);
   }
   return null;
 }
@@ -428,7 +429,7 @@ export async function ingestFile(file) {
       let head = '';
       try { head = await file.slice(0, 400).text(); } catch (e) { /* noop */ }
       if (head && head.replace(/^\s+/, '')[0] !== '@') {
-        warnings.push('"' + name + '": no parece un FASTQ (la primera línea no empieza por "@").');
+        warnings.push(t('ingest.notFastq', { name }));
         return { results, warnings };
       }
     }
@@ -457,13 +458,13 @@ export async function ingestFile(file) {
 
     const dataEntries = entries.filter((e) => /\/data\//.test(e.name) && !e.name.endsWith('/'));
     if (dataEntries.length === 0) {
-      warnings.push('"' + name + '": no se encontró contenido reconocible dentro del artefacto QIIME2.');
+      warnings.push(t('ingest.emptyArtifact', { name }));
       return { results, warnings };
     }
     const hasBiomOnly = dataEntries.some((e) => /\.biom$/i.test(e.name))
       && !dataEntries.some((e) => /\.(tsv|csv)$/i.test(e.name));
     if (hasBiomOnly) {
-      warnings.push('"' + name + '" contiene una tabla en formato BIOM (binario). Esta versión aún no lee BIOM en el navegador. Expórtala con `biom convert -i feature-table.biom -o feature-table.tsv --to-tsv` y sube el .tsv resultante.');
+      warnings.push(t('ingest.biom', { name }));
     }
     // los nombres internos genéricos (distance-matrix.tsv, alpha-diversity.tsv…)
     // no dicen qué métrica es — para esos usamos el nombre del .qza de fuera
@@ -486,7 +487,7 @@ export async function ingestFile(file) {
         if (looksLikeOrdination(text)) {
           const ord = parseOrdination(text, hint);
           if (ord) { results.push({ kind: 'ordination', ...ord }); }
-          else warnings.push('"' + shortName + '" (dentro de ' + name + '): ordination.txt ilegible.');
+          else warnings.push(t('ingest.badOrdination', { inner: shortName, name }));
         }
         continue;
       }
@@ -495,7 +496,7 @@ export async function ingestFile(file) {
       if (classified) results.push(classified);
       else {
         const hint2 = diagnoseTable(headers, rows, hint);
-        warnings.push('"' + shortName + '" (dentro de ' + name + '): no se reconoce el formato.' + (hint2 ? ' ' + hint2 : ' Puedes mapearlo a mano si es necesario.'));
+        warnings.push(t('ingest.unknownInside', { inner: shortName, name, hint: hint2 || t('ingest.mapByHand') }));
       }
     }
     return { results, warnings, provenance };
@@ -505,14 +506,14 @@ export async function ingestFile(file) {
   if (lower.endsWith('.gz')) {
     const innerName = name.replace(/\.gz$/i, '');
     if (!/\.(tsv|csv|txt)$/i.test(innerName)) {
-      warnings.push('"' + name + '": solo se descomprimen .tsv.gz / .csv.gz / .txt.gz. Los .biom.gz u otros binarios comprimidos no se leen aquí.');
+      warnings.push(t('ingest.gzOnlyTables', { name }));
       return { results, warnings };
     }
     let text;
     try {
       text = await gunzipText(await file.arrayBuffer());
     } catch (e) {
-      warnings.push('"' + name + '": no se ha podido descomprimir: ' + (e && e.message ? e.message : 'gzip inválido') + '.');
+      warnings.push(t('ingest.gzFailed', { name, reason: e && e.message ? e.message : t('ingest.badGzip') }));
       return { results, warnings };
     }
     const { headers, rows } = parseTable(text);
@@ -520,7 +521,7 @@ export async function ingestFile(file) {
     if (classified) results.push(classified);
     else {
       const hint = diagnoseTable(headers, rows, innerName);
-      warnings.push('"' + innerName + '" (descomprimido de ' + name + '): no se ha reconocido el formato.' + (hint ? ' ' + hint : ''));
+      warnings.push(t('ingest.unknownGz', { inner: innerName, name, hint: hint || '' }).trim());
     }
     return { results, warnings };
   }
@@ -531,7 +532,7 @@ export async function ingestFile(file) {
     if (looksLikeOrdination(text)) {
       const ord = parseOrdination(text, name);
       if (ord) { results.push({ kind: 'ordination', ...ord }); return { results, warnings }; }
-      warnings.push('"' + name + '": parece un ordination.txt pero no se han podido leer las coordenadas.');
+      warnings.push(t('ingest.badOrdinationText', { name }));
       return { results, warnings };
     }
     const { headers, rows } = parseTable(text);
@@ -539,12 +540,11 @@ export async function ingestFile(file) {
     if (classified) results.push(classified);
     else {
       const hint = diagnoseTable(headers, rows, name);
-      warnings.push('"' + name + '": no se ha podido determinar qué tipo de dato es.' +
-        (hint ? ' ' + hint : ' Revisa que la primera fila tenga cabeceras, o usa la guía de formatos de #/cargar.'));
+      warnings.push(t('ingest.unknownTable', { name, hint: hint || t('ingest.checkHeaders') }));
     }
     return { results, warnings };
   }
 
-  warnings.push('"' + name + '": formato no soportado (se aceptan .qza, .qzv, .tsv, .csv, .txt y .tsv.gz/.csv.gz).');
+  warnings.push(t('ingest.unsupported', { name }));
   return { results, warnings };
 }

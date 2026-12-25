@@ -119,7 +119,7 @@ text.ce-title { font-family:var(--font-display); font-size:15px; font-weight:600
 .ce-geometry h5 { margin:0 0 8px; font-size:11.5px; font-weight:600; color:var(--ink-2); }
 .ce-geom-rows { display:flex; flex-direction:column; gap:8px; max-width:420px; }
 .ce-geom-row { display:flex; align-items:center; gap:8px; }
-.ce-geom-row label { flex:0 0 auto; min-width:150px; font-size:12px; color:var(--ink-2); }
+.ce-geom-row label { flex:0 0 auto; min-width:150px; max-width:150px; font-size:12px; color:var(--ink-2); }
 .ce-geom-row .ql-inputrow { display:flex; align-items:center; gap:8px; flex:1; }
 .ce-geom-row input[type=range] { flex:1; min-width:0; }
 .ce-geom-row input[type=number] { width:64px; flex:none; }
@@ -127,7 +127,7 @@ text.ce-title { font-family:var(--font-display); font-size:15px; font-weight:600
 .ce-stats h5 { margin:0 0 8px; font-size:11.5px; font-weight:600; color:var(--ink-2); }
 .ce-stats-rows { display:flex; flex-direction:column; gap:8px; max-width:420px; }
 .ce-stats-row { display:flex; align-items:center; gap:8px; }
-.ce-stats-row label { flex:0 0 auto; min-width:150px; font-size:12px; color:var(--ink-2); }
+.ce-stats-row label { flex:0 0 auto; min-width:150px; max-width:150px; font-size:12px; color:var(--ink-2); }
 .ce-stats-row select { flex:1; min-width:0; }
 .ce-stats-diagnostic p { margin:0; }
 .ce-stats-diagnostic .ce-stats-applied { margin-bottom:4px; color:var(--ink); }
@@ -137,7 +137,7 @@ text.ce-title { font-family:var(--font-display); font-size:15px; font-weight:600
 .ce-colorscale h5 { margin:0 0 8px; font-size:11.5px; font-weight:600; color:var(--ink-2); }
 .ce-cs-rows { display:flex; flex-direction:column; gap:8px; max-width:420px; }
 .ce-cs-row { display:flex; align-items:center; gap:8px; }
-.ce-cs-row label { flex:0 0 auto; min-width:150px; font-size:12px; color:var(--ink-2); }
+.ce-cs-row label { flex:0 0 auto; min-width:150px; max-width:150px; font-size:12px; color:var(--ink-2); }
 .ce-cs-row select { flex:1; min-width:0; }
 .ce-cs-row input[type=number] { width:72px; flex:none; }
 .ce-cs-row input[type=text] { flex:1; min-width:120px; height:26px; padding:2px 8px; font-size:12px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--ink); }
