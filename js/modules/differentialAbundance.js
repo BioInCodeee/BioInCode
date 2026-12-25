@@ -12,7 +12,7 @@ import { annotateKO, keggEntryUrl } from '../lib/koAnnotate.js';
 import { svgEl, escapeHtml, delegateHover, plotClip } from '../lib/dom.js';
 import { showTooltip as showTooltipCentral, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
-import { rStr } from '../lib/rScript.js';
+import { rStr, rComment } from '../lib/rScript.js';
 import { trackHash } from '../lib/fileHash.js';
 
 const MARGIN = { top: 48, right: 28, bottom: 86, left: 58 };
@@ -39,57 +39,60 @@ export function buildRScript(taxonCol, lfcCol, padjCol, lfcThresh, padjThresh, s
   const entPl = isKO ? 'kos' : 'taxones';
   // Los nombres vienen del archivo del usuario: van siempre como cadena de R
   // (rStr), nunca como código. Así también funcionan los que llevan espacios.
-  return `# Volcano plot de abundancia diferencial${isKO ? ' funcional (KOs)' : ''}, generado por BioInCode
-# Reproduce, en R, el mismo gráfico y los mismos umbrales que has usado aquí.
+  // Los textos salen en el idioma de la interfaz, por rStr() o rComment().
+  const [up, down, ns] = [t('differential.legendUp'), t('differential.legendDown'), t('differential.legendNs')].map(rStr);
+  const level = (s) => s.padEnd(20) + ' = ';
+  const step = (text) => rComment(text, '## ');
+  return `${rComment(isKO ? t('rs.volHeadKo') : t('rs.volHead'))}
+${rComment(t('rs.volWhat'))}
 
 library(ggplot2)
 
-## 1. Cargar tu tabla de resultados (la misma que subiste)
-res <- read.csv(${rStr(sourceFileName || 'tu_tabla.csv')}, check.names = FALSE)
+${step(t('rs.volLoad'))}
+res <- read.csv(${rStr(sourceFileName || t('rs.volYourTable'))}, check.names = FALSE)
 
-## Tus columnas, con los nombres que usa el resto del script
+${step(t('rs.volColumns'))}
 res$${ent}${' '.repeat(Math.max(1, 15 - ent.length))}<- res[[${rStr(taxonCol)}]]
 res$log2FoldChange <- res[[${rStr(lfcCol)}]]
 res$padj           <- res[[${rStr(padjCol)}]]
 
-## 2. Umbrales (los mismos que en BioInCode)
+${step(t('rs.volThresholds'))}
 lfc_threshold  <- ${lfcThresh}
 padj_threshold <- ${padjThresh}
 
-res$estado <- "No significativo"
-res$estado[res$log2FoldChange >=  lfc_threshold & res$padj < padj_threshold] <- "Enriquecido"
-res$estado[res$log2FoldChange <= -lfc_threshold & res$padj < padj_threshold] <- "Reducido"
+res$estado <- ${ns}
+res$estado[res$log2FoldChange >=  lfc_threshold & res$padj < padj_threshold] <- ${up}
+res$estado[res$log2FoldChange <= -lfc_threshold & res$padj < padj_threshold] <- ${down}
 
 ## 3. Volcano plot
 ggplot(res, aes(x = log2FoldChange, y = -log10(padj), color = estado)) +
   geom_point(alpha = 0.85, size = 2) +
   scale_color_manual(values = c(
-    "Enriquecido"        = "#e34948",
-    "Reducido"           = "#2a78d6",
-    "No significativo"   = "#a6a49c"
+    ${level(up)}"#e34948",
+    ${level(down)}"#2a78d6",
+    ${level(ns)}"#a6a49c"
   )) +
   geom_vline(xintercept = c(-lfc_threshold, lfc_threshold), linetype = "dashed", color = "grey50") +
   geom_hline(yintercept = -log10(padj_threshold), linetype = "dashed", color = "grey50") +
   theme_minimal(base_size = 13) +
   labs(x = "log2 Fold Change", y = expression(-log[10](padj)), color = NULL,
-       title = "Abundancia diferencial${isKO ? ' funcional' : ''}")
+       title = ${rStr(isKO ? t('rs.volPlotTitleKo') : t('rs.volPlotTitle'))})
 
-## 4. Exportar los ${entPl} significativos
-write.csv(subset(res, estado != "No significativo"),
+${step(isKO ? t('rs.volExportKo') : t('rs.volExport'))}
+write.csv(subset(res, estado != ${ns}),
           "${entPl}_significativos.csv", row.names = FALSE)
 
 ## --------------------------------------------------------------------
-## Si en cambio partes de conteos crudos (no de una tabla ya calculada),
-## el pipeline habitual con DESeq2 sería:
+${step(t('rs.volRawCounts'))}
 ##
 ## library(DESeq2)
 ## counts   <- read.delim("${isKO ? 'ko_pred_metagenome_unstrat.tsv' : 'feature-table.tsv'}", row.names = 1, check.names = FALSE)
 ## metadata <- read.delim("metadata.tsv", row.names = 1)
-## dds <- DESeqDataSetFromMatrix(round(counts), metadata, design = ~ <tu_variable_de_grupo>)
+## dds <- DESeqDataSetFromMatrix(round(counts), metadata, design = ~ <${t('rs.volYourVariable')}>)
 ## dds <- DESeq(dds)
 ## res <- as.data.frame(results(dds))
 ## res$${ent} <- rownames(res)
-## (y continuar desde el paso 2 de arriba)
+${step(t('rs.volContinue'))}
 `;
 }
 

@@ -11,17 +11,17 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
+import { looksSpanish } from './lib/spanish.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 // archivo → motivo (archivo entero), o archivo → { motivo, textos: [regex] }
-const R_SCRIPT = 'script de R descargable: se escribe siempre en español (ver tIn en js/i18n/index.js)';
+const R_CODE = 'código R (nombres de objetos); sus comentarios y mensajes los vigila rscript-langs.mjs';
 const DATA = 'contenido de los archivos de ejemplo, no interfaz';
 const INTERNAL = 'error interno para quien programa, no llega a la interfaz';
 const ALLOW = {
-  'js/lib/rScript.js': R_SCRIPT,
-  'js/lib/rScriptBuilders.js': R_SCRIPT,
-  'js/modules/differentialAbundance.js': { motivo: R_SCRIPT, textos: [/^# Volcano plot/, /library\(ggplot2\)|check\.names|lfc_threshold|res\$|## 4\.|write\.csv|rownames\(res\)|_significativos\.csv/, /^ funcional \(KOs\)$/] },
+  'js/lib/rScriptBuilders.js': R_CODE,
+  'js/modules/differentialAbundance.js': { motivo: R_CODE, textos: [/^\s*(write\.csv\()?.*res\$estado|subset\(res, estado|color = estado/] },
   'js/lib/phenotypes.js': 'lo genera scripts/build-phenotypes-md2.mjs; la interfaz usa inference.trait_*',
   'js/lib/paletteCatalog.js': 'nombres propios de paletas, procedencia y licencia',
   'js/lib/statsValidation.js': 'casos de referencia de la validación',
@@ -80,29 +80,6 @@ export function literals(src) {
     adv();
   }
   return out;
-}
-
-const dict = async (lang) => {
-  const out = [];
-  const walk = (o) => Object.values(o).forEach((v) => (typeof v === 'string' ? out.push(v) : walk(v)));
-  walk((await import('../js/i18n/' + lang + '.js')).default);
-  return new Set(out.join(' ').toLowerCase().match(/\p{L}{4,}/gu));
-};
-// Vocabulario: lo que sale en es.js y no en en.js. Así reconoce «Cerrar» o
-// «Descargando», que no llevan tilde, y crece solo con el diccionario.
-const EN = await dict('en');
-const VOCAB = new Set([...await dict('es')].filter((w) => !EN.has(w)));
-const SHORT = /(^|[^\p{L}_\-./#])(para|desde|hasta|con|sin|una|los|las|del|que|por|hay|más|como|entre|cada|solo)(?![\p{L}_\-/=])/iu;
-
-export function looksSpanish(text) {
-  if (!/\p{L}{2}/u.test(text) || /^\s*[a-z-]+:[^;]+;|\{\s*[a-z-]+:[^}]+\}/.test(text)) return false; // CSS
-  // fuera etiquetas y atributos
-  const s = text.replace(/<[^>]*>/g, ' ').replace(/[\w-]+="[^"]*"?/g, ' ');
-  if (/[áéíóúñ¿¡]/i.test(s)) return true;
-  // una sola palabra en minúsculas o con guiones es un identificador
-  if (/^[\w\-./#:?=[\]"{}]+$/.test(s.trim()) && !/^[A-Z][a-z]+$/.test(s.trim())) return false;
-  if (/\s/.test(s.trim()) && SHORT.test(s)) return true;
-  return (s.toLowerCase().match(/(?<![\p{N}_\-.#/])\p{L}{4,}(?![\p{N}_-])/gu) || []).some((w) => VOCAB.has(w));
 }
 
 const files = [];

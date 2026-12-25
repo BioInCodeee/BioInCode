@@ -5,16 +5,19 @@
 // (ejecutar la herramienta original, no traducir la aproximación) y quedan
 // fuera a propósito.
 //
-// Los scripts se escriben SIEMPRE en español (comentarios para alguien que
-// sabe R básico pero no conoce la app), sea cual sea el idioma de la
-// interfaz; los botones sí van por i18n.
+// Comentarios, mensajes y rótulos salen en el idioma de la interfaz (claves
+// `rs.*`), escritos para alguien que sabe R básico pero no conoce la app. Los
+// nombres de objetos y columnas (`datos`, `comparaciones`…) y de archivos son
+// los mismos en todos los idiomas: el código de dos scripts del mismo análisis
+// es comparable línea a línea. Todo texto traducido entra por rStr(),
+// rComment() o rTail(), nunca suelto.
 //
 // Datos: una tabla de hasta R_EMBED_MAX_ROWS filas va DENTRO del script
 // como data.frame() (autocontenido); si es más grande, el script la lee de
 // un .tsv con nombre y columnas fijos, y el botón "Descargar datos para R"
 // que aparece al lado exporta ese .tsv tal cual lo espera el script.
 
-import { t, tIn } from './i18n.js';
+import { t } from './i18n.js';
 import { METHODS } from './methodEquivalence.js';
 
 export const R_EMBED_MAX_ROWS = 500;
@@ -46,6 +49,16 @@ export function rVec(values, type = 'num', indent = '  ') {
   return 'c(\n' + lines.map((l) => indent + '  ' + l).join('\n') + '\n' + indent + ')';
 }
 
+// El chino no separa palabras con espacios: se puede cortar tras cualquier
+// carácter, salvo que lo que siga sea puntuación de cierre.
+const CJK_PIECES = /[（「《【]*[\u3400-\u9fff][，。、；：！？）」》】]*|[（「《【]*[^\u3000-\u303f\u3400-\u9fff\uff00-\uffef]+[，。、；：！？）」》】]*|./gu;
+const width = (s) => s.length + (s.match(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/g) || []).length;
+
+/** Comentario al final de una línea de código: siempre en una sola línea. */
+export function rTail(text) {
+  return '  # ' + String(text).replace(/\s+/g, ' ').trim();
+}
+
 /** Comentario de R con ajuste de línea (~78 columnas). */
 export function rComment(text, prefix = '# ') {
   const out = [];
@@ -54,14 +67,15 @@ export function rComment(text, prefix = '# ') {
     const lead = (para.match(/^\s*(- )?/) || [''])[0];
     const words = para.trim().split(/\s+/);
     let line = '';
-    words.forEach((w) => {
-      if (line && (prefix + line + ' ' + w).length > 78) {
+    words.forEach((word) => (word.match(CJK_PIECES) || []).forEach((w, i) => {
+      const sep = i ? '' : ' ';
+      if (line && width(prefix + line + sep + w) > 78) {
         out.push(prefix + line);
         line = ' '.repeat(lead.length) + w;
       } else {
-        line = line ? line + ' ' + w : w;
+        line = line ? line + sep + w : w;
       }
-    });
+    }));
     if (line) out.push(prefix + line);
   });
   return out.join('\n');
@@ -87,7 +101,7 @@ export function rTable(varName, columns, { file, what }) {
   if (nRows <= R_EMBED_MAX_ROWS) {
     const cols = columns.map((c) => '  ' + rStr(c.name) + ' = ' + rVec(c.values, c.type, '  '));
     return {
-      code: rComment(what + ' (' + nRows + ' filas, incluidas en el propio script).') + '\n' +
+      code: rComment(t('rs.tableInline', { what, n: nRows })) + '\n' +
         varName + ' <- data.frame(\n' + cols.join(',\n') + ',\n  check.names = FALSE, stringsAsFactors = FALSE\n)',
       dataFile: null,
     };
@@ -100,19 +114,15 @@ export function rTable(varName, columns, { file, what }) {
   // se describen por su forma en vez de listar cientos de nombres
   const wide = colList.length > 30;
   const colDesc = wide
-    ? 'primera columna "' + colList[0] + '" y después ' + (colList.length - 1) + ' columnas (' +
-      colList.slice(1, 4).join(', ') + ', …, ' + colList[colList.length - 1] + ')'
+    ? t('rs.tableWide', { first: colList[0], n: colList.length - 1, some: colList.slice(1, 4).join(', '), last: colList[colList.length - 1] })
     : colList.join(', ');
   const colTypes = wide
     ? 'c(' + rStr(columns[0].type === 'str' ? 'character' : 'numeric') + ', rep(' +
       rStr(columns[1].type === 'str' ? 'character' : 'numeric') + ', ' + (colList.length - 1) + '))'
     : rVec(columns.map((c) => (c.type === 'str' ? 'character' : 'numeric')), 'str', '  ');
-  const code = rComment(what + ' (' + nRows + ' filas). Es demasiado grande para ir dentro del script: ' +
-      'descárgalo con el botón "Descargar datos para R" de BioInCode (junto al botón de este script) y ' +
-      'guárdalo en la misma carpeta que este archivo, con el nombre "' + file + '". ' +
-      'Es un texto separado por tabuladores, en UTF-8, con estas columnas en este orden:') + '\n' +
+  const code = rComment(t('rs.tableFile', { what, n: nRows, file, btn: t('rscript.dataBtn') })) + '\n' +
     rComment(colDesc, '#   ') + '\n' +
-    '# (si R no lo encuentra, usa setwd() para ir a esa carpeta o pon aquí la ruta completa)\n' +
+    rComment(t('rs.tableSetwd')) + '\n' +
     varName + ' <- read.delim(' + rStr(file) + ', check.names = FALSE, stringsAsFactors = FALSE,\n' +
     '  quote = "", na.strings = "NA", encoding = "UTF-8", colClasses = ' + colTypes + ')\n' +
     (wide
@@ -122,7 +132,7 @@ export function rTable(varName, columns, { file, what }) {
 }
 
 /** Texto de la nota de validación (Nivel A/B/C) tal cual lo muestra la app
- *  junto al resultado (claves equiv.* de i18n, en español). */
+ *  junto al resultado (claves equiv.* de i18n). */
 export function validationNote(ids) {
   const byLevel = { A: [], B: [], C: [] };
   ids.forEach((id) => {
@@ -131,15 +141,15 @@ export function validationNote(ids) {
   });
   const parts = [];
   if (byLevel.A.length) {
-    parts.push(tIn('es', 'equiv.levelATitle') + ' ' + tIn('es', 'equiv.levelABody', { tool: byLevel.A.map((m) => m.tool).join(' · ') }));
+    parts.push(t('equiv.levelATitle') + ' ' + t('equiv.levelABody', { tool: byLevel.A.map((m) => m.tool).join(' · ') }));
   }
   if (byLevel.B.length) {
-    parts.push(tIn('es', 'equiv.levelBTitle') + ' ' + tIn('es', 'equiv.levelBBody', { tool: byLevel.B.map((m) => m.tool).join(' · ') }));
+    parts.push(t('equiv.levelBTitle') + ' ' + t('equiv.levelBBody', { tool: byLevel.B.map((m) => m.tool).join(' · ') }));
   }
   if (byLevel.C.length) {
     const tools = byLevel.C.map((m) => m.tool).join(' · ');
     const where = [...new Set(byLevel.C.map((m) => m.where).filter(Boolean))].join(' · ');
-    parts.push(tIn('es', 'equiv.levelCTitle') + ' ' + tIn('es', where ? 'equiv.levelCBody' : 'equiv.levelCBodyNoWhere', { tool: tools, where }));
+    parts.push(t('equiv.levelCTitle') + ' ' + t(where ? 'equiv.levelCBody' : 'equiv.levelCBodyNoWhere', { tool: tools, where }));
   }
   return parts;
 }
@@ -150,34 +160,33 @@ export function validationNote(ids) {
  */
 export function rHeader(o) {
   const bar = '# ' + '='.repeat(74);
-  const out = [bar, '#  BioInCode · script de R equivalente', rComment(o.title, '#  '),
-    '#  Generado el ' + new Date().toISOString().slice(0, 10) + ' con los datos y opciones de la sesión.', bar, '#'];
-  out.push('# QUÉ REPRODUCE', rComment(o.what), '#');
-  out.push('# PAQUETES Y FUNCIONES DE R QUE USA');
+  const out = [bar, rComment(t('rs.headName'), '#  '), rComment(o.title, '#  '),
+    rComment(t('rs.headDate', { date: new Date().toISOString().slice(0, 10) }), '#  '), bar, '#'];
+  out.push(rComment(t('rs.headWhat')), rComment(o.what), '#');
+  out.push(rComment(t('rs.headFunctions')));
   o.functions.forEach((f) => out.push(rComment('- ' + f)));
   out.push('#');
   const notes = validationNote(o.methodIds || []);
   if (notes.length) {
-    out.push('# NOTA DE VALIDACIÓN (el texto de BioInCode para este método)');
+    out.push(rComment(t('rs.headValidation')));
     notes.forEach((n) => out.push(rComment(n, '#   ')));
     out.push('#');
   }
-  out.push('# PARÁMETROS DE ESTA SESIÓN');
+  out.push(rComment(t('rs.headParams')));
   o.params.forEach(([k, v]) => out.push(rComment('- ' + k + ': ' + v)));
   (o.notes || []).forEach((n) => { out.push('#'); out.push(rComment(n)); });
-  out.push('#', '# Cómo usarlo: abre este archivo en RStudio (o en R) y ejecútalo entero', '# (en RStudio: botón "Source"). Los resultados salen en la consola.', bar);
+  out.push('#', rComment(t('rs.headHowTo')), bar);
   return out.join('\n');
 }
 
-/** Bloque "# Paquetes necesarios". */
+/** Bloque de paquetes necesarios. */
 export function rPackages(pkgs) {
-  const out = ['', '# ---- Paquetes necesarios ' + '-'.repeat(50)];
+  const out = [rSection(t('rs.pkgTitle'))];
   if (!pkgs.length) {
-    out.push('# Solo se usan funciones de R base (paquete "stats", que ya viene con R):', '# no hace falta instalar nada.');
+    out.push(rComment(t('rs.pkgNone')));
     return out.join('\n');
   }
-  out.push('# Si no los tienes instalados, quita el "#" de la línea siguiente y',
-    '# ejecútala una sola vez:',
+  out.push(rComment(t('rs.pkgInstall')),
     '# install.packages(' + (pkgs.length === 1 ? rStr(pkgs[0]) : 'c(' + pkgs.map(rStr).join(', ') + ')') + ')');
   pkgs.forEach((p) => out.push('suppressPackageStartupMessages(library(' + p + '))'));
   return out.join('\n');
@@ -186,7 +195,7 @@ export function rPackages(pkgs) {
 /** Encabezado de sección dentro del script. */
 export function rSection(title) {
   title = String(title).replace(/\s+/g, ' '); // un salto de línea sacaría el resto del comentario
-  return '\n# ---- ' + title + ' ' + '-'.repeat(Math.max(4, 68 - title.length));
+  return '\n# ---- ' + title + ' ' + '-'.repeat(Math.max(4, 68 - width(title)));
 }
 
 /** Descarga un texto como archivo. */

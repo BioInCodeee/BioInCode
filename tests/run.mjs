@@ -134,6 +134,7 @@ const SUITE = [
   { name: 'stats/statautoselect', file: 'stats/statautoselect.mjs', kind: 'R' },
   { name: 'statautoselect-editor', file: 'statautoselect-editor.mjs', kind: 'navegador' },
   { name: 'rscript-builders', file: 'rscript-builders.mjs', kind: 'R' },
+  { name: 'rscript-langs', file: 'rscript-langs.mjs', kind: 'estático' },
   { name: 'rscript-export', file: 'rscript-export.mjs', kind: 'navegador' },
   { name: 'figurefonts', file: 'figurefonts.mjs', kind: 'navegador' },
   { name: 'stats/primertm', file: 'stats/primertm.mjs', kind: 'Biopython' },
