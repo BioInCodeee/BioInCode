@@ -70,6 +70,16 @@ export function methodsText(selectedIds) {
     if (bits.length) P.push(M('intro', { list: bits.join(', ') }));
   }
 
+  // --- controles negativos ---
+  // solo si se usa la tabla limpia: mirar la página no cambia el análisis
+  const clean = state.taxaCounts && state.taxaCounts.origin;
+  if (clean && clean.method === 'limpieza') {
+    const n = Number(clean.removed) || 0;
+    P.push(clean.filter === 'prevalence' || clean.filter === 'frequency'
+      ? M('decontam', { how: M(clean.filter === 'frequency' ? 'dcFreq' : 'dcPrev'), th: Number(clean.threshold) || 0, n })
+      : M('cleanManual', { n }));
+  }
+
   // --- barplots ---
   const cl = communityLevels();
   if (sel.has('barplots') && cl) {

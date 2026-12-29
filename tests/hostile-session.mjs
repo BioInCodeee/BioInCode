@@ -15,7 +15,7 @@ if (!findChrome()) { console.log('(sin Chrome: se omite)'); process.exit(0); }
 const { ensureServer } = await import('./lib/server.mjs');
 const { connect } = await import('./lib/cdp.mjs');
 const { sleep, LOAD_ALL, ROUTES, waitQC, walkRoute } = await import('./lib/app.mjs');
-const EXTRA = ['#/arbolcalor', '#/temporal', '#/inferencia', '#/calculadora', '#/diseno', '#/mapa-placa', '#/antagonismo', '#/qpcr'];
+const EXTRA = ['#/controles', '#/arbolcalor', '#/temporal', '#/inferencia', '#/calculadora', '#/diseno', '#/mapa-placa', '#/antagonismo', '#/qpcr'];
 
 const server = await ensureServer();
 const c = await connect({ url: server.url + '/index.html', label: 'hostile-session' });

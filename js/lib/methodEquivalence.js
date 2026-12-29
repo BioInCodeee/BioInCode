@@ -30,6 +30,7 @@ export const METHODS = Object.freeze({
   mclr: { level: 'A', tool: 'vegan::decostand("rclr")' },
   bh: { level: 'A', tool: 'stats::p.adjust("BH")' },
   'permanova-margin-f': { level: 'A', tool: 'vegan::adonis2 (margin)' },
+  decontam: { level: 'A', tool: 'decontam::isContaminant' },
   'permanova-f': { level: 'A', tool: 'vegan::adonis2 (pseudo-F)' },
   'permdisp-f': { level: 'A', tool: 'vegan::betadisper (type = "centroid") → anova (F)' },
   // Nivel B

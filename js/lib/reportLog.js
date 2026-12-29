@@ -19,7 +19,7 @@ import { state } from '../state.js';
 
 /** Rutas cuyo contenido es un resultado de análisis (orden = orden del informe). */
 export const REPORT_ROUTES = [
-  'qc', 'barplots', 'alfa', 'beta', 'temporal', 'venn', 'correlograma',
+  'qc', 'controles', 'barplots', 'alfa', 'beta', 'temporal', 'venn', 'correlograma',
   'diferencial', 'funcional', 'inferencia', 'recuentos', 'primers', 'arbol', 'sanger',
 ];
 

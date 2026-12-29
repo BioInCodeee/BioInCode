@@ -29,6 +29,7 @@ const ICONS = {
   arbol: ic('<path d="M3 12H6M6 6.75V17.25M6 6.75H13M6 17.25H13M13 4.5V9M13 4.5H20M13 9H20M13 15V19.5M13 15H20M13 19.5H20"/>'),
   sanger: ic('<path d="M4 20V4M4 4c3 3 5-2 8 0s5-2 8 0M4 9c3 3 5-2 8 0s5-2 8 0M4 14c3 3 5-2 8 0s5-2 8 0"/>'),
   venn: ic('<circle cx="9.5" cy="12" r="6"/><circle cx="14.5" cy="12" r="6"/>'),
+  controles: ic('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>'),
   qc: ic('<path d="M4 20h16"/><path d="M6.5 20V9M11 20V7.5M15.5 20V10.5M20 20V15"/>'),
   correlogram: ic('<rect x="4" y="4" width="16" height="16" rx="1.6"/><path d="M4 9.33h16M4 14.66h16M9.33 4v16M14.66 4v16"/><circle cx="6.7" cy="6.7" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="17.3" cy="17.3" r="1" fill="currentColor" stroke="none"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/>'),
   functional: ic('<path d="M4 19h16"/><rect x="5.5" y="12" width="3.4" height="7" rx="0.8"/><rect x="10.3" y="7" width="3.4" height="12" rx="0.8"/><rect x="15.1" y="10" width="3.4" height="9" rx="0.8"/><path d="M4.5 5.5c2-2 3.5 2 5.5 0s3.5 2 5.5 0 3.5 2 4 1.5"/>'),
@@ -48,6 +49,7 @@ export const ROUTES = [
   { id: '', navKey: 'nav.home', icon: 'home', group: 'home' },
   { id: 'cargar', navKey: 'nav.upload', icon: 'upload', group: 'data' },
   { id: 'qc', navKey: 'nav.qc', icon: 'qc', group: 'data' },
+  { id: 'controles', navKey: 'nav.controles', icon: 'controles', group: 'data' },
   { id: 'barplots', navKey: 'nav.barplots', icon: 'bars', group: 'composition' },
   { id: 'alfa', navKey: 'nav.alpha', icon: 'alpha', group: 'composition' },
   { id: 'beta', navKey: 'nav.beta', icon: 'beta', group: 'composition' },
@@ -126,6 +128,7 @@ export function slotFilled(routeId) {
     case 'correlograma': return !!state.metadata || !!state.alphaDiversity || hasCommunityLevels() || !!state.taxaCounts;
     case 'temporal': return !!state.metadata && (!!state.alphaDiversity || hasCommunityLevels() || !!state.taxaCounts);
     case 'funcional': return !!state.functionalKO && !!state.functionalCategories && !!state.metadata;
+    case 'controles': return !!state.taxaCounts || !!state.taxaBarplot;
     case 'qc': return Array.isArray(state.sequenceQC) && state.sequenceQC.length > 0;
     case 'informe': return hasCommunityLevels() || !!state.alphaDiversity || !!state.betaDiversity ||
       !!state.ordination || !!state.differentialAbundance || !!state.taxaCounts ||

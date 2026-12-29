@@ -33,6 +33,7 @@ The screenshots show the Spanish interface.
 |---|---|---|
 | **Load data** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Recognizes the type of each file, sends it to its module and shows the provenance of `.qza` files |
 | **Quality control (FASTQ)** | `.fastq`, `.fq`, with or without `.gz` | FastQC-style report and a comparison table across samples |
+| **Controls and cleaning** | count table with extraction or PCR blanks, or with DNA concentration | Taxa that look like contaminants according to decontam, a clean table without them or chloroplasts and mitochondria, and a list to filter in QIIME 2 |
 | **Taxonomic barplots** | `table.qza` and `taxonomy.qza` (levels are computed by summing ASVs per rank), or the `.qzv` from `qiime taxa barplot`, or an abundance table per taxon | Stacked bars, bubbles, alluvial and sunburst plots, and candidate taxa per group (Kruskal-Wallis, LinDA and Random Forest) |
 | **Alpha diversity** | diversity vector or count table, and metadata | Boxplot per group with the appropriate test, indices computed from counts and rarefaction curves |
 | **Beta diversity** | distance matrix, PCoA or abundance table | Heatmap with UPGMA, PCoA, PERMANOVA, PERMDISP, RDA and CCA |
@@ -82,15 +83,15 @@ you can **download the R script** that repeats the analysis with the same data.
 - **The co-occurrence network is exploratory.** It uses the CLR scale and corrects the
   p-value for the number of pairs, but it does not separate the effect of groups or
   time, and it corrects less well below 30 taxa. The matrix uses percentages, uncorrected.
-- **It does not detect contaminants** from negative controls.
+- **Controls and cleaning** suggests and you decide. With few blanks it detects little,
+  and it does not correct barplots, alpha or beta already computed in QIIME 2.
 - **UniFrac** is drawn if you load the QIIME 2 matrix, but it is not computed here.
 - BIOM tables can have up to 10 million cells (taxa × samples).
   For FASTQ, a subsample of 200,000 reads is analyzed, adjustable.
 
 For what is missing here, other tools exist:
 [QIIME 2](https://qiime2.org) and [RAPID](https://doi.org/10.1093/bioinformatics/btag688)
-start from the reads, [Namco](https://doi.org/10.1099/mgen.0.000852) filters
-contaminants with decontam, and
+start from the reads, and
 [SimpleMicrobiome](https://doi.org/10.71150/jm.2606011) builds networks with
 methods for compositional data. Kan et al. (2026) compare
 [eight web applications](https://doi.org/10.3389/fmicb.2025.1711000) of this kind.

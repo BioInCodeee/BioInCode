@@ -1,0 +1,35 @@
+// js/lib/taxonFlags.js: SILVA, Greengenes, sin asignar y nombres trampa.
+//   node tests/taxonflags.mjs
+import { APP_ROOT } from './lib/env.mjs';
+const { classifyLineage, flagTaxa } = await import(APP_ROOT + '/js/lib/taxonFlags.js');
+let ok = true;
+const eq = (name, got, want) => { const pass = got === want; console.log((pass ? '  ✓ ' : '  ✗ ') + name + (pass ? '' : '  obtenido ' + got)); if (!pass) ok = false; };
+eq('SILVA cloroplasto (o__)', classifyLineage('d__Bacteria;p__Cyanobacteria;c__Cyanobacteriia;o__Chloroplast;f__Chloroplast;g__Chloroplast'), 'chloroplast');
+eq('SILVA antiguo D_3__Chloroplast', classifyLineage('D_0__Bacteria;D_1__Cyanobacteria;D_2__Chloroplast;D_3__Chloroplast'), 'chloroplast');
+eq('Greengenes cloroplasto (c__)', classifyLineage('k__Bacteria; p__Cyanobacteria; c__Chloroplast; o__Streptophyta'), 'chloroplast');
+eq('SILVA mitocondria (f__)', classifyLineage('d__Bacteria;p__Proteobacteria;c__Alphaproteobacteria;o__Rickettsiales;f__Mitochondria;g__Mitochondria'), 'mitochondria');
+eq('Greengenes mitocondria en minúsculas', classifyLineage('k__Bacteria; p__Proteobacteria; c__Alphaproteobacteria; o__Rickettsiales; f__mitochondria'), 'mitochondria');
+eq('eucariota d__', classifyLineage('d__Eukaryota;p__Ascomycota'), 'eukaryote');
+eq('eucariota k__', classifyLineage('k__Eukaryota;p__Chlorophyta'), 'eukaryote');
+eq('eucariota D_0__', classifyLineage('D_0__Eukaryota;D_1__Fungi'), 'eukaryote');
+eq('Unassigned', classifyLineage('Unassigned'), 'unassigned');
+eq('solo dominio', classifyLineage('d__Bacteria'), 'unassigned');
+eq('bacteria normal', classifyLineage('d__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Lactobacillaceae;g__Lactobacillus'), null);
+eq('trampa: género Mitomyces', classifyLineage('d__Bacteria;p__X;c__Y;o__Z;f__W;g__Mitomyces'), null);
+eq('trampa: género Chloroplastida_x', classifyLineage('d__Bacteria;p__X;c__Y;o__Z;f__W;g__Chloroplastida_x'), null);
+eq('trampa: familia Mitochondriaceae', classifyLineage('d__Bacteria;p__X;c__Y;o__Z;f__Mitochondriaceae'), null);
+eq('trampa: Chloroplast como género, no como orden', classifyLineage('d__Bacteria;p__X;c__Y;o__Z;f__W;g__Chloroplast'), null);
+eq('trampa: Eukaryota fuera del dominio', classifyLineage('d__Bacteria;p__X;c__Y;o__Z;f__W;g__Eukaryota'), null);
+eq('linaje colapsado d__Bacteria;__;__', classifyLineage('d__Bacteria;__;__'), 'unassigned');
+eq('rangos vacíos k__Bacteria; p__; c__', classifyLineage('k__Bacteria; p__; c__'), 'unassigned');
+eq('rangos vacíos con D_n__', classifyLineage('D_0__Bacteria;D_1__;D_2__'), 'unassigned');
+eq('vacío entre rangos con nombre no cambia el resto', classifyLineage('d__Bacteria;p__;c__Chloroplast'), 'chloroplast');
+eq('nombre simple de ASV', classifyLineage('ASV001'), null);
+const tx = { headers: ['Feature ID', 'Taxon', 'Confidence'], rows: [{ 'Feature ID': 'a1', Taxon: 'd__Bacteria;p__P;c__C;o__Chloroplast', Confidence: '1' }, { 'Feature ID': 'a2', Taxon: 'Unassigned', Confidence: '1' }] };
+const f = flagTaxa(['a1', 'a2', 'a3', 'd__Bacteria;p__P;c__C;o__O;f__Mitochondria'], tx);
+eq('por id: a1 cloroplasto', f[0], 'chloroplast');
+eq('por id: a2 sin asignar', f[1], 'unassigned');
+eq('id desconocido: su nombre', f[2], null);
+eq('el propio nombre si es un linaje', f[3], 'mitochondria');
+console.log('\nRESULTADO taxonflags: ' + (ok ? 'PASS' : 'FAIL'));
+process.exit(ok ? 0 : 1);

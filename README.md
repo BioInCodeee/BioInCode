@@ -31,6 +31,7 @@ La interfaz está en español, inglés, italiano, alemán y chino.
 |---|---|---|
 | **Carga de datos** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Reconoce el tipo de cada archivo, lo lleva a su módulo y enseña la procedencia de los `.qza` |
 | **Control de calidad (FASTQ)** | `.fastq`, `.fq`, con o sin `.gz` | Informe estilo FastQC y tabla comparativa entre muestras |
+| **Controles y limpieza** | tabla de conteos con blancos de extracción o de PCR, o con la concentración de ADN | Taxones que parecen contaminantes según decontam, tabla limpia sin ellos y sin cloroplastos ni mitocondrias, y lista para filtrar en QIIME 2 |
 | **Barplots taxonómicos** | `table.qza` y `taxonomy.qza` (los niveles se calculan sumando los ASV por rango), o el `.qzv` de `qiime taxa barplot`, o una tabla de abundancia por taxón | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
 | **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos y curvas de rarefacción |
 | **Diversidad beta** | matriz de distancias, PCoA o tabla de abundancia | Mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA y CCA |
@@ -80,15 +81,15 @@ En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano y LinDA se puede
 - **La red de co-ocurrencia es exploratoria.** Usa la escala CLR y corrige el valor p
   por el número de parejas, pero no separa el efecto de los grupos o del tiempo, y
   con menos de 30 taxones corrige peor. La matriz va en porcentajes y sin corregir.
-- **No detecta contaminantes** a partir de los controles negativos.
+- **Controles y limpieza** propone y tú decides. Con pocos blancos detecta poco, y no
+  corrige los barplots, la alfa o la beta que ya traigas calculados de QIIME 2.
 - **UniFrac** se dibuja si cargas la matriz de QIIME 2, pero no se calcula aquí.
 - Las tablas BIOM pueden tener hasta 10 millones de celdas (taxones × muestras).
   Del FASTQ se analiza una submuestra de 200 000 lecturas, ajustable.
 
 Para lo que falta aquí hay otras herramientas:
 [QIIME 2](https://qiime2.org) y [RAPID](https://doi.org/10.1093/bioinformatics/btag688)
-parten de las lecturas, [Namco](https://doi.org/10.1099/mgen.0.000852) filtra
-contaminantes con decontam y
+parten de las lecturas, y
 [SimpleMicrobiome](https://doi.org/10.71150/jm.2606011) construye redes con
 métodos para datos composicionales. Kan et al. (2026) comparan
 [ocho aplicaciones web](https://doi.org/10.3389/fmicb.2025.1711000) de este tipo.

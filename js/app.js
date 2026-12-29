@@ -63,6 +63,7 @@ const moduleLoaders = {
   funcional: () => import('./modules/functional.js'),
   inferencia: () => import('./modules/inference.js'),
   qc: () => import('./modules/sequenceQC.js'),
+  controles: () => import('./modules/controls.js'),
   informe: () => import('./modules/informe.js'),
   recursos: () => import('./modules/recursos.js'),
   glosario: () => import('./modules/glosario.js'),

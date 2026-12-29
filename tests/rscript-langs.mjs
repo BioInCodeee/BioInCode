@@ -20,6 +20,7 @@ import { alphaScript, permanovaScript, constrainedScript, correlogramScript, phy
 import { buildRScript } from '../js/modules/differentialAbundance.js';
 import { lindaScript } from '../js/lib/lindaRScript.js';
 import { lindaAnalysis } from '../js/lib/linda.js';
+import { decontamScript } from '../js/lib/decontamRScript.js';
 
 let failed = false;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (extra ? '  ' + extra : '')); if (!ok) failed = true; };
@@ -61,6 +62,11 @@ function variants() {
     const Y = Array.from({ length: 12 }, () => units.map((_, i) => Math.floor(rnd() * 90) * (zeros && i % k ? 6 : 1) + (zeros ? 0 : 1)));
     const input = { Y, taxa: Y.map((_, i) => 'g__T' + i), units, groups, levels, ref: 'Ctrl', extra: [], blocks: full ? units.map((_, i) => 'b' + (i % 4)) : null, covData: full ? [{ name: 'pH', type: 'num', values: units.map(() => 6 + rnd()) }, { name: 'stage 1', type: 'cat', values: units.map((_, i) => 'xy'[Math.floor(i / 9)]) }] : [] };
     out[`linda-${k}${full ? '-full' : ''}${zeros ? '-zeros' : ''}`] = lindaScript({ input, fit: lindaAnalysis(input), groupCol: 'batch x', blockCol: full ? 'plot' : '', unitCol: full ? 'tube' : '', minPrev: 10 });
+  }
+  for (const method of ['prevalence', 'frequency']) for (const removeControls of [false, true]) {
+    const samples = ['S-1', 'S-2', 'S-3', 'S-4', 'S-5', 'S-6', 'B "1"', 'B-2'];
+    const Y = Array.from({ length: 10 }, () => samples.map((_, j) => (j > 5 ? Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 90))));
+    out[`decontam-${method}${removeControls ? '-ctl' : ''}`] = decontamScript({ taxa: Y.map((_, i) => 'T' + i), samples, Y, isControl: samples.map((_, j) => j > 5), conc: samples.map((_, j) => 2 + j), method, threshold: 0.1, remove: ['T1', 'T3'], removeControls, controlCol: 'type x', concCol: 'ng ul' });
   }
   for (const isKO of [false, true]) for (const file of ['my table.csv', '']) {
     out[`volcano${isKO ? '-ko' : ''}${file ? '' : '-nofile'}`] = { text: buildRScript('Taxon id', 'lfc', 'q value', '1.00', 0.05, file, isKO), dataFiles: [] };

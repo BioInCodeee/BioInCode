@@ -24,6 +24,7 @@ import { loadRealCommunityData } from '../lib/exampleData.js';
 // las mismas cabeceras/orden, así que no se repite ni se puede desincronizar.
 const MODULES_INFO = [
   { route: 'qc', thumb: 'qc', qKey: 'home.q.qc', nameKey: 'nav.qc', descKey: 'modules.qc.desc', glos: 'qc', group: 'data' },
+  { route: 'controles', thumb: 'controles', qKey: 'home.q.controles', nameKey: 'nav.controles', descKey: 'modules.controles.desc', glos: 'decontam', group: 'data' },
   { route: 'barplots', thumb: 'barplots', qKey: 'home.q.barplots', nameKey: 'nav.barplots', descKey: 'modules.barplots.desc', glos: 'relAbund', group: 'composition' },
   { route: 'alfa', thumb: 'alfa', qKey: 'home.q.alfa', nameKey: 'nav.alpha', descKey: 'modules.alpha.desc', glos: 'alphaDiv', group: 'composition' },
   { route: 'beta', thumb: 'beta', qKey: 'home.q.beta', nameKey: 'nav.beta', descKey: 'modules.beta.desc', glos: 'betaDiv', group: 'composition' },

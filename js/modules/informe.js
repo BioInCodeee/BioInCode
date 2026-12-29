@@ -34,6 +34,7 @@ import { slotFilled } from './shell.js';
 // ruta → archivo del módulo y título (clave nav.*)
 const MODULES = {
   qc: { file: 'sequenceQC.js', navKey: 'nav.qc' },
+  controles: { file: 'controls.js', navKey: 'nav.controles' },
   barplots: { file: 'taxaBarplot.js', navKey: 'nav.barplots' },
   alfa: { file: 'alphaDiversity.js', navKey: 'nav.alpha' },
   beta: { file: 'betaDiversity.js', navKey: 'nav.beta' },

@@ -301,7 +301,7 @@ export function incidenceRichnessEstimators(siteBySpecies) {
 
 // ---------- función gamma (para el p-valor de chi-cuadrado) ----------
 
-function logGamma(x) {
+export function logGamma(x) {
   const g = 7;
   const c = [
     0.99999999999980993, 676.5203681218851, -1259.1392167224028,
@@ -316,7 +316,7 @@ function logGamma(x) {
   return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
 }
 
-function gammaP(a, x) {
+export function gammaP(a, x) {
   let sum = 1 / a, term = 1 / a, ap = a;
   for (let n = 1; n < 500; n++) {
     ap += 1;
@@ -327,7 +327,7 @@ function gammaP(a, x) {
   return sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
 }
 
-function gammaQcf(a, x) {
+export function gammaQcf(a, x) {
   const FPMIN = 1e-300;
   let b = x + 1 - a, c = 1 / FPMIN, d = 1 / b, h = d;
   for (let i = 1; i < 500; i++) {

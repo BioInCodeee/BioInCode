@@ -20,6 +20,7 @@ const GLOSSARY = [
       { id: 'relAbund', route: 'barplots' },
       { id: 'rarefaction', route: 'alfa' },
       { id: 'qc', route: 'qc' },
+      { id: 'decontam', route: 'controles' },
       { id: 'session', route: 'cargar' },
     ],
   },
@@ -120,7 +121,7 @@ const GLOSSARY = [
 const ROUTE_NAV = {
   barplots: 'nav.barplots', alfa: 'nav.alpha', beta: 'nav.beta',
   diferencial: 'nav.differential', venn: 'nav.venn', correlograma: 'nav.correlograma',
-  funcional: 'nav.funcional', qc: 'nav.qc', cargar: 'nav.upload', recuentos: 'nav.recuentos',
+  funcional: 'nav.funcional', qc: 'nav.qc', controles: 'nav.controles', cargar: 'nav.upload', recuentos: 'nav.recuentos',
   primers: 'nav.primers', arbol: 'nav.arbol', sanger: 'nav.sanger',
 };
 

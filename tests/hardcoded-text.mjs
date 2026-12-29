@@ -22,10 +22,12 @@ const INTERNAL = 'error interno para quien programa, no llega a la interfaz';
 const ALLOW = {
   'js/lib/rScriptBuilders.js': R_CODE,
   'js/lib/lindaRScript.js': R_CODE,
+  'js/lib/decontamRScript.js': R_CODE,
   'js/modules/differentialAbundance.js': { motivo: R_CODE, textos: [/^\s*(write\.csv\()?.*res\$estado|subset\(res, estado|color = estado/] },
   'js/lib/phenotypes.js': 'lo genera scripts/build-phenotypes-md2.mjs; la interfaz usa inference.trait_*',
   'js/lib/paletteCatalog.js': 'nombres propios de paletas, procedencia y licencia',
   'js/lib/statsValidation.js': 'casos de referencia de la validación',
+  'js/lib/controlsExample.js': 'datos de ejemplo sintéticos: nombres de muestra y de columnas de metadatos',
   'js/lib/exampleData.js': { motivo: DATA, textos: [/^Tratamiento$/, /^Sitio $/] },
   'js/modules/upload.js': { motivo: DATA + ' y nombres de columna que se reconocen', textos: [/^(Tratamiento|Dilución|Factor de dilución|Réplica|Recuento|Aerobios|Coliformes|Punto|Grupo|Tiempo)$/] },
   'js/lib/ingest.js': { motivo: 'nombre de columna que se reconoce', textos: [/^métrica$/] },

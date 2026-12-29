@@ -8,6 +8,10 @@
 const bars = (xs, hs, cls) => xs.map((x, i) => `<rect class="${cls[i % cls.length]}" x="${x}" y="${64 - hs[i]}" width="9" height="${hs[i]}" rx="1.5"/>`).join('');
 
 const THUMBS = {
+  controles: () =>
+    '<path class="th-l" d="M8 64h104M8 10v54" fill="none"/>' +
+    [[20, 20, 0], [34, 30, 0], [46, 22, 0], [60, 40, 0], [76, 34, 0], [26, 52, 1], [40, 56, 1], [92, 18, 0], [100, 44, 0]]
+      .map(([x, y, f]) => `<circle class="${f ? 'th-2' : 'th-1'}" cx="${x}" cy="${y}" r="4.5" fill-opacity=".75"/>`).join(''),
   qc: () =>
     '<path class="th-l" d="M8 64h104M8 10v54" fill="none"/>' +
     bars([14, 27, 40, 53, 66, 79, 92], [30, 38, 44, 46, 41, 26, 18], ['th-2']) +
