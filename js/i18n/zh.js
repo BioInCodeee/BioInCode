@@ -2616,6 +2616,7 @@ export default {
     "colP": "p",
   },
   core: {
+    "unitShared": "“{col}”的某些取值出现在多个组中：总体核心会将它们合并。如果它们是不同的单元，请使用不重复的标识。",
     "tabSets": "共有与独有",
     "tabCore": "核心",
     "groupLabel": "按组比较",

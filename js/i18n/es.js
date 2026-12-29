@@ -2591,6 +2591,7 @@ export default {
     colGroup: 'Grupo', colA: 'A (concentración)', colB: 'B (presencia)', colStat: '√IndVal', colP: 'p',
   },
   core: {
+    "unitShared": "Hay valores de «{col}» que aparecen en varios grupos: en el núcleo del conjunto se juntan. Si son unidades distintas, usa un identificador que no se repita.",
     tabSets: 'Compartidos y exclusivos', tabCore: 'Núcleo',
     groupLabel: 'Comparar por grupo', none: 'Sin grupos',
     unitLabel: 'Contar la prevalencia por', perSample: 'Muestra',

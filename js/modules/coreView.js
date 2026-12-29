@@ -41,8 +41,10 @@ export function renderCore(container, o, paint) {
   if (!keys.includes(o.level)) o.level = keys.includes('6') ? '6' : keys[keys.length - 1];
   const table = levels.levels[o.level];
   const columns = meta ? meta.headers.filter((h) => h !== meta.sampleIdKey) : [];
+  // como grupo, solo columnas con pocos valores: el diagrama usa una máscara de bits
   const distinct = (h) => new Set(meta.rows.map((r) => String(r[h] ?? '').trim()).filter(Boolean)).size;
-  if (o.group !== '' && !columns.includes(o.group)) o.group = columns.find((h) => distinct(h) >= 2 && distinct(h) <= 6) ?? '';
+  const groupable = columns.filter((h) => distinct(h) >= 2 && distinct(h) <= 12);
+  if (o.group !== '' && !groupable.includes(o.group)) o.group = groupable.find((h) => distinct(h) <= 6) ?? '';
 
   const ids = table.rows.map((r) => String(r[table.headers[0]]).trim());
   const blanks = blankMask(meta, ids);
@@ -55,7 +57,7 @@ export function renderCore(container, o, paint) {
   };
 
   const detected = o.group ? repeatedUnitColumn(meta, o.group, ids.filter((id) => !blankSet.has(id))) : null;
-  if (o.unit !== null && o.unit !== '' && !columns.includes(o.unit)) o.unit = null;
+  if (o.unit !== null && o.unit !== '' && (!columns.includes(o.unit) || o.unit === o.group)) o.unit = null;
   const unitCol = o.unit === null ? (detected || '') : o.unit;
 
   let noUnit = 0;
@@ -101,7 +103,7 @@ export function renderCore(container, o, paint) {
   };
   field(t('barplots.levelLabel'), '', select('data-core-level', keys.map((k) => [k, t('barplots.level', { n: k })]), o.level, (v) => { o.level = v; }));
   if (meta) {
-    field(t('core.groupLabel'), '', select('data-core-group', [['', t('core.none')], ...columns.map((c) => [c, c])], o.group, (v) => { o.group = v; }));
+    field(t('core.groupLabel'), '', select('data-core-group', [['', t('core.none')], ...groupable.map((c) => [c, c])], o.group, (v) => { o.group = v; }));
     field(t('core.unitLabel'), t('core.unitHelp'), select('data-core-unit', [['', t('core.perSample')], ...columns.filter((c) => c !== o.group).map((c) => [c, c])], unitCol, (v) => { o.unit = v; }));
   }
   field(t('core.detectionLabel'), t('core.detectionHelp'), number('data-core-detection', o.detection, (v) => { o.detection = v; }));
@@ -117,10 +119,15 @@ export function renderCore(container, o, paint) {
   const minReads = Math.min(...m.totals);
   if (m.isCounts && o.detection / 100 < 1 / minReads) note(t('core.depthWarn', { n: minReads }), true);
 
+  const groupOf = o.group ? makeGroupResolver(meta, o.group) : null;
+  const groups = groupOf ? m.samples.map((s) => (groupOf(s) ? String(groupOf(s)) : null)) : null;
+  const units = unitCol ? m.samples.map((s) => cell(s, unitCol)) : null;
+  if (units && groups && new Set(units).size < new Set(units.map((u, i) => JSON.stringify([u, groups[i]]))).size) {
+    note(t('core.unitShared', { col: escapeHtml(unitCol) }), true);
+  }
   const res = coreAnalysis({
     rel: m.rel, detection: o.detection / 100, prevalence: o.prevalence / 100,
-    units: unitCol ? m.samples.map((s) => cell(s, unitCol)) : null,
-    groups: o.group ? m.samples.map(makeGroupResolver(meta, o.group)).map((g) => (g ? String(g) : null)) : null,
+    units, groups,
   });
 
   const mean = m.taxa.map((_, j) => res.matrix.reduce((a, row) => a + row[j], 0) / res.n);

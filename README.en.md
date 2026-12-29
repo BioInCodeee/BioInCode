@@ -71,7 +71,7 @@ app tells you on screen when a result is level B or C:
 | **B** | Same method, checked against R; permutation p-values vary by chance | LinDA, PERMANOVA, PERMDISP, RDA, CCA, UPGMA |
 | **C** | Inspired by another tool, not a reproduction of it | LEfSe-style panel, Random Forest importance |
 
-For alpha diversity, PERMANOVA, RDA/CCA, correlogram, tree, volcano plot and LinDA
+For alpha diversity, PERMANOVA, RDA/CCA, correlogram, tree, volcano plot, LinDA and IndVal
 you can **download the R script** that repeats the analysis with the same data.
 
 ## Limits

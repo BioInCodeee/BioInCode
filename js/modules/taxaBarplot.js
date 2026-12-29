@@ -1,4 +1,5 @@
 import { renderIndval } from './indvalView.js';
+import { setIndvalUsed } from '../lib/indvalUsed.js';
 import { state, subscribe } from '../state.js';
 import { communityLevels, levelKeys } from '../lib/community.js';
 import { communityNote } from '../lib/communityNote.js';
@@ -414,6 +415,7 @@ export function render(container) {
   let seriesColorOverrides = {};
 
   function paint() {
+    setIndvalUsed(null); // solo cuenta en Métodos lo que se está viendo
     wasEditing = editor && editor.isEditing ? editor.isEditing() : false;
     if (editor) { editor.destroy(); editor = null; }
     container.innerHTML = '';

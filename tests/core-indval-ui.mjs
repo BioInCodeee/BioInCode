@@ -74,6 +74,19 @@ try {
   await set('[data-core-detection]', '0.01'); await sleep(400);
   check('con 0,01 % avisa de la profundidad', /una sola lectura/.test(await q('[data-core-warn]')));
 
+  await set('[data-core-unit]', 'dia'); await sleep(400);
+  check('unidad con valores en los dos grupos: avisa de que se juntan', /aparecen en varios grupos/.test(await q('[data-core-warn]')) || /aparecen en varios grupos/.test(await view()));
+  await set('[data-core-group]', 'dia'); await sleep(500);
+  check('al agrupar por la columna de unidad, deja de usarla como unidad', (await n()) === '32' && (await c.ev(`document.querySelector('#app-view [data-core-unit]').value`)) === '', await n());
+
+  await go('#/barplots');
+  await c.ev(`[...document.querySelectorAll('#app-view .ql-tab')].find((b) => /candidatos/i.test(b.textContent)).click()`); await sleep(400);
+  await c.ev(`[...document.querySelectorAll('#app-view .ql-seg-btn')].find((b) => b.textContent === 'IndVal').click()`); await sleep(500);
+  await c.ev(`[...document.querySelectorAll('#app-view .ql-seg-btn')].find((b) => b.textContent === 'Kruskal-Wallis').click()`); await sleep(500);
+  await go('#/informe');
+  await c.ev(`document.querySelector('#app-view .ql-btn-primary').click()`); await sleep(1500);
+  check('al volver a Kruskal-Wallis, los Métodos ya no citan IndVal', !/IndVal\.g/.test(await view()) && /barplots apilados/.test(await view()));
+
   check('el nombre de la columna no se ejecuta', !(await c.ev(`!!window.__xss || !!document.querySelector('#app-view img[src="x"]')`)));
   check('sin errores de consola', c.problems.length === 0, c.problems.slice(0, 3).join(' | '));
   if (process.env.QL_SHOT) {

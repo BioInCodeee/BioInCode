@@ -79,6 +79,7 @@ export function render(container) {
   let rareDepth = null; // profundidad de submuestreo elegida a mano; null hasta que el usuario la toque o cambie el dataset
 
   function paint() {
+    setAlphaUnitUsed(null); // solo cuenta en Métodos lo que se está viendo
     // ver cfg.startEditing en chartEditor.js: sin esto, cualquier repintado
     // disparado DESDE DENTRO del propio editor (Estructura, Estadística…)
     // cerraría el panel "Personalizar" de golpe.

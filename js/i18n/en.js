@@ -2605,6 +2605,7 @@ export default {
     "colP": "p",
   },
   core: {
+    "unitShared": "Some values of “{col}” appear in several groups: the overall core pools them. If they are different units, use an identifier that is not repeated.",
     "tabSets": "Shared and unique",
     "tabCore": "Core",
     "groupLabel": "Compare by group",

@@ -2599,6 +2599,7 @@ export default {
     "colP": "p",
   },
   core: {
+    "unitShared": "Alcuni valori di «{col}» compaiono in più gruppi: nel core complessivo vengono uniti. Se sono unità diverse, usa un identificatore che non si ripeta.",
     "tabSets": "Condivisi ed esclusivi",
     "tabCore": "Core",
     "groupLabel": "Confronta per gruppo",

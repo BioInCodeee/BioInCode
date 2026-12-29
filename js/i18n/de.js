@@ -2598,6 +2598,7 @@ export default {
     "colP": "p",
   },
   core: {
+    "unitShared": "Einige Werte von „{col}“ kommen in mehreren Gruppen vor: Im Gesamtkern werden sie zusammengefasst. Wenn es verschiedene Einheiten sind, verwende eine Kennung, die sich nicht wiederholt.",
     "tabSets": "Gemeinsame und exklusive",
     "tabCore": "Kern",
     "groupLabel": "Nach Gruppe vergleichen",
