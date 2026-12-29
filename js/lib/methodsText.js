@@ -13,6 +13,7 @@
 import { state } from '../state.js';
 import { t, getLang } from './i18n.js';
 import { lindaOrigin } from './lindaData.js';
+import { getPermanovaUsed } from './permanovaUsed.js';
 
 function sampleCount() {
   if (state.metadata && Array.isArray(state.metadata.rows)) return state.metadata.rows.length;
@@ -26,6 +27,20 @@ function sampleCount() {
 function groupCols() {
   if (!state.metadata) return [];
   return state.metadata.headers.filter((h) => h !== state.metadata.sampleIdKey);
+}
+
+/** Frase de la PERMANOVA: de un factor, o con covariables y bloque si eso se ejecutó. */
+function permPhrase(firstGroup) {
+  const u = getPermanovaUsed();
+  if (u && (u.covariates.length || u.blockCol)) {
+    return M('betaPermModel', {
+      col: u.groupCol,
+      adjust: u.covariates.length ? M('betaPermAdjust', { list: u.covariates.join(', ') }) : '',
+      block: u.blockCol ? M(u.scheme === 'between' ? 'betaPermBetween' : 'betaPermWithin', { col: u.blockCol }) : '',
+      pd: u.blockCol ? M('betaPermdispBlock') : '',
+    });
+  }
+  return firstGroup ? M('betaPerm', { col: firstGroup }) : '';
 }
 
 /** t() atajo para las frases de esta plantilla. */
@@ -83,7 +98,7 @@ export function methodsText(selectedIds) {
     P.push(M('beta', {
       dist: distName,
       viz: bits.join(M('joinAnd')),
-      perm: firstGroup ? M('betaPerm', { col: firstGroup }) : '',
+      perm: permPhrase(firstGroup),
     }));
   }
 

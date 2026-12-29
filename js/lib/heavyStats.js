@@ -12,6 +12,7 @@
 // MISMO resultado.
 
 import { upgma, leafOrder, rarefactionCurve } from './stats.js';
+import { permanovaModel } from './permanovaModel.js';
 
 const UPGMA_SYNC_MAX = 180;        // nº de muestras por debajo del cual va en el hilo principal
 const RARE_SYNC_WORK = 120_000;    // Σ (taxones no nulos) por debajo del cual va en el hilo principal
@@ -89,5 +90,22 @@ export async function rarefactionBatchAsync(vectors, nPoints) {
     const curves = {};
     for (const sid of sids) curves[sid] = rarefactionCurve(vectors[sid], nPoints);
     return curves;
+  }
+}
+
+const PERM_SYNC_WORK = 2e7;   // n² × permutaciones: ~150 ms en el hilo principal
+
+/**
+ * PERMANOVA con covariables y bloques (js/lib/permanovaModel.js). Va a un
+ * worker cuando n² × permutaciones supera el umbral; si falla, al hilo principal.
+ * @returns {Promise<object>} lo mismo que permanovaModel()
+ */
+export async function permanovaModelAsync(D, spec, opt = {}) {
+  const work = D.length * D.length * (opt.permutations || 0);
+  if (work < PERM_SYNC_WORK) return permanovaModel(D, spec, opt);
+  try {
+    return await runInWorker('permanovaModel', { D, spec, opt });
+  } catch (e) {
+    return permanovaModel(D, spec, opt);
   }
 }

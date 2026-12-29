@@ -1,8 +1,10 @@
 import { state, subscribe } from '../state.js';
 import { t, getLang } from '../lib/i18n.js';
-import { upgma, leafOrder, permanova, formatP, confidenceEllipsePoints } from '../lib/stats.js';
+import { upgma, leafOrder, formatP, confidenceEllipsePoints } from '../lib/stats.js';
 import { permdisp } from '../lib/permdisp.js';
-import { upgmaOrderAsync } from '../lib/heavyStats.js';
+import { upgmaOrderAsync, permanovaModelAsync } from '../lib/heavyStats.js';
+import { columnKind } from '../lib/lindaData.js';
+import { setPermanovaUsed } from '../lib/permanovaUsed.js';
 import { makeGroupResolver } from '../lib/sampleMatch.js';
 import { rda, cca } from '../lib/constrainedOrdination.js';
 import { glossaryLinkHtml } from '../lib/glossaryLink.js';
@@ -93,6 +95,9 @@ export function render(container) {
                            // (funciones hermanas de paint(), no anidadas) al recrearlo
   let permGroupCol = null;
   let permN = 999;
+  let permBlockCol = '';
+  const permCovs = new Set();
+  let permGen = 0;       // token: descarta un cálculo ya obsoleto
   let permResult = null;   // cache del último cálculo {key, res}
   let rdaMethod = 'rda';     // 'rda' | 'cca'
   let rdaHellinger = true;   // transformación de Hellinger (solo aplica a 'rda')
@@ -171,6 +176,9 @@ export function render(container) {
     const groupOptions = state.metadata.headers.filter((h) => h !== state.metadata.sampleIdKey);
     if (!groupOptions.length) return;
     if (!permGroupCol || !groupOptions.includes(permGroupCol)) permGroupCol = groupOptions[0];
+    const others = groupOptions.filter((h) => h !== permGroupCol && h !== permBlockCol);
+    if (permBlockCol && (!groupOptions.includes(permBlockCol) || permBlockCol === permGroupCol)) permBlockCol = '';
+    [...permCovs].forEach((c) => { if (!others.includes(c)) permCovs.delete(c); });
 
     const card = document.createElement('section');
     card.className = 'ql-card ql-panel';
@@ -181,20 +189,26 @@ export function render(container) {
     controls.className = 'ql-inputrow';
     controls.style.cssText = 'flex-wrap:wrap;gap:14px;margin-bottom:14px;';
 
-    const gf = document.createElement('div');
-    gf.className = 'ql-field';
-    gf.style.cssText = 'flex:1 1 160px;margin:0;';
-    gf.innerHTML = '<label>' + t('beta.permGroup') + '</label>';
-    const gsel = document.createElement('select');
-    groupOptions.forEach((h) => {
-      const o = document.createElement('option');
-      o.value = h; o.textContent = h;
-      if (h === permGroupCol) o.selected = true;
-      gsel.appendChild(o);
-    });
-    gsel.addEventListener('change', () => { permGroupCol = gsel.value; permResult = null; paint(); });
-    gf.appendChild(gsel);
-    controls.appendChild(gf);
+    const mkSelect = (label, opts, current, onChange, help) => {
+      const f = document.createElement('div');
+      f.className = 'ql-field';
+      f.style.cssText = 'flex:1 1 160px;margin:0;';
+      f.innerHTML = '<label>' + label + '</label>';
+      const sel = document.createElement('select');
+      opts.forEach(([v, text]) => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = text;
+        if (v === current) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => { onChange(sel.value); permResult = null; paint(); });
+      f.appendChild(sel);
+      if (help) f.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + help + '</p>');
+      return f;
+    };
+    controls.appendChild(mkSelect(t('beta.permGroup'), groupOptions.map((h) => [h, h]), permGroupCol, (v) => { permGroupCol = v; }));
+    controls.appendChild(mkSelect(t('beta.permBlock'), [['', t('beta.permBlockNone')], ...groupOptions.filter((h) => h !== permGroupCol).map((h) => [h, h])],
+      permBlockCol, (v) => { permBlockCol = v; }, t('beta.permBlockHelp')));
 
     const pf = document.createElement('div');
     pf.className = 'ql-field';
@@ -212,97 +226,159 @@ export function render(container) {
     controls.appendChild(pf);
     card.appendChild(controls);
 
-    // resolver muestra → grupo, en el orden de la matriz
-    const resolve = makeGroupResolver(state.metadata, permGroupCol);
-    const groups = data.sampleIds.map((sid) => resolve(sid));
-    const keep = [];
-    groups.forEach((g, i) => { if (g != null && g !== '') keep.push(i); });
-    const nDropped = data.sampleIds.length - keep.length;
-
-    const key = m + '|' + permGroupCol + '|' + permN + '|' + keep.length + '|' + data.sourceFileId;
-    if (!permResult || permResult.key !== key) {
-      if (keep.length < 4) {
-        permResult = { key, res: { error: t('beta.permTooFew') } };
-      } else {
-        const sub = keep.map((i) => keep.map((j) => data.matrix[i][j]));
-        const subGroups = keep.map((i) => groups[i]);
-        permResult = {
-          key,
-          res: permanova(sub, subGroups, { permutations: permN, seed: PERM_SEED }),
-          // PERMDISP sobre EXACTAMENTE el mismo subconjunto y las mismas
-          // permutaciones: si no, las dos tablas no serían comparables.
-          pd: permdisp(sub, subGroups, { permutations: permN, seed: PERM_SEED }),
-          sub, subGroups, subIds: keep.map((i) => data.sampleIds[i]),
-        };
-      }
+    if (others.length) {
+      const cov = document.createElement('div');
+      cov.className = 'ql-field';
+      cov.innerHTML = '<p class="ql-checkgroup-h">' + t('beta.permAdjust') + '</p>';
+      others.forEach((c) => {
+        const row = document.createElement('label');
+        row.className = 'ql-checkrow';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.dataset.permCov = c; cb.checked = permCovs.has(c);
+        cb.addEventListener('change', () => { if (cb.checked) permCovs.add(c); else permCovs.delete(c); permResult = null; paint(); });
+        row.append(cb, ' ' + c + ' (' + t(columnKind(state.metadata, c) === 'num' ? 'linda.kindNum' : 'linda.kindCat') + ')');
+        cov.appendChild(row);
+      });
+      cov.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('beta.permAdjustHelp') + '</p>');
+      card.appendChild(cov);
     }
-    const r = permResult.res;
+    const body = document.createElement('div');
+    body.setAttribute('data-perm-body', '');
+    card.appendChild(body);
+    container.appendChild(card);
 
-    if (r.error) {
-      card.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(t(r.error)) + '</p>');
-      container.appendChild(card);
+    // muestra → valor de cada variable elegida, en el orden de la matriz;
+    // las que no tengan dato en alguna de ellas salen del test
+    const covNames = [...permCovs];
+    const cols = [permGroupCol, ...covNames, ...(permBlockCol ? [permBlockCol] : [])];
+    const resolvers = cols.map((c) => makeGroupResolver(state.metadata, c));
+    const kinds = covNames.map((c) => columnKind(state.metadata, c));
+    const keep = [];
+    data.sampleIds.forEach((sid, i) => {
+      const vals = resolvers.map((rv) => rv(sid));
+      const okAll = vals.every((v, k) => v != null && v !== '' &&
+        !(k >= 1 && k <= covNames.length && kinds[k - 1] === 'num' && !Number.isFinite(Number(v))));
+      if (okAll) keep.push(i);
+    });
+    const nDropped = data.sampleIds.length - keep.length;
+    const groups = keep.map((i) => resolvers[0](data.sampleIds[i]));
+    const covariates = covNames.map((c, k) => ({
+      name: c, type: kinds[k],
+      values: keep.map((i) => { const v = resolvers[1 + k](data.sampleIds[i]); return kinds[k] === 'num' ? Number(v) : v; }),
+    }));
+    const blockVals = permBlockCol ? keep.map((i) => resolvers[cols.length - 1](data.sampleIds[i])) : null;
+
+    const key = [m, permGroupCol, covNames.join(','), permBlockCol, permN, keep.length, data.sourceFileId].join('|');
+    const gen = ++permGen;
+    const finish = (pr) => {
+      if (gen !== permGen) return; // el usuario cambió algo mientras se calculaba
+      permResult = pr;
+      body.innerHTML = '';
+      fillPermanova(body, pr, m, nDropped);
+    };
+    if (permResult && permResult.key === key) { finish(permResult); return; }
+    if (keep.length < 4) { finish({ key, res: { errorHtml: t('beta.permTooFew') } }); return; }
+
+    const sub = keep.map((i) => keep.map((j) => data.matrix[i][j]));
+    const spec = { group: groups, covariates, block: blockVals, groupName: permGroupCol, blockName: permBlockCol };
+    body.innerHTML = '<p class="ql-panel-note" role="status">' + t('beta.permCalculating') + '</p>';
+    permanovaModelAsync(sub, spec, { permutations: permN, seed: PERM_SEED }).then((res) => {
+      // PERMDISP sobre EXACTAMENTE el mismo subconjunto y las mismas
+      // permutaciones: si no, las dos tablas no serían comparables.
+      finish({
+        key, res, spec, hasBlock: !!permBlockCol,
+        pd: res.error ? null : permdisp(sub, groups, { permutations: permN, seed: PERM_SEED }),
+        sub, subGroups: groups, subIds: keep.map((i) => data.sampleIds[i]),
+      });
+    });
+  }
+
+  function fillPermanova(body, pr, m, nDropped) {
+    const r = pr.res;
+    if (r.error || r.errorHtml) {
+      const html = r.errorHtml || t(r.error, { term: escapeHtml(r.term || '') });
+      body.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + html + '</p>');
       return;
     }
-
-    const sig = isFinite(r.p) && r.p < 0.05;
+    const card = body.closest('section');
+    const grp = r.terms[0];
+    const sig = isFinite(grp.p) && grp.p < 0.05;
+    const fmt = (v, d) => (v == null ? '' : v.toFixed(d));
+    const rows = r.terms.map((tm) => {
+      const label = tm.kind === 'block'
+        ? t(tm.nested ? 'beta.permBlockNested' : 'beta.permBlockRow', { name: escapeHtml(tm.name) })
+        : escapeHtml(tm.name);
+      return '<tr><td>' + label + '</td><td class="ql-num tabular">' + tm.df + '</td>' +
+        '<td class="ql-num tabular">' + tm.SS.toFixed(4) + '</td>' +
+        '<td class="ql-num tabular">' + tm.R2.toFixed(4) + '</td>' +
+        '<td class="ql-num tabular">' + fmt(tm.F, 3) + '</td>' +
+        '<td class="ql-num tabular">' + (tm.p == null ? '' : formatP(tm.p) + (tm.p < 0.05 ? ' <span class="mono">∗</span>' : '')) + '</td></tr>';
+    }).join('');
     const scrollDiv = document.createElement('div');
     scrollDiv.className = 'ql-table-scroll scroll-x';
     const tbl = document.createElement('table');
     tbl.className = 'ql-table';
     tbl.innerHTML = '<thead><tr><th></th><th>' + t('beta.permDf') + '</th><th>' + t('beta.permSS') +
       '</th><th>R²</th><th>' + t('beta.permF') + '</th><th>' + t('beta.permP') + '</th></tr></thead>' +
-      '<tbody>' +
-      '<tr><td>' + escapeHtml(permGroupCol) + '</td><td class="ql-num tabular">' + r.df1 + '</td>' +
-      '<td class="ql-num tabular">' + r.SSa.toFixed(4) + '</td>' +
-      '<td class="ql-num tabular">' + r.R2.toFixed(4) + '</td>' +
-      '<td class="ql-num tabular">' + r.F.toFixed(3) + '</td>' +
-      '<td class="ql-num tabular">' + formatP(r.p) + (sig ? ' <span class="mono">∗</span>' : '') + '</td></tr>' +
-      '<tr><td>' + t('beta.permResidual') + '</td><td class="ql-num tabular">' + r.df2 + '</td>' +
-      '<td class="ql-num tabular">' + r.SSw.toFixed(4) + '</td>' +
-      '<td class="ql-num tabular">' + (1 - r.R2).toFixed(4) + '</td><td></td><td></td></tr>' +
-      '<tr><td>' + t('beta.permTotal') + '</td><td class="ql-num tabular">' + (r.df1 + r.df2) + '</td>' +
-      '<td class="ql-num tabular">' + r.SSt.toFixed(4) + '</td><td class="ql-num tabular">1.0000</td><td></td><td></td></tr>' +
+      '<tbody>' + rows +
+      '<tr><td>' + t('beta.permResidual') + '</td><td class="ql-num tabular">' + r.residual.df + '</td>' +
+      '<td class="ql-num tabular">' + r.residual.SS.toFixed(4) + '</td>' +
+      '<td class="ql-num tabular">' + r.residual.R2.toFixed(4) + '</td><td></td><td></td></tr>' +
+      '<tr><td>' + t('beta.permTotal') + '</td><td class="ql-num tabular">' + r.total.df + '</td>' +
+      '<td class="ql-num tabular">' + r.total.SS.toFixed(4) + '</td><td class="ql-num tabular">1.0000</td><td></td><td></td></tr>' +
       '</tbody>';
     scrollDiv.appendChild(tbl);
-    card.appendChild(scrollDiv);
+    body.appendChild(scrollDiv);
+
+    const model = r.terms.length > 1;
+    const note = (text, extra) => {
+      const p = document.createElement('p');
+      p.className = 'ql-field-help';
+      if (extra) p.style.cssText = extra;
+      p.textContent = text;
+      body.appendChild(p);
+    };
+    if (model) note(t('beta.permTermsNote') + (r.terms.some((x) => x.nested) ? ' ' + t('beta.permNestedNote') : ''));
 
     const verdict = document.createElement('p');
     verdict.style.cssText = 'margin:12px 0 0;font-size:13px;';
     verdict.innerHTML = '<strong style="color:' + (sig ? 'var(--good-ink)' : 'var(--ink-muted)') + ';">' +
       (sig ? t('beta.permSig') : t('beta.permNs')) + '</strong> ' +
       t('beta.permInterpret', { pct: (r.R2 * 100).toFixed(1), group: escapeHtml(permGroupCol), n: r.permutations });
-    card.appendChild(verdict);
+    body.appendChild(verdict);
 
-    const groupsInfo = document.createElement('p');
-    groupsInfo.className = 'ql-field-help';
-    groupsInfo.textContent = t('beta.permGroups', {
-      list: r.groups.map((g, i) => g + ' (n=' + r.groupSizes[i] + ')').join(', '),
-    }) + (nDropped ? ' · ' + t('beta.permDropped', { n: nDropped }) : '');
-    card.appendChild(groupsInfo);
+    note(t(r.scheme === 'within' ? 'beta.permSchemeWithin' : r.scheme === 'between' ? 'beta.permSchemeBetween' : 'beta.permSchemeFree', { b: r.nBlocks }));
+    if (r.arrangements < 200) {
+      note(t('beta.permFewArrangements', { n: r.arrangements, pmin: formatP(r.pMin) }), 'color:var(--warn-ink, var(--ink));');
+    }
+
+    note(t('beta.permGroups', {
+      list: r.groupLevels.map((g, i) => g + ' (n=' + r.groupSizes[i] + ')').join(', '),
+    }) + (nDropped ? ' · ' + t('beta.permDroppedAny', { n: nDropped }) : ''));
 
     const disc = document.createElement('p');
     disc.className = 'ql-field-help';
     disc.style.fontStyle = 'italic';
     disc.textContent = t('beta.permDisclaimer');
-    card.appendChild(disc);
-    card.insertAdjacentHTML('beforeend', methodNoticeHtml('permanova'));
-    noteMethods('beta', ['permanova-f', 'permanova']); // informe completo (el pseudo-F es Nivel A)
+    body.appendChild(disc);
+    body.insertAdjacentHTML('beforeend', methodNoticeHtml(model ? 'permanova-model' : 'permanova'));
+    noteMethods('beta', model ? ['permanova-margin-f', 'permanova-model'] : ['permanova-f', 'permanova']); // informe completo (el pseudo-F es Nivel A)
+    setPermanovaUsed({ groupCol: permGroupCol, covariates: pr.spec.covariates.map((c) => c.name), blockCol: permBlockCol, scheme: r.scheme });
 
     // "Descargar script R": la tabla no pasa por el editor de gráficos, así
     // que lleva su propia fila con el mismo botón (js/lib/rScript.js)
-    const pr = permResult;
     const rRow = document.createElement('div');
     rRow.className = 'ql-rscript-row';
     rRow.appendChild(rScriptControls({
       build: () => permanovaScript({
         metricName: m, groupCol: permGroupCol, sampleIds: pr.subIds, groups: pr.subGroups,
         matrix: pr.sub, permutations: permN, seed: PERM_SEED, nDropped,
+        covariates: pr.spec.covariates, block: pr.spec.block, blockCol: permBlockCol,
+        scheme: r.scheme, covSchemes: r.terms.filter((x) => x.kind === 'cov').map((x) => x.scheme),
       }),
       hasDataFiles: pr.subIds.length > R_EMBED_MAX_ROWS,
     }));
-    card.appendChild(rRow);
-
-    container.appendChild(card);
+    body.appendChild(rRow);
 
     // PERMDISP justo debajo: responde la pregunta que el PERMANOVA deja
     // abierta (¿centro o dispersión?), así que van siempre juntos.
@@ -441,7 +517,8 @@ export function render(container) {
     const card = document.createElement('section');
     card.className = 'ql-card ql-panel';
     card.style.marginTop = '20px';
-    card.innerHTML = '<h2>' + t('beta.pdTitle') + '</h2><p class="ql-panel-note">' + t('beta.pdNote') + '</p>';
+    card.innerHTML = '<h2>' + t('beta.pdTitle') + '</h2><p class="ql-panel-note">' + t('beta.pdNote') + '</p>' +
+      (permResult.hasBlock ? '<p class="ql-field-help">' + t('beta.permdispBlockWarn') + '</p>' : '');
 
     if (pd.error) {
       const ERR = {
@@ -1754,5 +1831,5 @@ export function render(container) {
 
   paint();
   const stop = subscribe(paint);
-  return () => { stop(); clusterGen++; if (editor) { editor.destroy(); editor = null; } };
+  return () => { stop(); clusterGen++; permGen++; if (editor) { editor.destroy(); editor = null; } };
 }

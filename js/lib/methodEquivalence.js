@@ -29,10 +29,12 @@ export const METHODS = Object.freeze({
   spearman: { level: 'A', tool: 'stats::cor' },
   mclr: { level: 'A', tool: 'vegan::decostand("rclr")' },
   bh: { level: 'A', tool: 'stats::p.adjust("BH")' },
+  'permanova-margin-f': { level: 'A', tool: 'vegan::adonis2 (margin)' },
   'permanova-f': { level: 'A', tool: 'vegan::adonis2 (pseudo-F)' },
   'permdisp-f': { level: 'A', tool: 'vegan::betadisper (type = "centroid") → anova (F)' },
   // Nivel B
   permanova: { level: 'B', tool: 'vegan::adonis2', where: 'R' },
+  'permanova-model': { level: 'B', tool: 'vegan::adonis2 (by margin, permute::how)', where: 'R' },
   permdisp: { level: 'B', tool: 'vegan::betadisper + permutest', where: 'R' },
   rda: { level: 'B', tool: 'vegan::rda', where: 'R' },
   cca: { level: 'B', tool: 'vegan::cca', where: 'R' },

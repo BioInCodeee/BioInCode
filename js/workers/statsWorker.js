@@ -12,6 +12,7 @@
 // principal.
 
 import { upgma, leafOrder, rarefactionCurve } from '../lib/stats.js';
+import { permanovaModel } from '../lib/permanovaModel.js';
 
 self.onmessage = (e) => {
   const { id, type, payload } = e.data || {};
@@ -25,6 +26,8 @@ self.onmessage = (e) => {
       const curves = {};
       for (const sid of Object.keys(vectors)) curves[sid] = rarefactionCurve(vectors[sid], nPoints);
       self.postMessage({ id, ok: true, result: { curves } });
+    } else if (type === 'permanovaModel') {
+      self.postMessage({ id, ok: true, result: permanovaModel(payload.D, payload.spec, payload.opt) });
     } else {
       self.postMessage({ id, ok: false, error: 'tipo desconocido: ' + type });
     }

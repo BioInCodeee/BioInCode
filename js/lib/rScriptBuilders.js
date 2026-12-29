@@ -258,25 +258,87 @@ export function alphaScript(o) {
 //  PERMANOVA (vegan::adonis2)
 // --------------------------------------------------------------------------
 
+// PERMANOVA con covariables y bloque: columnas del diseño y fórmula (nombres fijos en R:
+// grupo, cov1, cov2…, bloque; el nombre real de cada una va en los comentarios)
+function modelParams(o) {
+  const out = [];
+  (o.covariates || []).forEach((c, i) => out.push([t('rs.pCovariate', { k: i + 1 }), t(c.type === 'num' ? 'rs.pCovNum' : 'rs.pCovCat', { name: c.name })]));
+  if (o.block) out.push([t('rs.pBlock'), t('rs.pBlockValue', { col: o.blockCol, scheme: t('rs.scheme_' + o.scheme) })]);
+  return out;
+}
+
+function modelFactors(o) {
+  const lines = [];
+  (o.covariates || []).forEach((c, i) => { if (c.type !== 'num') lines.push('metadatos$cov' + (i + 1) + ' <- factor(metadatos$cov' + (i + 1) + ')'); });
+  if (o.block) lines.push('metadatos$bloque <- factor(metadatos$bloque)');
+  return lines.join('\n');
+}
+
+function permanovaModelBlock(o) {
+  const N = o.permutations;
+  const covs = (o.covariates || []).map((_, i) => 'cov' + (i + 1));
+  const terms = ['grupo', ...covs];
+  const lhs = (list) => 'as.dist(D) ~ ' + list.join(' + ');
+  const out = [];
+  const tail = (row) => 'cat(sprintf(' + rStr('\n' + t('rs.outR2') + '\n') + ',\n' +
+    '            resultado$R2[' + row + '], 100 * resultado$R2[' + row + '], ' + (row === 'fila' ? 'p_grupo' : 'resultado$`Pr(>F)`[' + row + ']') + ', ' + N + '))';
+  if (o.scheme === 'free') {
+    out.push(rComment(t('rs.pmMarginal')) + '\nset.seed(' + o.seed + ')\n' +
+      'resultado <- adonis2(' + lhs(terms) + ', data = metadatos,\n                     permutations = ' + N + ', by = "margin")\nprint(resultado)\n\n' + tail('1'));
+  } else if (o.scheme === 'within') {
+    out.push(rComment(t('rs.pmMarginal') + '\n' + t('rs.pmWithin')) + '\nset.seed(' + o.seed + ')\n' +
+      'perm <- how(nperm = ' + N + ', blocks = metadatos$bloque)\n' +
+      'resultado <- adonis2(' + lhs(['bloque', ...terms]) + ', data = metadatos,\n                     permutations = perm, by = "margin")\nprint(resultado)\n' +
+      'fila <- which(rownames(resultado) == "grupo")\n\n' +
+      'cat(sprintf(' + rStr('\n' + t('rs.outR2') + '\n') + ',\n' +
+      '            resultado$R2[fila], 100 * resultado$R2[fila], resultado$`Pr(>F)`[fila], ' + N + '))');
+  } else {
+    const betw = terms.filter((tm, i) => i === 0 || o.covSchemes[i - 1] === 'between');
+    out.push(rComment(t('rs.pmBetween') + '\n' + t('rs.pmBetweenWithin')) + '\nset.seed(' + o.seed + ')\n' +
+      'perm <- how(nperm = ' + N + ', blocks = metadatos$bloque)\n' +
+      'resultado <- adonis2(' + lhs(terms) + ', data = metadatos,\n                     permutations = perm, by = "margin")\nprint(resultado)');
+    out.push(rComment(t('rs.pmBetweenLoop')) + '\n' +
+      'p_entre_bloques <- function(var, otros) {\n' +
+      '  modelo <- function(d) adonis2(as.formula(paste("as.dist(D) ~", paste(c(otros, var), collapse = " + "))),\n' +
+      '                                data = d, permutations = 0, by = "terms")$F[length(otros) + 1]\n' +
+      '  F0 <- modelo(metadatos)\n' +
+      '  bl <- unique(metadatos$bloque)\n' +
+      '  valor <- metadatos[[var]][match(bl, metadatos$bloque)]\n' +
+      '  d <- metadatos\n  ge <- 0\n' +
+      '  for (k in seq_len(' + N + ')) {\n' +
+      '    d[[var]] <- valor[sample(length(valor))][match(metadatos$bloque, bl)]\n' +
+      '    ge <- ge + (modelo(d) >= F0 - sqrt(.Machine$double.eps))\n  }\n' +
+      '  (ge + 1) / (' + N + ' + 1)\n}\n' +
+      'p_entre <- c(' + betw.map((tm) => tm + ' = p_entre_bloques(' + rStr(tm) + ', ' + (terms.length > 1 ? 'c(' + terms.filter((x) => x !== tm).map(rStr).join(', ') + ')' : 'character(0)') + ')').join(', ') + ')\n' +
+      'print(p_entre)');
+    out.push('p_grupo <- p_entre[["grupo"]]\nfila <- 1\n' + tail('fila'));
+    out.push(rComment(t('rs.pmNested')) + '\n' +
+      'bloque_anidado <- adonis2(' + lhs([...terms, 'bloque']) + ', data = metadatos, permutations = 0, by = "terms")\nprint(bloque_anidado)');
+  }
+  return out.join('\n\n');
+}
+
 /**
  * @param {{ metricName:string, groupCol:string, sampleIds:string[], groups:string[],
  *           matrix:number[][], permutations:number, seed:number, nDropped:number }} o
  */
 export function permanovaScript(o) {
+  const model = !!((o.covariates && o.covariates.length) || o.block);
   const n = o.sampleIds.length;
   const metric = o.metricName, group = o.groupCol;
   const header = rHeader({
     title: 'PERMANOVA + PERMDISP: ' + metric + ' ~ "' + group + '"',
-    what: t('rs.pmWhat', { metric, group }),
+    what: t(model ? 'rs.pmWhatModel' : 'rs.pmWhat', { metric, group }),
     functions: [t('rs.fnAdonis'), t('rs.fnBetadisper')],
     methodIds: ['permanova', 'permdisp'],
     params: [
       [t('rs.pDistMatrix'), t('rs.pMetricSamples', { metric, n })],
       [t('rs.pGrouping'), o.nDropped ? t('rs.pGroupingDropped', { group, n: o.nDropped }) : t('rs.pGroupingPlain', { group })],
+      ...(model ? modelParams(o) : []),
       [t('rs.pPermutations'), String(o.permutations)],
       [t('rs.pSeed'), t('rs.pSeedValue', { seed: o.seed })],
     ],
-    notes: [t('rs.pmNoteP')],
+    notes: model ? [t('rs.pmNoteP'), t('rs.pmNoteModel')] : [t('rs.pmNoteP')],
   });
   const parts = [header, rPackages(['vegan']), rSection(t('rs.secData'))];
   parts.push(rTable('distancias', [
@@ -286,13 +348,16 @@ export function permanovaScript(o) {
   parts.push(rTable('metadatos', [
     { name: 'muestra', values: o.sampleIds, type: 'str' },
     { name: 'grupo', values: o.groups, type: 'str' },
+    ...(o.covariates || []).map((c, i) => ({ name: 'cov' + (i + 1), values: c.values, type: c.type === 'num' ? 'num' : 'str' })),
+    ...(o.block ? [{ name: 'bloque', values: o.block, type: 'str' }] : []),
   ], { file: 'grupos_' + safeName(o.groupCol) + '.tsv', what: t('rs.dGroupsOrdered', { group }) }));
   parts.push('\nD <- as.matrix(distancias[, -1])\nrownames(D) <- distancias$muestra\n' +
     rComment(t('rs.checkMatrix')) + '\n' +
     'stopifnot(identical(rownames(D), colnames(D)), identical(metadatos$muestra, rownames(D)))\n' +
-    'metadatos$grupo <- factor(metadatos$grupo)\nprint(table(metadatos$grupo))');
+    'metadatos$grupo <- factor(metadatos$grupo)\nprint(table(metadatos$grupo))' +
+    (model ? '\n' + modelFactors(o) : ''));
   parts.push(rSection('2. PERMANOVA'));
-  parts.push('set.seed(' + o.seed + ')\n' +
+  parts.push(model ? permanovaModelBlock(o) : 'set.seed(' + o.seed + ')\n' +
     'resultado <- adonis2(as.dist(D) ~ grupo, data = metadatos, permutations = ' + o.permutations + ')\n' +
     'print(resultado)\n\n' +
     'cat(sprintf(' + rStr('\n' + t('rs.outR2') + '\n') + ',\n' +
