@@ -16,6 +16,8 @@ import { execFileSync } from 'node:child_process';
 import { hasR, hasRPackage, skip } from './lib/env.mjs';
 import { R_EMBED_MAX_ROWS, rTable } from '../js/lib/rScript.js';
 import { permanovaScript, alphaScript } from '../js/lib/rScriptBuilders.js';
+import { summarizeByUnit } from '../js/lib/repeatedUnits.js';
+import { kruskalWallis } from '../js/lib/stats.js';
 import { permanova, chao1 } from '../js/lib/stats.js';
 import { mulberry32 } from '../js/lib/groupBoxplot.js';
 import { recommendTest } from '../js/lib/statAutoSelect.js';
@@ -75,6 +77,26 @@ const rnd = mulberry32(175);
   const maxD = Math.max(...r.m.map((sid, i) => Math.abs(r.v[i] - rows.find((x) => x.sampleId === sid).value)));
   check(`Chao1 de las 24 muestras calculado en R desde el .tsv = app (máx. dif. ${maxD})`, r.m.length === 24 && maxD < 1e-9);
   check(`mismo test por pares recomendado (${r.test})`, r.test === { 'anova-tukey': 'ANOVA + Tukey', 'welch-anova-gh': 'ANOVA de Welch + Games-Howell', 'kruskal-dunn': 'Kruskal-Wallis + Dunn' }[test]);
+}
+
+// ---- alfa con una fila por unidad: aggregate() en R = medias de la app ----
+for (const computed of [false, true]) {
+  const sampleIds = Array.from({ length: 36 }, (_, i) => 'S-' + (i + 1));
+  const taxa = Array.from({ length: 40 }, (_, i) => 'g__T' + i);
+  const vectors = {};
+  sampleIds.forEach((sid) => { vectors[sid] = taxa.map(() => Math.floor(-Math.log(rnd()) * 5)); });
+  const meta = { headers: ['id', 'pila'], sampleIdKey: 'id', rows: sampleIds.map((id, i) => ({ id, pila: 'P "' + (i % 9) + '"' })) };
+  const sample = sampleIds.map((sid, i) => ({ sampleId: sid, group: ['a', 'b', 'c'][(i % 9) % 3], value: computed ? chao1(vectors[sid]) : rnd() * 3 }));
+  const u = summarizeByUnit(sample, meta, 'pila');
+  const groupOrder = ['a', 'b', 'c'];
+  const groups = groupOrder.map((g) => u.rows.filter((r) => r.group === g).map((r) => r.value));
+  const s = alphaScript({ metricName: computed ? 'chao1' : 'shannon', kind: computed ? 'chao1' : null, computed, groupCol: 'lote', groupOrder,
+    rows: u.used, unitCol: 'pila', counts: computed ? { taxa, sampleIds, vectors } : null, testChoice: 'kruskal-dunn', overridden: true, adjust: 'BH', threshold: 0.05 });
+  const r = runWithData(s, { u: 'datos$muestra', v: 'datos$valor', p: 'global$p.value' });
+  const maxD = Math.max(...u.rows.map((x) => Math.abs(r.v[r.u.indexOf(x.sampleId)] - x.value)));
+  check(`alfa por unidad (${computed ? 'calculada' : 'de archivo'}): 9 filas y las mismas medias en R (máx. dif. ${maxD})`, r.u.length === 9 && maxD < 1e-9);
+  const p = kruskalWallis(groups).p;
+  check(`mismo p de Kruskal-Wallis en R (${[r.p].flat()[0]}) y en la app (${p})`, Math.abs([r.p].flat()[0] - p) < 1e-9);
 }
 
 // ---- tabla pequeña: embebida, sin archivos aparte ----

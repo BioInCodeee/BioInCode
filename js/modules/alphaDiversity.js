@@ -14,7 +14,8 @@ import { attachChartEditor, getFigureOptions, getStatsOptions } from '../lib/cha
 import { alphaScript, alphaMethodIds } from '../lib/rScriptBuilders.js';
 import { R_EMBED_MAX_ROWS } from '../lib/rScript.js';
 import { noteMethods } from '../lib/reportLog.js';
-import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
+import { repeatedUnitColumn, summarizeByUnit } from '../lib/repeatedUnits.js';
+import { setAlphaUnitUsed } from '../lib/alphaUnitUsed.js';
 import { svgEl, escapeHtml, plotClip } from '../lib/dom.js';
 import { showTooltip, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
@@ -65,6 +66,7 @@ export function render(container) {
   let groupCol = null;
   let view = 'boxplot'; // 'boxplot' | 'rarefaction'
   let plotStyle = 'box'; // 'box' | 'box-nopoints' | 'jitter' | 'violin' — solo dentro de view === 'boxplot'
+  let byUnit = false; // test con una fila por pila, planta o animal
   let editor = null;
   let wasEditing = false; // ver cfg.startEditing en chartEditor.js — capturado en paint() antes de
                            // destruir el editor, leído por renderRarefaction/drawChart (funciones
@@ -140,8 +142,11 @@ export function render(container) {
 
     const chartPanel = document.createElement('section');
     chartPanel.className = 'ql-card ql-panel';
-    chartPanel.innerHTML = '<p class="ql-panel-note" style="margin-bottom:4px;">' +
-      t(plotStyle === 'jitter' ? 'alpha.jitterNote' : plotStyle === 'violin' ? 'alpha.violinNote' : plotStyle === 'box-nopoints' ? 'alpha.chartNoteNoPoints' : 'alpha.chartNote') + '</p>';
+    const chartNote = document.createElement('p');
+    chartNote.className = 'ql-panel-note';
+    chartNote.style.marginBottom = '4px';
+    chartNote.textContent = t(plotStyle === 'jitter' ? 'alpha.jitterNote' : plotStyle === 'violin' ? 'alpha.violinNote' : plotStyle === 'box-nopoints' ? 'alpha.chartNoteNoPoints' : 'alpha.chartNote');
+    chartPanel.appendChild(chartNote);
     const chartWrap = document.createElement('div');
     chartWrap.className = 'ql-chartwrap';
     const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': t('a11y.chartBoxplotAlpha') });
@@ -258,6 +263,21 @@ export function render(container) {
       groupData[g].push(v);
       perSampleRows.push({ sampleId, group: g, value: v });
     });
+    // una fila por unidad: se ofrece cuando repeatedUnits.js ve la columna
+    const unitCol = repeatedUnitColumn(state.metadata, groupCol, perSampleRows.map((r) => r.sampleId));
+    const unit = unitCol && byUnit ? summarizeByUnit(perSampleRows, state.metadata, unitCol) : null;
+    setAlphaUnitUsed(unit ? unitCol : null);
+    const testRows = unit ? unit.rows.slice() : perSampleRows;
+    if (unit) {
+      groupNames.length = 0;
+      Object.keys(groupData).forEach((g) => delete groupData[g]);
+      unit.rows.forEach((r) => {
+        if (!groupData[r.group]) { groupData[r.group] = []; groupNames.push(r.group); }
+        groupData[r.group].push(r.value);
+      });
+      chartNote.textContent = t('alpha.unitChartNote', { col: unitCol });
+      tableCard.querySelector('h2').textContent = t('alpha.tableTitleUnit');
+    }
     groupNames.sort();
 
     if (groupNames.length === 0) {
@@ -278,16 +298,24 @@ export function render(container) {
       showPoints: plotStyle !== 'box-nopoints',
     });
 
-    const unitCol = kw ? repeatedUnitColumn(state.metadata, groupCol, perSampleRows.map((r) => r.sampleId)) : null;
+    const unitN = unit ? groupNames.map((g) => t('alpha.unitCount', { group: g, n: groupData[g].length })).join(' · ') : '';
     statsBox.innerHTML =
       '<div class="ql-stats">' +
       '<div class="ql-stat"><div class="ql-stat-label">' + t('alpha.statGroups') + '</div><div class="ql-stat-value" style="font-size:20px;">' + groupNames.length + '</div></div>' +
-      '<div class="ql-stat"><div class="ql-stat-label">' + t('alpha.statSamples') + '</div><div class="ql-stat-value" style="font-size:20px;">' + perSampleRows.length + '</div></div>' +
+      '<div class="ql-stat"><div class="ql-stat-label">' + t(unit ? 'alpha.statUnits' : 'alpha.statSamples') + '</div><div class="ql-stat-value" style="font-size:20px;">' + testRows.length + '</div></div>' +
       '</div>' +
       (kw ? omnibusHtml(omnibusTest(statsControls.testChoice, groupNames.map((g) => groupData[g]), kw))
         : '<p class="ql-field-help">' + t('alpha.kwOneGroup') + '</p>') +
-      (unitCol ? '<div class="ql-alert-warning" role="note" data-repeated-units>' + t('alpha.unitHint', { col: escapeHtml(unitCol) }) + '</div>' : '') +
+      (unitCol ? '<label class="ql-check" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;"><input type="checkbox" data-unit-toggle' + (unit ? ' checked' : '') + ' /><span>' +
+        t('alpha.unitToggle', { col: escapeHtml(unitCol) }) + '</span></label>' : '') +
+      (unitCol && !unit ? '<div class="ql-alert-warning" role="note" data-repeated-units>' + t('alpha.unitHint', { col: escapeHtml(unitCol) }) + '</div>' : '') +
+      (unit ? '<p class="ql-field-help">' + escapeHtml(unitN) + '</p>' : '') +
+      (unit && unit.dropped.length ? '<p class="ql-field-help">' + t('alpha.unitDropped', { n: unit.dropped.length, col: escapeHtml(unitCol) }) + '</p>' : '') +
+      (unit && groupNames.some((g) => groupData[g].length < 4) ? '<div class="ql-alert-warning" role="note">' + t('alpha.unitFew') + '</div>' : '') +
       (plotStyle === 'violin' && lowN && lowN.length ? '<p class="ql-field-help">' + t('alpha.violinLowN', { groups: escapeHtml(lowN.join(', ')) }) + '</p>' : '');
+
+    const toggle = statsBox.querySelector('[data-unit-toggle]');
+    if (toggle) toggle.addEventListener('change', () => { byUnit = toggle.checked; paint(); });
 
     editor = attachChartEditor({
       key: ceKey, svg, mount: chartPanel, filename: t('alpha.title') + '-' + metric, lang: getLang(),
@@ -299,7 +327,7 @@ export function render(container) {
       onReset: () => paint(),
       startEditing: wasEditing,
       rScript: groupNames.length >= 2 ? {
-        build: () => buildAlphaScript(curMetric, groupNames, perSampleRows, statsControls, ceKey),
+        build: () => buildAlphaScript(curMetric, groupNames, unit ? unit.used : perSampleRows, statsControls, ceKey, unit ? unitCol : null),
         hasDataFiles: perSampleRows.length > R_EMBED_MAX_ROWS ||
           !!(curMetric.computed && state.taxaCounts && state.taxaCounts.rows.length > R_EMBED_MAX_ROWS),
       } : null,
@@ -319,13 +347,15 @@ export function render(container) {
     scrollDiv.className = 'ql-table-scroll';
     const tbl = document.createElement('table');
     tbl.className = 'ql-table';
-    tbl.innerHTML = '<thead><tr><th><button type="button">' + t('alpha.colSample') + '</button></th><th><button type="button">' +
-      escapeHtml(groupCol) + '</button></th><th><button type="button">' + escapeHtml(curMetric.label) + '</button></th></tr></thead>';
+    const th = (label) => '<th><button type="button">' + label + '</button></th>';
+    tbl.innerHTML = '<thead><tr>' + th(unit ? escapeHtml(unitCol) : t('alpha.colSample')) + th(escapeHtml(groupCol)) +
+      (unit ? th(t('alpha.statSamples')) : '') + th(escapeHtml(curMetric.label)) + '</tr></thead>';
     const tbody = document.createElement('tbody');
-    perSampleRows.sort((a, b) => a.group === b.group ? a.value - b.value : String(a.group).localeCompare(String(b.group)))
+    testRows.sort((a, b) => a.group === b.group ? a.value - b.value : String(a.group).localeCompare(String(b.group)))
       .forEach((r) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + escapeHtml(r.sampleId) + '</td><td>' + escapeHtml(String(r.group)) + '</td><td class="ql-num tabular">' + r.value.toFixed(4) + '</td>';
+        tr.innerHTML = '<td>' + escapeHtml(r.sampleId) + '</td><td>' + escapeHtml(String(r.group)) + '</td>' +
+          (unit ? '<td class="ql-num tabular">' + r.n + '</td>' : '') + '<td class="ql-num tabular">' + r.value.toFixed(4) + '</td>';
         tbody.appendChild(tr);
       });
     tbl.appendChild(tbody);
@@ -337,7 +367,7 @@ export function render(container) {
 
   // "Descargar script R": índice + Kruskal-Wallis + el mismo test por pares
   // (automático o forzado) y el mismo ajuste que los corchetes del gráfico
-  function buildAlphaScript(curMetric, groupNames, rows, statsControls, ceKey) {
+  function buildAlphaScript(curMetric, groupNames, rows, statsControls, ceKey, unitCol) {
     const so = getStatsOptions(ceKey);
     let counts = null;
     if (curMetric.computed && state.taxaCounts) {
@@ -348,7 +378,7 @@ export function render(container) {
     }
     return alphaScript({
       metricName: curMetric.name, kind: curMetric.computed ? curMetric.name : null, computed: !!counts,
-      groupCol, groupOrder: groupNames, rows,
+      groupCol, groupOrder: groupNames, rows, unitCol,
       counts, testChoice: statsControls.testChoice,
       overridden: !!(so.testOverride && so.testOverride !== 'auto'),
       adjust: so.method || 'holm', threshold: so.threshold != null ? so.threshold : 0.05,

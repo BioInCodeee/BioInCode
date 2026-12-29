@@ -66,7 +66,8 @@ function effectiveTest(choice, k) {
  * @param {boolean} o.computed    true = calculada en la app a partir de la tabla de conteos
  * @param {string} o.groupCol
  * @param {string[]} o.groupOrder orden de los grupos en la app
- * @param {{sampleId:string, group:string, value:number}[]} o.rows  muestras usadas
+ * @param {{sampleId:string, group:string, value:number, unit?:string}[]} o.rows  muestras usadas
+ * @param {string} [o.unitCol]    si se indica, el test usa la media de cada unidad (o.rows[].unit)
  * @param {{taxa:string[], sampleIds:string[], vectors:Object.<string,number[]>}|null} o.counts
  * @param {string} o.testChoice   test aplicado (automático o forzado)
  * @param {boolean} o.overridden  true si se eligió a mano en la app
@@ -114,6 +115,8 @@ export function alphaScript(o) {
   ];
   if (test === 'kruskal-dunn') params.push([t('rs.pAdjust'), o.adjust]);
   params.push([t('rs.pAlpha'), String(o.threshold)]);
+  if (o.unitCol) params.push([t('rs.pTestUnit'), t('rs.pTestUnitValue', { col: o.unitCol, n: new Set(o.rows.map((r) => JSON.stringify([r.group, r.unit]))).size })]);
+  const unitColumn = o.unitCol ? [{ name: 'unidad', values: o.rows.map((r) => r.unit), type: 'str' }] : [];
 
   const how = t('rs.alphaHow');
   const header = rHeader({
@@ -135,9 +138,11 @@ export function alphaScript(o) {
     parts.push(rTable('grupos', [
       { name: 'muestra', values: o.rows.map((r) => r.sampleId), type: 'str' },
       { name: 'grupo', values: o.rows.map((r) => r.group), type: 'str' },
+      ...unitColumn,
     ], { file: 'grupos_' + safeName(o.groupCol) + '.tsv', what: t('rs.dGroups', { group }) }));
     parts.push('datos <- data.frame(muestra = grupos$muestra, grupo = grupos$grupo,\n' +
       '                    valor = unname(indice[grupos$muestra]), stringsAsFactors = FALSE)\n' +
+      (o.unitCol ? 'datos$unidad <- grupos$unidad\n' : '') +
       rComment(t('rs.dropUndefined')) + '\n' +
       'datos <- datos[is.finite(datos$valor), ]');
   } else {
@@ -146,7 +151,13 @@ export function alphaScript(o) {
       { name: 'muestra', values: o.rows.map((r) => r.sampleId), type: 'str' },
       { name: 'grupo', values: o.rows.map((r) => r.group), type: 'str' },
       { name: 'valor', values: o.rows.map((r) => r.value), type: 'num' },
+      ...unitColumn,
     ], { file: 'alfa_' + safeName(o.metricName) + '.tsv', what: t('rs.dValues', { metric }) }));
+  }
+  if (o.unitCol) {
+    parts.push('\n' + rComment(t('rs.unitMeans', { col: o.unitCol })) + '\n' +
+      'datos <- aggregate(valor ~ unidad + grupo, data = datos, FUN = function(x) signif(mean(x), 12))\n' +
+      'names(datos)[1] <- "muestra"');
   }
   parts.push('\n' + rComment(t('rs.groupOrder')) + '\n' +
     'datos$grupo <- factor(datos$grupo, levels = ' + rVec(o.groupOrder, 'str') + ')\n' +

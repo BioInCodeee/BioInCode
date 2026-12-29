@@ -46,7 +46,20 @@ try {
   check('con la pila como bloque, el aviso desaparece y se reparten bloques', await waitFor(async () => /bloques enteros/.test(await c.ev(`${card}?.textContent || ''`))) && (await hint()) === '');
 
   await go('#/alfa');
-  check('alfa: el aviso sale junto al test de grupos', await waitFor(async () => /Compara la media de cada pila/.test(await hint())), (await hint()).slice(0, 90) || (await c.ev(`location.hash + ' ' + document.querySelector('#app-view').textContent.slice(0, 120)`)));
+  check('alfa: el aviso sale junto al test de grupos', await waitFor(async () => /marca la casilla/.test(await hint())), (await hint()).slice(0, 90) || (await c.ev(`location.hash + ' ' + document.querySelector('#app-view').textContent.slice(0, 120)`)));
+  const view = () => c.ev(`document.querySelector('#app-view').textContent`);
+  const rows = () => c.ev(`document.querySelector('#app-view table.ql-table').querySelectorAll('tbody tr').length`);
+  const omni = () => c.ev(`document.querySelector('#app-view [data-omnibus]')?.textContent || ''`);
+  const before = await omni();
+  check('sin marcar, una fila por muestra', (await rows()) === 32, String(await rows()));
+  await c.ev(`document.querySelector('#app-view [data-unit-toggle]').click()`);
+  check('al marcarlo, una fila por pila', await waitFor(async () => (await rows()) === 8), String(await rows()));
+  check('el test se repite con las medias y el aviso desaparece', (await omni()) !== before && (await hint()) === '', (await omni()).slice(0, 80));
+  check('dice cuántas unidades hay por grupo', /A: 4 unidades/.test(await view()) && /B: 4 unidades/.test(await view()));
+  check('la nota del gráfico habla de medias', /Cada punto es la media/.test(await view()) && !/Cada punto es una muestra/.test(await view()));
+  await go('#/informe');
+  await c.ev(`document.querySelector('#app-view .ql-btn-primary').click()`);
+  check('los Métodos del informe lo dicen', await waitFor(async () => /se promediaron/.test(await view())), (await view()).slice(0, 100));
 
   await go('#/diferencial');
   check('LinDA: el aviso sale en los controles', await waitFor(async () => /Unidad biológica/.test(await hint())), (await hint()).slice(0, 90) || (await c.ev(`location.hash + ' ' + document.querySelector('#app-view').textContent.slice(0, 120)`)));

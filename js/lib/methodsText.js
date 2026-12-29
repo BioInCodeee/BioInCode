@@ -14,6 +14,7 @@ import { state } from '../state.js';
 import { t, getLang } from './i18n.js';
 import { lindaOrigin } from './lindaData.js';
 import { getPermanovaUsed } from './permanovaUsed.js';
+import { getAlphaUnitUsed } from './alphaUnitUsed.js';
 import { communityLevels } from './community.js';
 import { betaUsed } from './betaSource.js';
 
@@ -107,6 +108,7 @@ export function methodsText(selectedIds) {
       groups: groupPhrase,
     }));
     if (state.taxaCounts) P.push(M('rarefy'));
+    if (getAlphaUnitUsed()) P.push(M('alfaUnit', { col: getAlphaUnitUsed() }));
   }
 
   // --- diversidad beta ---
