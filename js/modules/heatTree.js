@@ -11,6 +11,8 @@
 // js/lib/heatTree.js y está cubierta por tests. Aquí solo hay interfaz.
 
 import { state, subscribe } from '../state.js';
+import { communityLevels } from '../lib/community.js';
+import { communityNote } from '../lib/communityNote.js';
 import { t, getLang } from '../lib/i18n.js';
 import { svgEl, escapeHtml, delegateHover } from '../lib/dom.js';
 import { neutralizeFormula } from '../lib/csv.js';
@@ -36,7 +38,8 @@ function detectSampleKey(table) {
   const headers = (table && table.headers) || [];
   const metaKey = state.metadata && state.metadata.sampleIdKey;
   if (metaKey && headers.includes(metaKey)) return metaKey;
-  const notTaxon = headers.filter((h) => parseTaxonPath(h).length === 0);
+  // una columna «Unassigned;__;__» no tiene ruta, pero tampoco es la de muestras
+  const notTaxon = headers.filter((h) => parseTaxonPath(h).length === 0 && !String(h).includes(';'));
   return notTaxon[0] || headers[0];
 }
 
@@ -93,7 +96,8 @@ export function render(container) {
       '<p class="ql-page-sub">' + t('heattree.subtitle') + '</p>';
     container.appendChild(header);
 
-    const levels = state.taxaBarplot && state.taxaBarplot.levels;
+    const community = communityLevels();
+    const levels = community && community.levels;
     const levelKeys = levels ? Object.keys(levels).sort((a, b) => Number(a) - Number(b)) : [];
     if (!levelKeys.length) {
       const card = document.createElement('div');
@@ -115,6 +119,8 @@ export function render(container) {
     // contiene la jerarquía completa, y agregar a un rango grueso es
     // justamente lo que el heat-tree viene a evitar.
     const table = levels[levelKeys[levelKeys.length - 1]];
+    const derivedNote = communityNote(community);
+    if (derivedNote) container.appendChild(derivedNote);
     const sampleKey = detectSampleKey(table);
     const taxonCols = (table.headers || []).filter((h) => h !== sampleKey && parseTaxonPath(h).length > 0);
     const tree = buildReferenceTree(taxonCols);

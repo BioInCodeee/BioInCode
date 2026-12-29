@@ -48,7 +48,7 @@ export function createDiffCompute(host) {
 
   /** Ajusta las opciones a lo que hay cargado ahora. */
   function sync(tables, meta) {
-    const key = [state.taxaCounts?.sourceFileId, state.taxaBarplot?.sourceFileId, meta.sourceFileId, meta.sampleIdKey].join('|');
+    const key = [state.taxaCounts?.sourceFileId, state.taxaBarplot?.sourceFileId, state.taxonomy?.sourceFileId, meta.sourceFileId, meta.sampleIdKey].join('|');
     if (key !== dataKey) { dataKey = key; reset(); }
     if (!tables.some((x) => x.id === opt.tableId)) opt.tableId = (tables.find((x) => x.isCounts) || tables[0]).id;
     const table = tables.find((x) => x.id === opt.tableId);

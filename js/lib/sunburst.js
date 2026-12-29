@@ -21,7 +21,7 @@ const UNCLASSIFIED_RE = /^(unclassified|unassigned|unidentified|uncultured)$/i;
  */
 export function cleanRankSegment(seg) {
   const s = String(seg == null ? '' : seg).trim().replace(RANK_PREFIX_RE, '').trim();
-  if (!s || UNCLASSIFIED_RE.test(s)) return '';
+  if (!s || s === '__' || UNCLASSIFIED_RE.test(s)) return '';
   return s;
 }
 

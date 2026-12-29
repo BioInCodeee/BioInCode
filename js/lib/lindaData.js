@@ -6,6 +6,7 @@
 
 import { matchSampleId } from './sampleMatch.js';
 import { groupDesign } from './linda.js';
+import { communityLevels, levelKeys } from './community.js';
 
 const OTHER_RE = /^(others?|otros?|resto)$/i;
 const REF_RE = /(^|[^\p{L}\p{N}])(control|ctrl|ctl|testigo|placebo|basal|baseline|inicial|initial|blank|untreated|t0)($|[^\p{L}\p{N}])/iu;
@@ -30,9 +31,10 @@ export function countTables(state) {
     const samples = headers.filter((h) => h !== taxonKey);
     add({ id: 'counts', kind: 'counts', taxa: rows.map((r) => String(r[taxonKey]).trim()), samples, Y: rows.map((r) => samples.map((s) => num(r[s]))) });
   }
-  if (state.taxaBarplot) {
-    Object.keys(state.taxaBarplot.levels).sort(naturally).forEach((level) => {
-      const { headers, rows } = state.taxaBarplot.levels[level];
+  const cl = communityLevels(state);
+  if (cl) {
+    levelKeys(cl).forEach((level) => {
+      const { headers, rows } = cl.levels[level];
       const taxa = headers.filter((h, i) => i !== 0 && !OTHER_RE.test(String(h).trim()));
       add({ id: 'level:' + level, kind: 'level', level, taxa, samples: rows.map((r) => cell(r, headers[0])), Y: taxa.map((h) => rows.map((r) => num(r[h]))) });
     });

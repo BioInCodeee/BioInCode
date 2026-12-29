@@ -17,6 +17,9 @@
 // No consume datos propios: reutiliza lo que cargan los demás módulos.
 
 import { state, subscribe } from '../state.js';
+import { communityLevels } from '../lib/community.js';
+import { communityNote } from '../lib/communityNote.js';
+import { shortTaxonName } from '../lib/taxonLabel.js';
 import { t, getLang } from '../lib/i18n.js';
 import { pearson, spearman, formatP, upgma, leafOrder } from '../lib/stats.js';
 import { orderCategories } from '../lib/categoryOrder.js';
@@ -41,11 +44,6 @@ const NET_SEED = 0x9E3779B9; // semilla fija → layout de fuerzas determinista
 
 const TOP_N_DEFAULT = 7, TOP_N_MIN = 3, TOP_N_MAX = 20;
 const NUM_RE = /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
-
-function shortTaxon(full) {
-  const parts = String(full).split(';').map((p) => p.trim()).filter(Boolean);
-  return (parts[parts.length - 1] || String(full)).replace(/^[a-z]__/i, '') || String(full);
-}
 
 // muestra → valor, tolerante a sufijos en los IDs (A-1 ↔ A-1-16S-…)
 function resolve(vmap, sid) {
@@ -84,7 +82,7 @@ function collectVariables(topN, view) {
     const values = view === 'network' ? modifiedClr(relByTaxon.bySample) : relByTaxon.bySample;
     relByTaxon.ranked.slice(0, topN).forEach((taxon) => {
       vars.push({
-        id: 'taxon:' + taxon, label: shortTaxon(taxon), group: 'taxon',
+        id: 'taxon:' + taxon, label: shortTaxonName(taxon), group: 'taxon',
         values: values[taxon],
       });
     });
@@ -178,6 +176,8 @@ export function render(container) {
     container.appendChild(header);
 
     const { vars: available, nTaxa } = collectVariables(topN, view);
+    const derivedNote = nTaxa > 0 ? communityNote(communityLevels()) : null;
+    if (derivedNote) container.appendChild(derivedNote);
 
     if (available.length < 2) {
       const card = document.createElement('div');

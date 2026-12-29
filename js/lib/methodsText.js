@@ -14,6 +14,7 @@ import { state } from '../state.js';
 import { t, getLang } from './i18n.js';
 import { lindaOrigin } from './lindaData.js';
 import { getPermanovaUsed } from './permanovaUsed.js';
+import { communityLevels } from './community.js';
 
 function sampleCount() {
   if (state.metadata && Array.isArray(state.metadata.rows)) return state.metadata.rows.length;
@@ -70,12 +71,13 @@ export function methodsText(selectedIds) {
   }
 
   // --- barplots ---
-  if (sel.has('barplots') && state.taxaBarplot) {
-    const levels = Object.keys(state.taxaBarplot.levels);
+  const cl = communityLevels();
+  if (sel.has('barplots') && cl) {
+    const levels = Object.keys(cl.levels);
     P.push(M('barplots', {
       levels: levels.length ? M(levels.length > 1 ? 'levelTagN' : 'levelTag1', { levels: levels.join(', ') }) : '',
       group: firstGroup ? M('groupTag', { col: firstGroup }) : '',
-    }));
+    }) + (cl.derived ? M('barplotsDerived') : ''));
   }
 
   // --- diversidad alfa ---

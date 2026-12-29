@@ -9,6 +9,8 @@ import { makeGroupResolver } from '../lib/sampleMatch.js';
 import { rda, cca } from '../lib/constrainedOrdination.js';
 import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { taxaRelativeAbundance } from '../lib/taxaAbundance.js';
+import { communityLevels } from '../lib/community.js';
+import { communityNote } from '../lib/communityNote.js';
 import { loadExampleCommunityData, loadRealCommunityData, mountExampleButtons } from '../lib/exampleData.js';
 import { attachChartEditor, getColorScaleOptions, getFigureOptions } from '../lib/chartEditor.js';
 import { CATEGORICAL_SCATTER_MAX, paletteColorsOf } from '../lib/palettes.js';
@@ -662,6 +664,9 @@ export function render(container) {
     const groupOptions = state.metadata.headers.filter((h) => h !== state.metadata.sampleIdKey);
     const numericCols = numericMetaColumns(groupOptions);
     if (rdaVars == null) rdaVars = new Set(numericCols.length ? numericCols.slice(0, Math.min(3, numericCols.length)) : groupOptions.slice(0, 1));
+
+    const derivedNote = communityNote(communityLevels());
+    if (derivedNote) container.appendChild(derivedNote);
 
     const grid = document.createElement('div');
     grid.className = 'ql-grid-2';

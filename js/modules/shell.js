@@ -2,6 +2,7 @@
 // + selector de idioma.
 
 import { state, subscribe } from '../state.js';
+import { hasCommunityLevels } from '../lib/community.js';
 import { t, getLang, setLang, LANGS } from '../lib/i18n.js';
 import { getProfileName, setProfileName } from '../lib/profile.js';
 import { getTheme, setTheme } from '../lib/theme.js';
@@ -112,8 +113,8 @@ function sangerHasData() {
  *  lateral (insignia "sin datos") y la portada (home.js). */
 export function slotFilled(routeId) {
   switch (routeId) {
-    case 'barplots': return !!state.taxaBarplot;
-    case 'arbolcalor': return !!state.taxaBarplot;
+    case 'barplots': return hasCommunityLevels();
+    case 'arbolcalor': return hasCommunityLevels();
     case 'primers': return primersHaveData();
     case 'arbol': return phyloHasData();
     case 'sanger': return sangerHasData();
@@ -122,11 +123,11 @@ export function slotFilled(routeId) {
     case 'diferencial': return !!state.differentialAbundance || (Array.isArray(state.diffComparisons) && state.diffComparisons.length > 0) || (!!state.taxaCounts && !!state.metadata);
     case 'recuentos': return Array.isArray(state.microbialCounts) && state.microbialCounts.length > 0;
     case 'venn': return !!state.taxaCounts && !!state.metadata;
-    case 'correlograma': return !!state.metadata || !!state.alphaDiversity || !!state.taxaBarplot || !!state.taxaCounts;
-    case 'temporal': return !!state.metadata && (!!state.alphaDiversity || !!state.taxaBarplot || !!state.taxaCounts);
+    case 'correlograma': return !!state.metadata || !!state.alphaDiversity || hasCommunityLevels() || !!state.taxaCounts;
+    case 'temporal': return !!state.metadata && (!!state.alphaDiversity || hasCommunityLevels() || !!state.taxaCounts);
     case 'funcional': return !!state.functionalKO && !!state.functionalCategories && !!state.metadata;
     case 'qc': return Array.isArray(state.sequenceQC) && state.sequenceQC.length > 0;
-    case 'informe': return !!state.taxaBarplot || !!state.alphaDiversity || !!state.betaDiversity ||
+    case 'informe': return hasCommunityLevels() || !!state.alphaDiversity || !!state.betaDiversity ||
       !!state.ordination || !!state.differentialAbundance || !!state.taxaCounts ||
       !!state.functionalKO || (Array.isArray(state.sequenceQC) && state.sequenceQC.length > 0) ||
       (Array.isArray(state.microbialCounts) && state.microbialCounts.length > 0);

@@ -1,9 +1,10 @@
 // Abundancia relativa por muestra a partir de lo que ya haya cargado el
-// usuario (taxaBarplot o taxaCounts) — extraído de correlogram.js para que
+// usuario (barplot, niveles derivados de la tabla de conteos, o taxaCounts) — extraído de correlogram.js para que
 // otros módulos (differentialAbundance.js) puedan cruzar un taxón contra su
 // abundancia real sin duplicar esta lógica.
 
 import { state } from '../state.js';
+import { communityLevels, levelKeys } from './community.js';
 
 const OTHER_RE = /^(others?|otros?|resto)$/i;
 
@@ -27,14 +28,21 @@ export function taxaRelativeAbundance() {
 export function fullestAbundance() {
   const bar = fromBarplot(), counts = fromCounts();
   if (!bar || !counts) return bar || counts;
+  // niveles derivados de los propios conteos: ya traen todos los taxones del nivel
+  const cl = communityLevels();
+  if (cl && cl.derived) return bar;
   const same = bar.ranked.every((taxon) => counts.bySample[taxon]);
   return same && counts.ranked.length > bar.ranked.length ? counts : bar;
 }
 
 function fromBarplot() {
-  if (state.taxaBarplot) {
-    const levels = Object.keys(state.taxaBarplot.levels).sort((a, b) => Number(a) - Number(b) || String(a).localeCompare(b));
-    const table = state.taxaBarplot.levels[levels[levels.length - 1]];
+  const cl = communityLevels();
+  if (cl) {
+    const levels = levelKeys(cl);
+    if (!levels.length) return null;
+    // subido: el nivel más profundo. Derivado: el género (6) si existe, porque la
+    // especie suele estar vacía y partiría cada género en trozos sin nombre.
+    const table = cl.levels[cl.derived && levels.includes('6') ? '6' : levels[levels.length - 1]];
     const sampleKey = table.headers[0];
     const taxonCols = table.headers.filter((h, i) => i !== 0 && !OTHER_RE.test(String(h).trim()));
     const otherCols = table.headers.filter((h, i) => i !== 0 && OTHER_RE.test(String(h).trim()));

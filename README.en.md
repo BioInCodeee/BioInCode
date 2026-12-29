@@ -33,16 +33,16 @@ The screenshots show the Spanish interface.
 |---|---|---|
 | **Load data** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Recognizes the type of each file, sends it to its module and shows the provenance of `.qza` files |
 | **Quality control (FASTQ)** | `.fastq`, `.fq`, with or without `.gz` | FastQC-style report and a comparison table across samples |
-| **Taxonomic barplots** | abundance table per taxon, or the `.qzv` from `qiime taxa barplot` | Stacked bars, bubbles, alluvial and sunburst plots, and candidate taxa per group (Kruskal-Wallis, LinDA and Random Forest) |
+| **Taxonomic barplots** | `table.qza` and `taxonomy.qza` (levels are computed by summing ASVs per rank), or the `.qzv` from `qiime taxa barplot`, or an abundance table per taxon | Stacked bars, bubbles, alluvial and sunburst plots, and candidate taxa per group (Kruskal-Wallis, LinDA and Random Forest) |
 | **Alpha diversity** | diversity vector or count table, and metadata | Boxplot per group with the appropriate test, indices computed from counts and rarefaction curves |
 | **Beta diversity** | distance matrix, PCoA or abundance table | Heatmap with UPGMA, PCoA, PERMANOVA, PERMDISP, RDA and CCA |
 | **Differential abundance** | counts and metadata, or a DESeq2 or ANCOM-BC table | LinDA calculation (covariates, blocks, technical replicates and a shuffled-labels test), volcano plot, lollipop plot and comparison between tables |
 | **Venn / UpSet** | count table and metadata | Shared and exclusive taxa: Venn up to 4 groups, UpSet for 5 or more |
-| **Temporal trends** | diversity or abundance with a time column | Change over time per group |
-| **Heat tree** | abundance table with taxonomy | Taxonomic tree with abundance shown in the color and size of each node |
+| **Temporal trends** | metadata with a time column, and diversity or abundance (abundance comes from the count table and the taxonomy) | Change over time per group |
+| **Heat tree** | `table.qza` and `taxonomy.qza`, or an abundance table with taxonomy | Taxonomic tree with abundance shown in the color and size of each node |
 | **Correlogram** | any loaded numeric variable | Pearson or Spearman matrix and co-occurrence network |
 | **Functional indices** | KO table from PICRUSt2 | Score per functional module and comparison between groups |
-| **Functional inference** | taxonomy and abundance | Traits and functions expected from the identified genus |
+| **Functional inference** | `table.qza` and `taxonomy.qza`, or a taxonomic abundance table | Traits and functions expected from the identified genus |
 
 ### Laboratory and sequences
 
@@ -76,8 +76,9 @@ you can **download the R script** that repeats the analysis with the same data.
 ## Limits
 
 - **It does not process reads.** It starts where QIIME 2 or DADA2 end.
-- **PERMANOVA is single-factor**, with no covariates and no permutations by
-  block. For differential abundance, LinDA does accept covariates and blocks.
+- **PERMANOVA** accepts covariates and blocks (several samples from the same pile,
+  plant or animal), but no interactions between variables. PERMDISP does not take
+  blocks into account.
 - **The co-occurrence network is exploratory.** It uses the CLR scale and corrects the
   p-value for the number of pairs, but it does not separate the effect of groups or
   time, and it corrects less well below 30 taxa. The matrix uses percentages, uncorrected.

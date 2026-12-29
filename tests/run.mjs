@@ -127,6 +127,8 @@ const SUITE = [
   { name: 'stats/fisherlsd', file: 'stats/fisherlsd.mjs', kind: 'R' },
   { name: 'stats/lefselda', file: 'stats/lefselda.mjs', kind: 'R' },
   { name: 'linda-data', file: 'linda-data.mjs', kind: 'estático' },
+  { name: 'community-levels', file: 'community-levels.mjs', kind: 'estático' },
+  { name: 'community-modules', file: 'community-modules.mjs', kind: 'navegador' },
   { name: 'stats/linda', file: 'stats/linda.mjs', kind: 'estático' },
   { name: 'linda-rscript', file: 'linda-rscript.mjs', kind: 'R' },
   { name: 'linda-ui', file: 'linda-ui.mjs', kind: 'navegador' },

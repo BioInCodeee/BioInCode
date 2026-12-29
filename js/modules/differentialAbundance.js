@@ -17,16 +17,15 @@ import { trackHash } from '../lib/fileHash.js';
 import { createDiffCompute } from './diffCompute.js';
 import { countTables, lindaOrigin } from '../lib/lindaData.js';
 import { toDelimitedText } from '../lib/csv.js';
+import { shortTaxonName } from '../lib/taxonLabel.js';
 
 const MARGIN = { top: 48, right: 28, bottom: 86, left: 58 };
 const W = 900, H = 560;
 
 function shortenTaxon(name) {
-  // «d__Bacteria;…;g__Bacillus» → el último rango con nombre
-  const ranks = String(name).split(';').map((r) => r.trim().replace(/^[a-z]__/i, '')).filter(Boolean);
-  const last = ranks[ranks.length - 1] || String(name);
+  const last = shortTaxonName(name);
   const parts = last.split(' ');
-  if (parts.length <= 1) return last;
+  if (parts.length <= 1 || last.endsWith(')')) return last; // «Rhizobiaceae (sin clasificar)» no se abrevia
   return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
 }
 

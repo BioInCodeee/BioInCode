@@ -1,4 +1,7 @@
 import { state, subscribe } from '../state.js';
+import { communityLevels, levelKeys } from '../lib/community.js';
+import { communityNote } from '../lib/communityNote.js';
+import { shortTaxonName } from '../lib/taxonLabel.js';
 import { t, getLang } from '../lib/i18n.js';
 import { loadExampleCommunityData, loadRealCommunityData, mountExampleButtons } from '../lib/exampleData.js';
 import { attachChartEditor, getFigureGeometry, getFigureOptions } from '../lib/chartEditor.js';
@@ -42,13 +45,7 @@ export const OTHER_COLOR = '#d3d3d3';
 export const OTHER_COL_RE = /^(others?|otros?|resto)$/i;
 const ALLUVIAL_CE_KEY = 'taxaBarplot-alluvial'; // misma key que usa attachChartEditor más abajo
 
-export function shortTaxonName(fullTax) {
-  if (!fullTax) return t('barplots.unclassified');
-  const parts = String(fullTax).split(';').map((p) => p.trim()).filter(Boolean);
-  const last = parts[parts.length - 1] || fullTax;
-  const cleaned = String(last).replace(/^[a-z]__/i, '');
-  return cleaned || t('barplots.unclassified');
-}
+export { shortTaxonName };
 
 /**
  * Agrupa los taxones minoritarios bajo la categoría "Otros" según su abundancia relativa
@@ -425,7 +422,8 @@ export function render(container) {
       '<p class="ql-page-sub">' + t('barplots.subtitle', { n: topN }) + '</p>';
     container.appendChild(header);
 
-    if (!state.taxaBarplot) {
+    const community = communityLevels();
+    if (!community) {
       const card = document.createElement('div');
       card.className = 'ql-card ql-panel';
       emptyState(card, t('barplots.emptyTitle'), t('barplots.emptyDesc'));
@@ -446,9 +444,12 @@ export function render(container) {
     });
     container.appendChild(tabs);
 
-    const levels = Object.keys(state.taxaBarplot.levels).sort((a, b) => Number(a) - Number(b) || String(a).localeCompare(b));
+    const levels = levelKeys(community);
+    if (level === null && community.derived && levels.includes('6')) level = '6'; // género; la especie suele venir vacía
     if (level === null || !levels.includes(String(level))) level = levels[levels.length - 1];
-    const table = state.taxaBarplot.levels[level];
+    const table = community.levels[level];
+    const derivedNote = communityNote(community);
+    if (derivedNote) container.appendChild(derivedNote);
 
     // detectar columna de grupo en metadatos, si hay
     let groupOptions = [];

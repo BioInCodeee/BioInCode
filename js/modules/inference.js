@@ -3,6 +3,8 @@
 // sin dependencias externas.
 
 import { state, subscribe } from '../state.js';
+import { communityLevels } from '../lib/community.js';
+import { communityNote } from '../lib/communityNote.js';
 import { t, tIn, getLang } from '../lib/i18n.js';
 import { DEFAULT_FAPROTAX, FAPROTAX_METADATA } from '../lib/faprotax.js';
 import { DEFAULT_PHENOTYPES, PHENOTYPES_METADATA } from '../lib/phenotypes.js';
@@ -518,15 +520,17 @@ export function render(container) {
   }
 
   function getTaxaTable() {
-    if (state.taxaBarplot && state.taxaBarplot.levels) {
-      const lvls = Object.keys(state.taxaBarplot.levels).sort((a, b) => Number(a) - Number(b));
+    const community = communityLevels();
+    if (community && community.levels) {
+      const lvls = Object.keys(community.levels).sort((a, b) => Number(a) - Number(b));
       if (lvls.length > 0) {
-        if (!state.taxaBarplot.levels[currentLevel]) {
+        if (!community.levels[currentLevel]) {
           currentLevel = lvls.includes('6') ? 6 : Number(lvls[lvls.length - 1]);
         }
         return {
-          table: state.taxaBarplot.levels[currentLevel],
+          table: community.levels[currentLevel],
           levels: lvls,
+          community,
         };
       }
     }
@@ -586,6 +590,9 @@ export function render(container) {
       container.appendChild(emptyCard);
       return;
     }
+
+    const derivedNote = communityNote(taxaInfo.community);
+    if (derivedNote) container.appendChild(derivedNote);
 
     // Ejecución del motor de inferencia matemática
     const inferredMatrix = mapTaxonomyToFunction(taxaInfo.table, activeDb, {

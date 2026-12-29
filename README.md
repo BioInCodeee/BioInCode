@@ -31,16 +31,16 @@ La interfaz está en español, inglés, italiano, alemán y chino.
 |---|---|---|
 | **Carga de datos** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Reconoce el tipo de cada archivo, lo lleva a su módulo y enseña la procedencia de los `.qza` |
 | **Control de calidad (FASTQ)** | `.fastq`, `.fq`, con o sin `.gz` | Informe estilo FastQC y tabla comparativa entre muestras |
-| **Barplots taxonómicos** | tabla de abundancia por taxón, o el `.qzv` de `qiime taxa barplot` | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
+| **Barplots taxonómicos** | `table.qza` y `taxonomy.qza` (los niveles se calculan sumando los ASV por rango), o el `.qzv` de `qiime taxa barplot`, o una tabla de abundancia por taxón | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
 | **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos y curvas de rarefacción |
 | **Diversidad beta** | matriz de distancias, PCoA o tabla de abundancia | Mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA y CCA |
 | **Abundancia diferencial** | conteos y metadatos, o una tabla de DESeq2 o ANCOM-BC | Cálculo con LinDA (covariables, bloques, réplicas técnicas y prueba de etiquetas barajadas), volcano, lollipop y comparación entre tablas |
 | **Venn y UpSet** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más |
-| **Análisis temporal** | diversidad o abundancia con una columna de tiempo | Evolución por grupo |
-| **Árbol de calor** | tabla de abundancia con taxonomía | Árbol taxonómico con la abundancia en el color y el tamaño de cada nodo |
+| **Análisis temporal** | metadatos con una columna de tiempo, y diversidad o abundancia (la abundancia sale de la tabla de conteos y la taxonomía) | Evolución por grupo |
+| **Árbol de calor** | `table.qza` y `taxonomy.qza`, o una tabla de abundancia con taxonomía | Árbol taxonómico con la abundancia en el color y el tamaño de cada nodo |
 | **Correlograma** | cualquier variable numérica cargada | Matriz de Pearson o Spearman y red de co-ocurrencia |
 | **Índices funcionales** | tabla de KOs de PICRUSt2 | Puntuación por módulo funcional y comparación entre grupos |
-| **Inferencia de rasgos** | taxonomía y abundancia | Rasgos y funciones esperables según el género identificado |
+| **Inferencia de rasgos** | `table.qza` y `taxonomy.qza`, o una tabla de abundancia taxonómica | Rasgos y funciones esperables según el género identificado |
 
 ### Laboratorio y secuencias
 
@@ -74,8 +74,9 @@ En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano y LinDA se puede
 ## Límites
 
 - **No procesa lecturas.** Empieza donde acaban QIIME 2 o DADA2.
-- **PERMANOVA es de un solo factor**, sin covariables ni permutaciones por
-  bloque. En abundancia diferencial, LinDA sí admite covariables y bloques.
+- **PERMANOVA** admite covariables y bloques (varias muestras de la misma pila,
+  planta o animal), pero no interacciones entre variables. PERMDISP no tiene en
+  cuenta los bloques.
 - **La red de co-ocurrencia es exploratoria.** Usa la escala CLR y corrige el valor p
   por el número de parejas, pero no separa el efecto de los grupos o del tiempo, y
   con menos de 30 taxones corrige peor. La matriz va en porcentajes y sin corregir.

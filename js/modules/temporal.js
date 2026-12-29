@@ -16,6 +16,8 @@
 // vista, no de datos).
 
 import { state, subscribe } from '../state.js';
+import { communityLevels } from '../lib/community.js';
+import { communityNote } from '../lib/communityNote.js';
 import { t, getLang } from '../lib/i18n.js';
 import { mean, stdDev, standardError } from '../lib/stats.js';
 import { collectAlphaMetrics } from '../lib/alphaMetrics.js';
@@ -120,6 +122,9 @@ export function render(container) {
     if (yType === 'alpha' && (!yAlphaMetric || !allMetrics.some((m) => m.name === yAlphaMetric))) yAlphaMetric = allMetrics[0].name;
     if (yType === 'taxon' && (!yTaxon || !taxaAb.ranked.includes(yTaxon))) yTaxon = taxaAb.ranked[0];
     if (yType === 'metanum' && (!yMetaCol || !numericCols.includes(yMetaCol))) yMetaCol = numericCols[0];
+
+    const derivedNote = yType === 'taxon' ? communityNote(communityLevels()) : null;
+    if (derivedNote) container.appendChild(derivedNote);
 
     if (!xCol || !metaCols.includes(xCol)) {
       xCol = metaCols.find((c) => TIME_NAME_RE.test(c)) || metaCols[0] || null;
