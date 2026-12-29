@@ -24,7 +24,8 @@ try {
   await c.setViewport(1280, 1400);
   await c.goto(); await sleep(1200);
   // 8 pilas × 4 muestras + 1 blanco. g__SoloA marca A; g__SoloP0 está en una sola pila
-  await c.ev(`(async () => {
+  // la promesa se guarda en window: sin referencia, Chrome cargado la recoge («Promise was collected»)
+  await c.ev(`(window.__seed = (async () => {
     const { setSlot, registerFile } = await import('/js/state.js');
     const COL = ${JSON.stringify(COL)};
     let s = 5; const u = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -38,7 +39,7 @@ try {
       row('d__B;g__SoloP0', (i) => (i < 4 ? 40 : 0)), row('d__B;g__Ruido', (i) => (u() < 0.5 ? 0 : Math.round(u() * 80))),
       row('d__B;g__Blanco', (i) => (i === 32 ? 900 : 0)),
     ] });
-  })()`);
+  })())`);
 
   // ---- IndVal ----
   await go('#/barplots');

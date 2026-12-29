@@ -22,7 +22,8 @@ const COL = 'pila<img src=x onerror="window.__xss=1">';
 try {
   await c.setViewport(1280, 1400);
   await c.goto(); await sleep(1200);
-  await c.ev(`(async () => {
+  // la promesa se guarda en window: sin referencia, Chrome cargado la recoge («Promise was collected»)
+  await c.ev(`(window.__seed = (async () => {
     const { setSlot, registerFile } = await import('/js/state.js');
     const COL = ${JSON.stringify(COL)};
     let s = 5; const u = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -33,7 +34,7 @@ try {
     setSlot('taxaCounts', { sourceFileId: f, taxonKey: 'taxon', headers: ['taxon', ...ids], rows: Array.from({ length: 30 }, (_, k) => { const pe = Array.from({ length: 8 }, () => u() * 60); return Object.fromEntries([['taxon', 'g__T' + k], ...ids.map((id, i) => [id, String(Math.round(5 + pe[pile(i)] + u() * 20))])]); }) });
     const pts = ids.map((_, i) => [pile(i) * 0.05 + u() * 0.1, u() * 0.2]);
     setSlot('betaDiversity', { metrics: { bray: { sourceFileId: f, sampleIds: ids, matrix: ids.map((_, i) => ids.map((_, j) => Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]))) } } });
-  })()`);
+  })())`);
 
   await go('#/beta');
   const card = `document.querySelector('#app-view [data-perm-body]')`;
