@@ -472,6 +472,7 @@ export function mapTaxonomyToFunction(taxaMatrix, databaseJSON, options = {}) {
  * Traduce el identificador técnico de la función a un nombre legible por el usuario.
  */
 export function formatFunctionName(key, lang = 'es') {
+  if (key === '__other__') return tIn(lang, 'barplots.others'); // el resto que agrupa groupTaxaByAbundance
   const tKey = 'inference.trait_' + key;
   const translated = tIn(lang, tKey);
   if (translated !== tKey) return translated;

@@ -269,6 +269,7 @@ check('Halomonas es halotolerante', haloTraits.has('halotolerant'));
 
 // 5. Traducciones y formato de nombres
 check('formatFunctionName traduce biofilm_forming a español', inference.formatFunctionName('biofilm_forming', 'es').includes('biopelícula'));
+check('la categoría agrupada sale traducida, no como «other»', inference.formatFunctionName('__other__', 'es') === 'Otros' && inference.formatFunctionName('__other__', 'zh') === '其他');
 check('formatFunctionName traduce thermophile a español', inference.formatFunctionName('thermophile', 'es').includes('Termófilo'));
 check('formatFunctionName traduce acidophile a español', inference.formatFunctionName('acidophile', 'es').includes('Acidófilo'));
 check('formatFunctionName traduce catalase_positive a español', inference.formatFunctionName('catalase_positive', 'es').includes('Catalasa positiva'));
