@@ -1,8 +1,8 @@
 // tests/biomarker-volcano.mjs — vista "Volcano" del panel de taxa candidatos
 // (js/modules/taxaBarplot.js, drawBiomarkerVolcano): con los datos de
 // ejemplo reales, los puntos de color del volcano son EXACTAMENTE los taxones
-// de la tabla de significativos (mismo método, mismo umbral q), con KW y con
-// ANCOM-BC; Random Forest queda deshabilitado (no da p-valor); el aviso de
+// de la tabla de significativos (mismo método, mismo umbral q), con KW;
+// Random Forest queda deshabilitado (no da p-valor); el aviso de
 // Nivel C del método sigue visible; el tooltip da taxón + δ + q; y el
 // editor de figuras exporta SVG/PNG como en el resto de gráficas.
 //
@@ -54,7 +54,7 @@ try {
   check('pestaña de taxa candidatos', await click('#app-view .ql-tab', '/Taxa candidatos/'));
   await sleep(2500);
 
-  for (const [methodRe, name] of [['/Kruskal/', 'Kruskal-Wallis'], ['/ANCOM/', 'ANCOM-BC']]) {
+  for (const [methodRe, name] of [['/Kruskal/', 'Kruskal-Wallis']]) {
     await click('#app-view .ql-seg-btn', methodRe); await sleep(2500);
     await click('#app-view .ql-seg-btn', '/^Un método$/'); await sleep(2500);
     const single = await tableTaxa();
@@ -78,7 +78,7 @@ try {
     check(`${name}: puntos de color = taxones significativos del panel (${table.length})`, info.sig === table.length && JSON.stringify(volcanoTaxa) === JSON.stringify(table), JSON.stringify(volcanoTaxa.filter((x) => !table.includes(x))));
     check(`${name}: un punto por taxón testado (${info.total})`, info.count && info.total === info.count[1] && info.sig === info.count[0], JSON.stringify(info.count));
     check(`${name}: umbral q + 3 umbrales |δ| dibujados`, info.refs >= 4, 'líneas: ' + info.refs);
-    check(`${name}: aviso de Nivel C del método`, new RegExp(name === 'ANCOM-BC' ? 'ANCOM-BC' : 'LEfSe').test(info.notice), info.notice.slice(0, 100));
+    check(`${name}: aviso de Nivel C del método`, /LEfSe/.test(info.notice), info.notice.slice(0, 100));
     check(`${name}: Random Forest deshabilitado en el volcano`, info.rfDisabled === true);
     check(`${name}: tooltip con nombre de taxón`, tip.length > 0 && table.includes(tip.trim()), tip);
     if (process.env.SHOT_DIR) {

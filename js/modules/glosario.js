@@ -60,7 +60,6 @@ const GLOSSARY = [
       { id: 'fdr', route: 'diferencial' },
       { id: 'volcano', route: 'diferencial' },
       { id: 'biomarkers', route: 'barplots' },
-      { id: 'ancombc', route: 'barplots' },
       { id: 'randomforest', route: 'barplots' },
       { id: 'correlation', route: 'correlograma' },
       { id: 'kegg', route: 'funcional' },

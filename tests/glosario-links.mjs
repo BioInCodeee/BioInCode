@@ -49,7 +49,7 @@ for (const f of readdirSync(join(ROOT, 'js/modules')).filter((f) => f.endsWith('
 // enlaces construidos con una variable (no se pueden leer del texto): se
 // declaran aquí y se comprueba abajo que el módulo sigue construyéndolos
 const DYNAMIC = [
-  ['taxaBarplot.js', ['ancombc', 'randomforest', 'kruskal']],
+  ['taxaBarplot.js', ['randomforest', 'kruskal']],
   ['betaDiversity.js', ['rda', 'cca']],
 ];
 for (const [f, list] of DYNAMIC) {

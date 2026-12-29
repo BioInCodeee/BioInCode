@@ -338,6 +338,17 @@ function computeSigSet(method, ctx) {
   return { sig, tested: tested.length };
 }
 
+// Métodos de significancia que ofrece el panel de biomarcadores.
+// 'ancombc' está RETIRADO de la interfaz (29 dic 2026): js/lib/ancomBC.js elige
+// el grupo con la media más alta y lo contrasta con el resto sin corregir esa
+// elección. Barajando las etiquetas del ejemplo (288 géneros) marcaba 110
+// géneros de media con 14 grupos y 28 con 6; Kruskal-Wallis, 0 y 0,1. No
+// volver a añadirlo aquí: lo sustituirá LinDA.
+const BM_METHODS = [
+  { id: 'kw', label: 'bmMethodKw', help: 'bmMethodKwHelp', equiv: 'lefse-like' },
+  { id: 'rf', label: 'bmMethodRf', help: 'bmMethodRfHelp', equiv: 'rf-biomarkers' },
+];
+
 export function render(container) {
   let level = null;
   let sortByGroup = true;
@@ -1813,10 +1824,10 @@ export function render(container) {
   // =========================================================================
   function renderBiomarkers(table, levels, groupOptions) {
     // aviso de equivalencia (Nivel C, js/lib/methodEquivalence.js): ninguno
-    // de los tres métodos reproduce la herramienta de la que toma la idea;
-    // la vista de consenso los junta, así que avisa de los tres
-    const bmMethodId = { kw: 'lefse-like', ancombc: 'ancombc-like', rf: 'rf-biomarkers' };
-    container.appendChild(methodNotice(bmView === 'consensus' ? Object.values(bmMethodId) : bmMethodId[bmMethod]));
+    // de los métodos reproduce la herramienta de la que toma la idea; la
+    // vista de consenso los junta, así que avisa de todos
+    container.appendChild(methodNotice(BM_METHODS.filter((m) => bmView === 'consensus' || m.id === bmMethod).map((m) => m.equiv)));
+    container.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-retired>' + t('barplots.bmAncombcRetired') + '</p>');
     container.insertAdjacentHTML('beforeend', glossaryLinkHtml('biomarkers'));
 
     container.appendChild(chartTypeField({
@@ -1903,12 +1914,12 @@ export function render(container) {
     methodField.innerHTML = '<label>' + t('barplots.bmMethodLabel') + '</label>';
     const methodSeg = document.createElement('div');
     methodSeg.className = 'ql-segmented';
-    [['kw', t('barplots.bmMethodKw')], ['ancombc', t('barplots.bmMethodAncombc')], ['rf', t('barplots.bmMethodRf')]].forEach(([v, lbl]) => {
+    BM_METHODS.forEach(({ id: v, label, help }) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ql-seg-btn' + (bmMethod === v ? ' is-on' : '');
-      b.textContent = lbl;
-      b.title = t(v === 'ancombc' ? 'barplots.bmMethodAncombcHelp' : v === 'rf' ? 'barplots.bmMethodRfHelp' : 'barplots.bmMethodKwHelp');
+      b.textContent = t('barplots.' + label);
+      b.title = t('barplots.' + help);
       if (isVolcano && v === 'rf') { b.disabled = true; b.title = t('barplots.bmVolcanoNoRf'); }
       b.addEventListener('click', () => {
         if (bmMethod === v) return;
@@ -1929,10 +1940,10 @@ export function render(container) {
       methodField.insertAdjacentHTML('beforeend', glossaryLinkHtml(methodGlosId));
     }
     // el title= de cada botón no se ve en táctil ni con teclado, y la ayuda de
-    // arriba solo describe el método elegido: las tres, plegadas y a la vista
+    // arriba solo describe el método elegido: todas, plegadas y a la vista
     methodField.insertAdjacentHTML('beforeend', moreDetailsHtml(t('barplots.bmMethodCompare'),
-      [['bmMethodKw', 'bmMethodKwHelp'], ['bmMethodAncombc', 'bmMethodAncombcHelp'], ['bmMethodRf', 'bmMethodRfHelp']]
-        .map(([n, h]) => '<p><b>' + t('barplots.' + n) + '</b>: ' + t('barplots.' + h) + '</p>').join('')));
+      BM_METHODS
+        .map(({ label: n, help: h }) => '<p><b>' + t('barplots.' + n) + '</b>: ' + t('barplots.' + h) + '</p>').join('')));
     controls.appendChild(methodField);
 
     // umbral q — no aplica a Random Forest (ahí la significancia sale de
@@ -2324,7 +2335,7 @@ export function render(container) {
     }
 
     const ctx = { table, sampleKey, taxonHeaders, rowSum, resolveGroup, groups, relByTaxon, qThresh };
-    const METHODS = [['kw', t('barplots.bmMethodKw')], ['ancombc', t('barplots.bmMethodAncombc')], ['rf', t('barplots.bmMethodRf')]];
+    const METHODS = BM_METHODS.map((m) => [m.id, t('barplots.' + m.label)]);
     const results = METHODS.map(([m]) => computeSigSet(m, ctx));
 
     const failed = results.find((r) => r.error);
@@ -2395,7 +2406,7 @@ export function render(container) {
       });
     });
 
-    const rfR = results[2];
+    const rfR = results[METHODS.findIndex(([m]) => m === 'rf')];
     if (rfR.oobAccuracy != null) {
       tableCard.insertAdjacentHTML('beforeend', '<p class="ql-field-help" style="margin-top:10px;">' + t('barplots.bmRfOob', { pct: (rfR.oobAccuracy * 100).toFixed(1) }) + '</p>');
     }

@@ -2,7 +2,7 @@
 // (js/lib/methodEquivalence.js): el registro clasifica cada método en Nivel
 // A/B/C según la tabla acordada, el componente de aviso sale solo para B/C,
 // y en la app aparece el aviso de Nivel C en cada resultado de ese nivel
-// (biomarcadores: KW/LEfSe, ANCOM-BC, Random Forest y la vista de consenso;
+// (biomarcadores: KW/LEfSe, Random Forest y la vista de consenso;
 // alineamiento progresivo del árbol) y la nota de Nivel B en RDA/CCA,
 // PERMANOVA y Neighbor-Joining.
 //
@@ -58,14 +58,20 @@ try {
   await sleep(2500);
   const kw = await notices();
   check('Kruskal-Wallis (por defecto) → aviso Nivel C "inspirado en LEfSe"', kw.some((n) => /^C:.*LEfSe/.test(n)), JSON.stringify(kw));
-  for (const [re, tool] of [['/ANCOM/', 'ANCOM-BC'], ['/Random Forest/', 'Random Forest']]) {
+  // ANCOM-BC está retirado: la aproximación propia inflaba los falsos positivos
+  const metodos = await c.ev(`[...document.querySelectorAll('#app-view .ql-seg-btn')].map((b) => b.textContent.trim())`);
+  check('ANCOM-BC no se ofrece como método', metodos.includes('Kruskal-Wallis') && !metodos.some((m) => /ANCOM/.test(m)), JSON.stringify(metodos));
+  check('hay un aviso de que ANCOM-BC se retiró', await c.ev(`/ANCOM-BC/.test(document.querySelector('#app-view [data-bm-retired]')?.textContent || '')`));
+  for (const [re, tool] of [['/Random Forest/', 'Random Forest']]) {
     await click('#app-view .ql-seg-btn', re); await sleep(3000);
     const n = await notices();
     check(`método ${tool} → aviso Nivel C que nombra ${tool}`, n.some((x) => x.startsWith('C:') && x.includes(tool)), JSON.stringify(n));
   }
   await click('#app-view .ql-seg-btn', '/Consenso|Consensus/'); await sleep(3000);
   const cons = await notices();
-  check('vista de consenso → un aviso Nivel C con los tres métodos', cons.some((x) => x.startsWith('C:') && /LEfSe/.test(x) && /ANCOM-BC/.test(x) && /Random Forest/.test(x)), JSON.stringify(cons));
+  check('vista de consenso → un aviso Nivel C con los dos métodos', cons.some((x) => x.startsWith('C:') && /LEfSe/.test(x) && /Random Forest/.test(x)), JSON.stringify(cons));
+  const cab = await c.ev(`[...document.querySelectorAll('#app-view .ql-table th')].map((h) => h.textContent.trim())`);
+  check('el consenso no cuenta ANCOM-BC', cab.length === 4 && !cab.some((h) => /ANCOM/.test(h)), JSON.stringify(cab));
 
   await c.ev(`location.hash = '#/cargar'`); await sleep(300);
   await c.ev(`location.hash = '#/beta'`); await sleep(1800);
