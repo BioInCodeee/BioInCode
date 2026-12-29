@@ -134,6 +134,11 @@ const SUITE = [
   { name: 'linda-ui', file: 'linda-ui.mjs', kind: 'navegador' },
   { name: 'permanova-ui', file: 'permanova-ui.mjs', kind: 'navegador' },
   { name: 'permanova-rscript', file: 'permanova-rscript.mjs', kind: 'R' },
+  { name: 'repeated-units', file: 'repeated-units.mjs', kind: 'estático' },
+  { name: 'repeated-units-ui', file: 'repeated-units-ui.mjs', kind: 'navegador' },
+  { name: 'stats/betaDistances', file: 'stats/betaDistances.mjs', kind: 'estático' },
+  { name: 'beta-counts-ui', file: 'beta-counts-ui.mjs', kind: 'navegador' },
+  { name: 'beta-rscript', file: 'beta-rscript.mjs', kind: 'R' },
   { name: 'stats/decontam', file: 'stats/decontam.mjs', kind: 'estático' },
   { name: 'taxonflags', file: 'taxonflags.mjs', kind: 'estático' },
   { name: 'controls-module', file: 'controls-module.mjs', kind: 'navegador' },
@@ -168,6 +173,12 @@ const SUITE = [
   { name: 'pwa', file: 'pwa.mjs', kind: 'navegador' },
   { name: 'perf-stress', file: 'perf-stress.mjs', kind: 'navegador' },
 ];
+
+// Una suite escrita y sin apuntar arriba no la ejecuta nadie: el 29 dic 2026 se publicaron cinco así.
+// (_x.mjs son auxiliares; server-smoke lo añade el propio runner.)
+const listed = new Set([...SUITE.map((s) => s.file), 'run.mjs', 'server-smoke.mjs']);
+const orphans = ['', 'stats/'].flatMap((d) => readdirSync(join(DIR, d)).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => d + f)).filter((f) => !listed.has(f));
+if (orphans.length) { console.error('Suites sin apuntar en SUITE (tests/run.mjs): ' + orphans.join(', ')); process.exit(1); }
 
 // --rapido: todo menos los tests de navegador (estáticos + R + Biopython, unos
 // segundos) — es lo que corre el gate de pre-commit (.githooks/pre-commit)
