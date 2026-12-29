@@ -2,7 +2,10 @@ import { state, subscribe } from '../state.js';
 import { t, getLang } from '../lib/i18n.js';
 import { upgma, leafOrder, formatP, confidenceEllipsePoints } from '../lib/stats.js';
 import { permdisp } from '../lib/permdisp.js';
-import { upgmaOrderAsync, permanovaModelAsync } from '../lib/heavyStats.js';
+import { upgmaOrderAsync, permanovaModelAsync, betaFromCountsMaybeAsync, pcoaMaybeAsync } from '../lib/heavyStats.js';
+import { betaOpt, usingCounts, hasBetaCounts, betaInput, cachedBeta, rememberBeta } from '../lib/betaSource.js';
+import { BETA_SEED, PSEUDO, MIN_PREV } from '../lib/betaDistances.js';
+import { betaSourcePanel } from './betaSourcePanel.js';
 import { columnKind } from '../lib/lindaData.js';
 import { setPermanovaUsed } from '../lib/permanovaUsed.js';
 import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
@@ -27,6 +30,7 @@ import { rScriptControls, R_EMBED_MAX_ROWS } from '../lib/rScript.js';
 const CAT_VARS = ['--cat-1', '--cat-2', '--cat-3', '--cat-4', '--cat-5', '--cat-6', '--cat-7'];
 const NUM_RE = /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 const PERM_SEED = 0x5152; // semilla fija del PERMANOVA (la misma que se pasa al script de R)
+const pcoaOfMatrix = new WeakMap(); // matriz subida → su PCoA (o null si no tiene ejes)
 const RDA_TOPN_DEFAULT = 15, RDA_TOPN_MIN = 5, RDA_TOPN_MAX = 40;
 
 // columnas de metadatos usables como variable numérica de tamaño en el PCoA
@@ -112,6 +116,48 @@ export function render(container) {
   // cacheamos el resultado para que el repaint tras el worker no lo relance.
   let heatCache = null;   // { key, tree, order }
   let clusterGen = 0;     // token: descarta resultados de un worker ya obsoleto
+  let srcGen = 0;         // lo mismo para las distancias calculadas desde conteos
+  // lo que se está enseñando: { counts, inp, res, pending, beta, ord, ordFrom }
+  let cur = { beta: null, ord: null };
+
+  /** Matrices y coordenadas que toca enseñar: las subidas o las calculadas. */
+  function resolveSource() {
+    const gen = ++srcGen;
+    const repaint = () => { if (gen === srcGen) paint(); };
+    if (usingCounts()) {
+      const inp = betaInput();
+      let res = cachedBeta(inp.key);
+      if (!res) {
+        const opt = { metric: betaOpt.metric, norm: betaOpt.norm, depth: inp.depth };
+        const info = { metric: opt.metric, norm: opt.norm, depth: inp.depth, genus: inp.table.level === '6', n: inp.excluded.filter((x) => !x).length, seed: BETA_SEED, pseudo: PSEUDO, minPrev: MIN_PREV };
+        const keep = (r) => { rememberBeta(inp.key, r, { ...info, k: r.dist.ok ? r.dist.sampleIds.length : 0 }); return r; };
+        const out = betaFromCountsMaybeAsync({ Y: inp.table.Y, samples: inp.table.samples, excluded: inp.excluded }, opt);
+        if (out instanceof Promise) { out.then((r) => { if (gen === srcGen) { keep(r); paint(); } }); return { counts: true, inp, pending: true, beta: null, ord: null }; }
+        res = keep(out);
+      }
+      const { dist, ord } = res;
+      if (!dist.ok) return { counts: true, inp, res, beta: null, ord: null };
+      return {
+        counts: true, inp, res,
+        beta: { metrics: { [dist.metric]: { sourceFileId: 'counts|' + inp.key + '|' + state.taxaCounts.sourceFileId, sampleIds: dist.sampleIds, matrix: dist.matrix } } },
+        ord: ord && { metricName: dist.metric, sampleIds: dist.sampleIds, ...ord },
+      };
+    }
+    const beta = state.betaDiversity;
+    if (state.ordination || !beta) return { beta, ord: state.ordination };
+    // hay matriz pero no coordenadas: la PCoA sale de la matriz elegida
+    const m = beta.metrics[metric] ? metric : Object.keys(beta.metrics)[0];
+    const { matrix, sampleIds } = beta.metrics[m];
+    if (matrix.length < 3) return { beta, ord: null };
+    if (!pcoaOfMatrix.has(matrix)) {
+      if (view !== 'pcoa') return { beta, ord: null, ordLater: true };
+      const out = pcoaMaybeAsync(matrix);
+      if (out instanceof Promise) { out.then((o) => { pcoaOfMatrix.set(matrix, o); repaint(); }); return { beta, ord: null, ordLater: true, ordPending: true }; }
+      pcoaOfMatrix.set(matrix, out);
+    }
+    const o = pcoaOfMatrix.get(matrix);
+    return { beta, ord: o && { metricName: m, sampleIds, ...o }, ordFrom: m };
+  }
 
   function paint() {
     // ver cfg.startEditing en chartEditor.js: sin esto, cada repintado
@@ -128,11 +174,15 @@ export function render(container) {
       '<p class="ql-page-sub">' + t('beta.subtitle') + '</p>';
     container.appendChild(header);
 
-    const hasHeat = !!state.betaDiversity;
-    const hasPcoa = !!state.ordination;
+    cur = resolveSource();
+    const hasHeat = !!cur.beta;
+    const hasPcoa = !!cur.ord || !!cur.ordLater;
     const hasConstrained = !!(taxaRelativeAbundance() && state.metadata);
 
+    if (cur.counts || hasBetaCounts()) container.appendChild(betaSourcePanel(cur, paint));
+
     if (!hasHeat && !hasPcoa && !hasConstrained) {
+      if (cur.counts) return; // calculando, o el panel ya dice por qué no se puede
       const card = document.createElement('div');
       card.className = 'ql-card ql-panel';
       card.innerHTML =
@@ -173,9 +223,9 @@ export function render(container) {
   //  PERMANOVA de un factor (adonis2 en JS puro)
   // =========================================================================
   function renderPermanova() {
-    const metrics = Object.keys(state.betaDiversity.metrics);
+    const metrics = Object.keys(cur.beta.metrics);
     const m = (metric && metrics.includes(metric)) ? metric : metrics[0];
-    const data = state.betaDiversity.metrics[m];
+    const data = cur.beta.metrics[m];
     const groupOptions = state.metadata.headers.filter((h) => h !== state.metadata.sampleIdKey);
     if (!groupOptions.length) return;
     if (!permGroupCol || !groupOptions.includes(permGroupCol)) permGroupCol = groupOptions[0];
@@ -1020,9 +1070,10 @@ export function render(container) {
   //  MAPA DE CALOR + DENDROGRAMA
   // =========================================================================
   function renderHeatmap() {
-    const metrics = Object.keys(state.betaDiversity.metrics);
+    const metrics = Object.keys(cur.beta.metrics);
     if (!metric || !metrics.includes(metric)) metric = metrics[0];
-    const data = state.betaDiversity.metrics[metric];
+    const data = cur.beta.metrics[metric];
+    if (cur.counts) noteMethods('beta', ['beta-dist', ...(cur.res.dist.depth ? ['rarefy'] : [])]);
 
     const grid = document.createElement('div');
     grid.className = 'ql-grid-2';
@@ -1368,7 +1419,12 @@ export function render(container) {
       return;
     }
 
-    const ord = state.ordination;
+    if (cur.ordPending) {
+      container.insertAdjacentHTML('beforeend', '<p class="ql-panel-note" role="status">' + t('beta.pcoaCalculating') + '</p>');
+      return;
+    }
+    const ord = cur.ord;
+    if (cur.counts || cur.ordFrom) noteMethods('beta', 'pcoa');
     const nAxes = ord.coords[0].length;
     const maxPC = Math.min(5, nAxes);
     if (pcX >= maxPC) pcX = 0;
@@ -1401,6 +1457,21 @@ export function render(container) {
     const controls = document.createElement('aside');
     controls.className = 'ql-card ql-panel';
     controls.innerHTML = '<h2>' + t('ui.controls') + '</h2>';
+    if (cur.ordFrom) {
+      const list = Object.keys(cur.beta.metrics);
+      if (list.length > 1) {
+        const f = document.createElement('div'); f.className = 'ql-field';
+        f.innerHTML = '<label>' + t('beta.metricLabel') + '</label>';
+        const sel = document.createElement('select'); sel.dataset.beta = 'pcoaMetric';
+        list.forEach((x) => { const o = document.createElement('option'); o.value = x; o.textContent = x; o.selected = x === cur.ordFrom; sel.appendChild(o); });
+        sel.addEventListener('change', () => { metric = sel.value; paint(); });
+        f.appendChild(sel); controls.appendChild(f);
+      }
+      const p = document.createElement('p');
+      p.className = 'ql-field-help';
+      p.textContent = t('beta.pcoaFromMatrix', { metric: cur.ordFrom });
+      controls.appendChild(p);
+    }
     const pcoaEx = metricExplainEl(ord.metricName);
     if (pcoaEx) controls.appendChild(pcoaEx);
     const mkPCsel = (label, cur, cb) => {
@@ -1840,5 +1911,5 @@ export function render(container) {
 
   paint();
   const stop = subscribe(paint);
-  return () => { stop(); clusterGen++; permGen++; if (editor) { editor.destroy(); editor = null; } };
+  return () => { stop(); clusterGen++; permGen++; srcGen++; if (editor) { editor.destroy(); editor = null; } };
 }

@@ -13,6 +13,7 @@
 
 import { upgma, leafOrder, rarefactionCurve } from '../lib/stats.js';
 import { permanovaModel } from '../lib/permanovaModel.js';
+import { betaFromCounts, pcoa } from '../lib/betaDistances.js';
 
 self.onmessage = (e) => {
   const { id, type, payload } = e.data || {};
@@ -28,6 +29,10 @@ self.onmessage = (e) => {
       self.postMessage({ id, ok: true, result: { curves } });
     } else if (type === 'permanovaModel') {
       self.postMessage({ id, ok: true, result: permanovaModel(payload.D, payload.spec, payload.opt) });
+    } else if (type === 'betaFromCounts') {
+      self.postMessage({ id, ok: true, result: betaFromCounts(payload.table, payload.opt) });
+    } else if (type === 'pcoa') {
+      self.postMessage({ id, ok: true, result: pcoa(payload.matrix) });
     } else {
       self.postMessage({ id, ok: false, error: 'tipo desconocido: ' + type });
     }

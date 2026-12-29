@@ -13,6 +13,7 @@
 
 import { upgma, leafOrder, rarefactionCurve } from './stats.js';
 import { permanovaModel } from './permanovaModel.js';
+import { betaFromCounts, pcoa } from './betaDistances.js';
 
 const UPGMA_SYNC_MAX = 180;        // nº de muestras por debajo del cual va en el hilo principal
 const RARE_SYNC_WORK = 120_000;    // Σ (taxones no nulos) por debajo del cual va en el hilo principal
@@ -108,4 +109,24 @@ export async function permanovaModelAsync(D, spec, opt = {}) {
   } catch (e) {
     return permanovaModel(D, spec, opt);
   }
+}
+
+const BETA_SYNC_CELLS = 400_000;   // taxones × muestras: ~50 ms en el hilo principal
+const PCOA_SYNC_MAX = 120;         // muestras: ~40 ms
+
+/**
+ * Distancias y PCoA desde conteos (js/lib/betaDistances.js). Si la tabla es
+ * pequeña devuelve el resultado; si no, una promesa con lo que calcule el worker.
+ * @returns {object|Promise<object>}
+ */
+export function betaFromCountsMaybeAsync({ Y, samples, excluded }, opt) {
+  const table = { Y, samples, excluded };
+  if (Y.length * samples.length <= BETA_SYNC_CELLS && samples.length <= PCOA_SYNC_MAX) return betaFromCounts(table, opt);
+  return runInWorker('betaFromCounts', { table, opt }).catch(() => betaFromCounts(table, opt));
+}
+
+/** PCoA de una matriz subida: directa si es pequeña, promesa si no. */
+export function pcoaMaybeAsync(matrix) {
+  if (matrix.length <= PCOA_SYNC_MAX) return pcoa(matrix);
+  return runInWorker('pcoa', { matrix }).catch(() => pcoa(matrix));
 }

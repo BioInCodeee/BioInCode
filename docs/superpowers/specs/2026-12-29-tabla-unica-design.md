@@ -1,6 +1,6 @@
 # Una tabla de conteos para todos los módulos
 
-Fecha: 29 dic 2026. Estado: pendiente de aprobación. La lectura de BIOM (`.biom` y `table.qza`) se construye aparte y no depende de este diseño.
+Fecha: 29 dic 2026. Estado: aprobado y hecho (niveles y beta). La lectura de BIOM (`.biom` y `table.qza`) se construye aparte y no depende de este diseño.
 
 ## Para qué
 

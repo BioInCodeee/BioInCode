@@ -9,7 +9,7 @@ import { escapeHtml, svgEl, delegateHover } from '../lib/dom.js';
 import { showTooltip, hideTooltip } from '../lib/tooltip.js';
 import { toDelimitedText } from '../lib/csv.js';
 import { downloadText, rScriptControls, R_EMBED_MAX_ROWS } from '../lib/rScript.js';
-import { matchSampleId } from '../lib/sampleMatch.js';
+import { BLANK_RE, metaLookup, guessControls } from '../lib/blanks.js';
 import { countTables } from '../lib/lindaData.js';
 import { contaminants, shuffleBaseline, detectionLimit } from '../lib/decontam.js';
 import { flagTaxa, FLAG_ORDER } from '../lib/taxonFlags.js';
@@ -20,8 +20,7 @@ import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { mountExampleButtons } from '../lib/exampleData.js';
 import { attachChartEditor } from '../lib/chartEditor.js';
 
-// Solo estas palabras (con cifras detrás): «control» a secas suele ser el tratamiento testigo.
-export const BLANK_RE = /(^|[^\p{L}])(blank|blanco|ntc|neg|negative|negativo|no[\s_-]?template|extraction[\s_-]?control|pcr[\s_-]?control)(?=$|[^\p{L}])/iu;
+export { BLANK_RE, guessControls };
 
 const SHUFFLES = 200;
 const SEED = 42;
@@ -59,31 +58,6 @@ export function pickTable(st) {
   const levels = tables.filter((x) => x.kind === 'level' && x.isCounts);
   if (levels.length) return { table: levels[levels.length - 1], fromState: false, counts: true };
   return tables.length ? { table: tables[0], fromState: tables[0].kind === 'counts', counts: false } : null;
-}
-
-function metaLookup(meta, samples) {
-  if (!meta) return () => null;
-  const byId = new Map(meta.rows.map((r) => [cell(r, meta.sampleIdKey), r]).filter(([id]) => id));
-  const ids = [...byId.keys()];
-  return (sid) => { const k = matchSampleId(ids, String(sid).trim()); return k == null ? null : byId.get(k); };
-}
-
-// «negativo» en una columna que también dice «positivo» es un resultado clínico, no un blanco
-const POSITIVE_RE = /^(pos|positive|positivo|\+)$/i;
-
-/** Columna de metadatos con valores de blanco y esos valores; si no hay, los nombres de muestra. */
-export function guessControls(meta, samples) {
-  if (meta) {
-    const rowOf = metaLookup(meta, samples);
-    const cols = meta.headers.filter((h) => h !== meta.sampleIdKey);
-    for (const col of cols) {
-      const vals = [...new Set(samples.map((s) => { const r = rowOf(s); return r ? cell(r, col) : ''; }).filter(Boolean))];
-      const hits = vals.filter((v) => BLANK_RE.test(v));
-      if (hits.length && hits.length < vals.length && !vals.some((v) => POSITIVE_RE.test(v))) return { mode: 'column', col, values: new Set(hits), names: new Set() };
-    }
-  }
-  const names = new Set(samples.filter((s) => BLANK_RE.test(s)));
-  return { mode: names.size || !meta ? 'manual' : 'column', col: null, values: new Set(), names };
 }
 
 function emptyState(container) {

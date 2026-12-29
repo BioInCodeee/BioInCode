@@ -21,6 +21,7 @@ import { buildRScript } from '../js/modules/differentialAbundance.js';
 import { lindaScript } from '../js/lib/lindaRScript.js';
 import { lindaAnalysis } from '../js/lib/linda.js';
 import { decontamScript } from '../js/lib/decontamRScript.js';
+import { betaDistanceScript } from '../js/lib/betaRScript.js';
 
 let failed = false;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (extra ? '  ' + extra : '')); if (!ok) failed = true; };
@@ -67,6 +68,10 @@ function variants() {
     const samples = ['S-1', 'S-2', 'S-3', 'S-4', 'S-5', 'S-6', 'B "1"', 'B-2'];
     const Y = Array.from({ length: 10 }, () => samples.map((_, j) => (j > 5 ? Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 90))));
     out[`decontam-${method}${removeControls ? '-ctl' : ''}`] = decontamScript({ taxa: Y.map((_, i) => 'T' + i), samples, Y, isControl: samples.map((_, j) => j > 5), conc: samples.map((_, j) => 2 + j), method, threshold: 0.1, remove: ['T1', 'T3'], removeControls, controlCol: 'type x', concCol: 'ng ul' });
+  }
+  for (const [metric, norm] of [['Bray-Curtis', 'rarefy'], ['Bray-Curtis', 'prop'], ['Jaccard', 'rarefy'], ['Jaccard', 'prop'], ['Aitchison', '']]) {
+    const Y = Array.from({ length: 12 }, () => ids(6).map(() => Math.floor(rnd() * 90)));
+    out[`beta-${metric}-${norm}`] = betaDistanceScript({ taxa: Y.map((_, i) => 'T' + i), samples: ids(6), Y, metric, norm, depth: 100, seed: 42, minPrev: 0.1, pseudo: 0.5 });
   }
   for (const isKO of [false, true]) for (const file of ['my table.csv', '']) {
     out[`volcano${isKO ? '-ko' : ''}${file ? '' : '-nofile'}`] = { text: buildRScript('Taxon id', 'lfc', 'q value', '1.00', 0.05, file, isKO), dataFiles: [] };

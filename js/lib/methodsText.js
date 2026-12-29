@@ -15,6 +15,7 @@ import { t, getLang } from './i18n.js';
 import { lindaOrigin } from './lindaData.js';
 import { getPermanovaUsed } from './permanovaUsed.js';
 import { communityLevels } from './community.js';
+import { betaUsed } from './betaSource.js';
 
 function sampleCount() {
   if (state.metadata && Array.isArray(state.metadata.rows)) return state.metadata.rows.length;
@@ -42,6 +43,14 @@ function permPhrase(firstGroup) {
     });
   }
   return firstGroup ? M('betaPerm', { col: firstGroup }) : '';
+}
+
+/** De dónde salieron las distancias, si se calcularon desde los conteos. */
+function betaCountsPhrase(u) {
+  const rank = u.genus ? M('betaRankGenus') : '';
+  if (u.metric === 'Aitchison') return M('betaCountsAit', { rank, ps: u.pseudo, prev: 100 * u.minPrev });
+  if (u.norm === 'rarefy') return M('betaCountsRarefy', { rank, depth: u.depth, seed: u.seed, k: u.k, n: u.n });
+  return M(u.metric === 'Jaccard' ? 'betaCountsRaw' : 'betaCountsProp', { rank });
 }
 
 /** t() atajo para las frases de esta plantilla. */
@@ -101,17 +110,18 @@ export function methodsText(selectedIds) {
   }
 
   // --- diversidad beta ---
-  if (sel.has('beta') && (state.betaDiversity || state.ordination)) {
-    const dist = state.betaDiversity ? Object.keys(state.betaDiversity.metrics) : [];
+  const calc = betaUsed(); // calculadas aquí desde los conteos, o null
+  if (sel.has('beta') && (calc || state.betaDiversity || state.ordination)) {
+    const dist = calc ? [calc.metric] : state.betaDiversity ? Object.keys(state.betaDiversity.metrics) : [];
     const distName = dist.length ? dist.join(', ') : (state.ordination && state.ordination.metricName) || M('betaDistFallback');
     const bits = [];
-    if (state.betaDiversity) bits.push(M('betaHeatmap'));
-    if (state.ordination) bits.push(M('betaPcoa'));
+    if (calc || state.betaDiversity) bits.push(M('betaHeatmap'));
+    if (calc || state.ordination) bits.push(M('betaPcoa'));
     P.push(M('beta', {
       dist: distName,
       viz: bits.join(M('joinAnd')),
       perm: permPhrase(firstGroup),
-    }));
+    }) + (calc ? betaCountsPhrase(calc) : ''));
   }
 
   // --- abundancia diferencial ---

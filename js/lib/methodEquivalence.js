@@ -30,6 +30,8 @@ export const METHODS = Object.freeze({
   mclr: { level: 'A', tool: 'vegan::decostand("rclr")' },
   bh: { level: 'A', tool: 'stats::p.adjust("BH")' },
   'permanova-margin-f': { level: 'A', tool: 'vegan::adonis2 (margin)' },
+  'beta-dist': { level: 'A', tool: 'vegan::vegdist, stats::dist (CLR)' },
+  pcoa: { level: 'A', tool: 'ape::pcoa, stats::cmdscale' },
   decontam: { level: 'A', tool: 'decontam::isContaminant' },
   'permanova-f': { level: 'A', tool: 'vegan::adonis2 (pseudo-F)' },
   'permdisp-f': { level: 'A', tool: 'vegan::betadisper (type = "centroid") → anova (F)' },
@@ -41,6 +43,7 @@ export const METHODS = Object.freeze({
   cca: { level: 'B', tool: 'vegan::cca', where: 'R' },
   upgma: { level: 'B', tool: 'stats::hclust(method = "average")', where: 'R' },
   nj: { level: 'B', tool: 'ape::nj', where: 'R' },
+  rarefy: { level: 'B', tool: 'vegan::rrarefy', where: 'R' },
   linda: { level: 'B', tool: 'LinDA::linda', where: 'R' },
   // Nivel C
   'lefse-like': { level: 'C', tool: 'LEfSe', where: 'Galaxy/Python (Segata et al. 2011)' },

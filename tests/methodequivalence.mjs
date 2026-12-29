@@ -17,8 +17,8 @@ console.log('--- 1. registro (sin navegador) ---');
 {
   const { METHODS, methodLevel, methodNoticeHtml } = await import(APP_ROOT + '/js/lib/methodEquivalence.js');
   const expect = {
-    A: ['shannon', 'simpson', 'pearson', 'spearman', 'bh', 'permanova-f'],
-    B: ['rda', 'cca', 'upgma', 'permanova', 'linda'],
+    A: ['shannon', 'simpson', 'pearson', 'spearman', 'bh', 'permanova-f', 'beta-dist', 'pcoa'],
+    B: ['rda', 'cca', 'upgma', 'permanova', 'linda', 'rarefy'],
     C: ['lefse-like', 'rf-biomarkers'],
   };
   for (const [lvl, ids] of Object.entries(expect)) {

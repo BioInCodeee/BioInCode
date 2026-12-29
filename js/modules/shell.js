@@ -8,6 +8,7 @@ import { getProfileName, setProfileName } from '../lib/profile.js';
 import { getTheme, setTheme } from '../lib/theme.js';
 import { getDensity, setDensity } from '../lib/density.js';
 import { getCvd, setCvd } from '../lib/colorMode.js';
+import { hasBetaCounts } from '../lib/betaSource.js';
 
 // Sistema de iconos propio: 24×24, trazo 1.7, extremos redondeados, sin
 // relleno salvo los puntos de datos. Cada glifo abstrae su módulo.
@@ -120,8 +121,8 @@ export function slotFilled(routeId) {
     case 'primers': return primersHaveData();
     case 'arbol': return phyloHasData();
     case 'sanger': return sangerHasData();
-    case 'alfa': return !!state.alphaDiversity;
-    case 'beta': return !!state.betaDiversity;
+    case 'alfa': return !!state.alphaDiversity || !!state.taxaCounts;
+    case 'beta': return !!state.betaDiversity || !!state.ordination || hasBetaCounts();
     case 'diferencial': return !!state.differentialAbundance || (Array.isArray(state.diffComparisons) && state.diffComparisons.length > 0) || (!!state.taxaCounts && !!state.metadata);
     case 'recuentos': return Array.isArray(state.microbialCounts) && state.microbialCounts.length > 0;
     case 'venn': return !!state.taxaCounts && !!state.metadata;
