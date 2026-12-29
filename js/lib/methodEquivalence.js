@@ -37,9 +37,9 @@ export const METHODS = Object.freeze({
   cca: { level: 'B', tool: 'vegan::cca', where: 'R' },
   upgma: { level: 'B', tool: 'stats::hclust(method = "average")', where: 'R' },
   nj: { level: 'B', tool: 'ape::nj', where: 'R' },
+  linda: { level: 'B', tool: 'LinDA::linda', where: 'R' },
   // Nivel C
   'lefse-like': { level: 'C', tool: 'LEfSe', where: 'Galaxy/Python (Segata et al. 2011)' },
-  'ancombc-like': { level: 'C', tool: 'ANCOM-BC', where: 'R/Bioconductor' },
   'rf-biomarkers': { level: 'C', tool: 'Random Forest (randomForest/Boruta)', where: 'R' },
   'msa-progressive': { level: 'C', tool: 'MAFFT/MUSCLE', where: null },
 });

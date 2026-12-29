@@ -21,6 +21,7 @@ const DATA = 'contenido de los archivos de ejemplo, no interfaz';
 const INTERNAL = 'error interno para quien programa, no llega a la interfaz';
 const ALLOW = {
   'js/lib/rScriptBuilders.js': R_CODE,
+  'js/lib/lindaRScript.js': R_CODE,
   'js/modules/differentialAbundance.js': { motivo: R_CODE, textos: [/^\s*(write\.csv\()?.*res\$estado|subset\(res, estado|color = estado/] },
   'js/lib/phenotypes.js': 'lo genera scripts/build-phenotypes-md2.mjs; la interfaz usa inference.trait_*',
   'js/lib/paletteCatalog.js': 'nombres propios de paletas, procedencia y licencia',

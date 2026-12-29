@@ -56,6 +56,7 @@ const GLOSSARY = [
     title: 'glosario.g3',
     terms: [
       { id: 'diffAbund', route: 'diferencial' },
+      { id: 'linda', route: 'diferencial' },
       { id: 'log2fc', route: 'diferencial' },
       { id: 'fdr', route: 'diferencial' },
       { id: 'volcano', route: 'diferencial' },

@@ -119,7 +119,7 @@ export function slotFilled(routeId) {
     case 'sanger': return sangerHasData();
     case 'alfa': return !!state.alphaDiversity;
     case 'beta': return !!state.betaDiversity;
-    case 'diferencial': return !!state.differentialAbundance || (Array.isArray(state.diffComparisons) && state.diffComparisons.length > 0);
+    case 'diferencial': return !!state.differentialAbundance || (Array.isArray(state.diffComparisons) && state.diffComparisons.length > 0) || (!!state.taxaCounts && !!state.metadata);
     case 'recuentos': return Array.isArray(state.microbialCounts) && state.microbialCounts.length > 0;
     case 'venn': return !!state.taxaCounts && !!state.metadata;
     case 'correlograma': return !!state.metadata || !!state.alphaDiversity || !!state.taxaBarplot || !!state.taxaCounts;

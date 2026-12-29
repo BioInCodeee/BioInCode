@@ -405,6 +405,7 @@ svg.ql-brand-mark {
 /* "Descargar script R" (js/lib/rScript.js): mismo sitio y aspecto en la barra
    del editor de gráficos y en las tablas que no pasan por él (PERMANOVA) */
 .ql-rscript { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ql-rscript-btn { display: inline-flex; align-items: center; gap: 7px; }
 .ql-rscript-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .ql-btn.ql-btn-danger { background: var(--critical); border-color: var(--critical); color: #fff; }
 .ql-btn.ql-btn-danger:hover { background: color-mix(in srgb, var(--critical) 86%, #000); border-color: color-mix(in srgb, var(--critical) 86%, #000); }
@@ -412,6 +413,19 @@ svg.ql-brand-mark {
 
 /* ---------- barra de sesión (guardar / cargar) ---------- */
 .ql-session-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 4px; }
+/* contrastes de LinDA: dos botones por fila de tabla */
+.ql-linda-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ql-table-scroll.ql-linda-table { max-height: none; margin-bottom: 14px; }
+@media (max-width: 620px) {
+  /* los botones pasan a una segunda línea: en una cuarta columna quedaban fuera de la vista */
+  .ql-linda-table table.ql-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 84px 92px; }
+  .ql-linda-table table.ql-table thead th:last-child { display: none; }
+  .ql-linda-table table.ql-table tbody td { border-bottom: none; overflow-wrap: anywhere; }
+  .ql-linda-table table.ql-table tbody td:last-child { grid-column: 1 / -1; padding-top: 0; border-bottom: 1px solid var(--border); }
+  .ql-linda-table table.ql-table tbody tr:last-child td:last-child { border-bottom: none; }
+  .ql-linda-actions .ql-btn { flex: 1 1 auto; padding: 8px; font-size: 12.5px; }
+}
+[data-linda] .ql-stats { margin-bottom: 12px; }
 
 /* ---------- modal de confirmación accesible ---------- */
 .ql-modal-backdrop {

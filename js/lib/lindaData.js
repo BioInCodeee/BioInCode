@@ -40,6 +40,22 @@ export function countTables(state) {
   return out;
 }
 
+/**
+ * Cómo se calculó una tabla de abundancia diferencial hecha en BioInCode, o
+ * null si vino de un archivo. Puede llegar de una sesión importada: se leen
+ * solo los campos esperados y con su tipo.
+ */
+export function lindaOrigin(table) {
+  const o = table && table.origin;
+  if (!o || typeof o !== 'object' || o.method !== 'linda') return null;
+  const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  return {
+    level: String(o.level ?? ''), ref: String(o.ref ?? ''), groupCol: String(o.groupCol ?? ''), unitCol: String(o.unitCol || ''),
+    adjust: (Array.isArray(o.adjust) ? o.adjust : []).map(String).join(', '),
+    n: n(o.n), minPrev: n(o.minPrev), contrasts: n(o.contrasts), zeroMode: String(o.zeroMode ?? ''),
+  };
+}
+
 /** El grupo cuyo nombre parece un control; si no hay, el primero. */
 export function guessReference(levels) {
   return levels.find((l) => REF_RE.test(l)) ?? levels[0];
@@ -144,6 +160,7 @@ export function buildLindaInput({ table, meta, groupCol, ref, covariates = [], b
   if (!present.includes(ref)) return fail('noRef', { ref });
   const levels = [ref, ...present.filter((l) => l !== ref)];
   const terms = [];
+  const covData = []; // valores sin transformar, para el script de R
   for (const col of covariates) {
     let cols;
     if (kinds[col] === 'num') {
@@ -151,7 +168,12 @@ export function buildLindaInput({ table, meta, groupCol, ref, covariates = [], b
       const m = v.reduce((a, b) => a + b, 0) / v.length;
       const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, v.length - 1));
       cols = sd > 0 ? [v.map((x) => (x - m) / sd)] : [];
-    } else cols = dummies(names.map((u) => first(u, col)));
+      covData.push({ name: col, type: 'num', values: v });
+    } else {
+      const v = names.map((u) => first(u, col));
+      cols = dummies(v);
+      covData.push({ name: col, type: 'cat', values: v });
+    }
     if (!cols.length) return fail('constant', { col });
     terms.push({ col, cols });
   }
@@ -188,6 +210,6 @@ export function buildLindaInput({ table, meta, groupCol, ref, covariates = [], b
 
   return {
     ok: true, Y, taxa, units: names, groups, levels, ref, blocks, sizes: size, notes,
-    extra: terms.flatMap((x) => x.cols), extraNames: terms.map((x) => x.col),
+    extra: terms.flatMap((x) => x.cols), extraNames: terms.map((x) => x.col), covData,
   };
 }

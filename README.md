@@ -11,8 +11,9 @@
 
 Analiza resultados de **QIIME2** y archivos **FASTQ** enteramente en el
 navegador: barplots taxonómicos, diversidad alfa y beta, abundancia
-diferencial, diagramas de Venn/UpSet, correlograma entre variables, índices
-funcionales de PICRUSt2 y control de calidad de secuencias estilo FastQC.
+diferencial desde los conteos, diagramas de Venn/UpSet, correlograma entre
+variables, índices funcionales de PICRUSt2 y control de calidad de secuencias
+estilo FastQC.
 
 **Sin backend. Sin instalación.** Los análisis se ejecutan localmente: se
 abre el archivo, se parsea con JavaScript y se dibuja al momento, y los
@@ -50,16 +51,36 @@ barra lateral).
 
 ## Qué puede hacer
 
-| Módulo | Entrada | Qué produce |
+### Comunidades microbianas
+
+| Módulo | Qué necesita | Qué produce |
 |---|---|---|
-| **Carga de datos** | `.qza` / `.qzv` / `.tsv` / `.csv` / `.tsv.gz` / `.fastq[.gz]` | Detecta el tipo de cada archivo y lo enruta al módulo correspondiente |
-| **Barplots taxonómicos** | tabla de abundancia por taxón (o el `.qzv` de `qiime taxa barplot`) | Barras apiladas de abundancia relativa, top 7 + «Otros», agrupables por metadatos |
-| **Diversidad alfa** | vector de diversidad alfa + metadatos | Boxplot por grupo + test de Kruskal-Wallis |
-| **Diversidad beta** | matriz de distancias (`.qza` o `.tsv`) | Mapa de calor ordenado por dendrograma UPGMA |
-| **Abundancia diferencial** | tabla tipo DESeq2 / ANCOM-BC | Volcano plot interactivo + generador de script de R |
-| **Recuentos microbianos** | recuento de laboratorio (placa UFC/mL, NMP/mL) con réplicas en filas | Agrupa réplicas, promedia en log10, barras con barra de error ±SD / ±SE |
-| **Venn / UpSet** | tabla de conteos taxón × muestra + metadatos | Taxones compartidos y exclusivos entre grupos (Venn hasta 4 grupos, UpSet 5+) |
-| **Control de calidad (FASTQ)** | `.fastq` / `.fq` / `.fastq.gz` / `.fq.gz` | Informe estilo FastQC: calidad por posición, composición de bases, %GC, duplicación, sobrerrepresentadas, adaptadores, tabla comparativa multi-muestra |
+| **Carga de datos** | `.qza`, `.qzv`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Reconoce el tipo de cada archivo, lo lleva a su módulo y enseña la procedencia de los `.qza` |
+| **Control de calidad (FASTQ)** | `.fastq`, `.fq`, con o sin `.gz` | Informe estilo FastQC y tabla comparativa entre muestras |
+| **Barplots taxonómicos** | tabla de abundancia por taxón, o el `.qzv` de `qiime taxa barplot` | Barras apiladas, burbujas, aluvial y sunburst, y panel de taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
+| **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos y curvas de rarefacción |
+| **Diversidad beta** | matriz de distancias, PCoA o tabla de abundancia | Mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA y CCA |
+| **Abundancia diferencial** | conteos y metadatos, o una tabla de DESeq2 / ANCOM-BC | Cálculo con LinDA (covariables, bloques, réplicas técnicas y prueba de etiquetas barajadas), volcano, lollipop y comparación entre tablas |
+| **Venn / UpSet** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más |
+| **Análisis temporal** | diversidad o abundancia con una columna de tiempo | Evolución por grupo |
+| **Árbol de calor** | tabla de abundancia con taxonomía | Árbol taxonómico con la abundancia en el color y el tamaño de cada nodo |
+| **Correlograma** | cualquier variable numérica cargada | Matriz de Pearson o Spearman y red de co-ocurrencia |
+| **Índices funcionales** | tabla de KOs de PICRUSt2 | Puntuación por módulo funcional y comparación entre grupos |
+| **Inferencia de rasgos** | taxonomía y abundancia | Rasgos y funciones esperables según el género identificado |
+
+### Laboratorio y secuencias
+
+| Módulo | Qué necesita | Qué produce |
+|---|---|---|
+| **Recuentos microbianos** | placa (UFC/mL) o NMP/mL con réplicas en filas, o una foto de la placa | Media en log10 por grupo con barras de error, y conteo de colonias |
+| **qPCR**, **mapa de placa**, **diseño experimental**, **antagonismo**, **calculadora** | datos que se escriben o pegan en la propia página | Cuentas y hojas de trabajo de laboratorio |
+| **Primers** | secuencias de primers | Tm, %GC, dímeros y cobertura |
+| **Sanger** | cromatogramas `.ab1` | Recorte por calidad y consenso forward/reverse |
+| **Árbol filogenético** | secuencias en FASTA | Árbol Neighbor-Joining, exportable a Newick |
+
+Además: informe completo para imprimir, sesión guardable en un archivo, glosario
+y una página de validación con los cálculos comprobados contra R. Los análisis
+validados frente a R se pueden descargar como **script de R** equivalente.
 
 Cada módulo tiene un **estado vacío con botón de ejemplo** (real y sintético),
 deja **corregir a mano el mapeo de columnas** y ofrece una **tabla** como
@@ -103,9 +124,8 @@ biom convert -i exported/feature-table.biom -o feature-table.tsv --to-tsv
 ## Dependencias
 
 **Ninguna a nivel de código**, son módulos ES nativos, sin `npm install`, sin
-bundler. **Cero peticiones externas al cargar y analizar**: la tipografía
-**IBM Plex** se sirve desde el propio repo (`fonts/` + `css/fonts.css`,
-subconjuntos latin/latin-ext, ~256 KB), así que la app carga y funciona sin
+bundler. **Cero peticiones externas al cargar y analizar**: las tipografías
+se sirven desde el propio repo (`fonts/` + `css/fonts.css`), así que la app carga y funciona sin
 conexión desde la primera visita cacheada. La única excepción es el BLAST
 opcional del módulo Sanger, que sí necesita red y envía la secuencia a NCBI. Si una fuente faltara, el CSS degrada a la del sistema.
 
@@ -156,7 +176,7 @@ BioInCode/
 ├── datos-ejemplo/            # recorte real anonimizado + su README
 ├── recursos/                 # plantillas de scripts (pipeline QIIME2 + R) + su README
 ├── tests/                    # batería de verificación (node tests/run.mjs)
-├── .github/workflows/        # verify.yml — CI en cada push/PR a main
+├── .github/workflows/        # verify.yml: CI en cada push/PR a main
 ├── css/                      # tokens.css (paleta), base.css, components.css
 └── js/
     ├── app.js                 # router por hash + carga perezosa de módulos

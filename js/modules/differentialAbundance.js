@@ -12,15 +12,21 @@ import { annotateKO, keggEntryUrl } from '../lib/koAnnotate.js';
 import { svgEl, escapeHtml, delegateHover, plotClip } from '../lib/dom.js';
 import { showTooltip as showTooltipCentral, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
-import { rStr, rComment } from '../lib/rScript.js';
+import { rStr, rComment, downloadText } from '../lib/rScript.js';
 import { trackHash } from '../lib/fileHash.js';
+import { createDiffCompute } from './diffCompute.js';
+import { countTables, lindaOrigin } from '../lib/lindaData.js';
+import { toDelimitedText } from '../lib/csv.js';
 
 const MARGIN = { top: 48, right: 28, bottom: 86, left: 58 };
 const W = 900, H = 560;
 
 function shortenTaxon(name) {
-  const parts = String(name).split(' ');
-  if (parts.length <= 1) return name;
+  // «d__Bacteria;…;g__Bacillus» → el último rango con nombre
+  const ranks = String(name).split(';').map((r) => r.trim().replace(/^[a-z]__/i, '')).filter(Boolean);
+  const last = ranks[ranks.length - 1] || String(name);
+  const parts = last.split(' ');
+  if (parts.length <= 1) return last;
   return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
 }
 
@@ -113,7 +119,13 @@ export function render(container) {
   let mappedFileId = null; // para re-mapear si se carga otra tabla distinta
   let showRScript = false;
 let chartType = 'volcano'; // 'volcano' | 'lollipop'
-  let mainView = 'individual'; // 'individual' | 'compare'
+  // 'individual' | 'compute' | 'compare'. Sin tabla de resultados pero con
+  // conteos y metadatos, lo útil es calcularla: se abre directamente ahí.
+  let mainView = !state.differentialAbundance && state.metadata && countTables(state).some((x) => x.isCounts) ? 'compute' : 'individual';
+  const compute = createDiffCompute({
+    repaint: () => { if (mainView === 'compute') paint(); },
+    showVolcano: () => { mainView = 'individual'; paint(); },
+  });
   let cmpPadj = 0.05;          // umbral padj de "significativo en N de M"
   let cmpSort = { key: 'count', dir: 'desc' };
   let cmpOpenMask = null;      // región del diagrama de solapamiento seleccionada
@@ -158,10 +170,10 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
       '<p class="ql-page-sub">' + t('differential.subtitle') + '</p>';
     container.appendChild(header);
 
-    // --- vista principal: Individual | Comparar varias ---
+    // --- vista principal: Individual | Calcular desde conteos | Comparar varias ---
     const mainTabs = document.createElement('div');
     mainTabs.className = 'ql-tabs';
-    [['individual', t('differential.viewIndividual')], ['compare', t('differential.viewCompare')]].forEach(([v, label]) => {
+    [['individual', t('differential.viewIndividual')], ['compute', t('linda.tab')], ['compare', t('differential.viewCompare')]].forEach(([v, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ql-tab' + (mainView === v ? ' is-active' : '');
@@ -171,6 +183,7 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
     });
     container.appendChild(mainTabs);
 
+    if (mainView === 'compute') { compute.render(container); return; }
     if (mainView === 'compare') { renderCompare(); return; }
 
     if (!state.differentialAbundance) {
@@ -181,8 +194,10 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
         '<h3>' + t('differential.emptyTitle') + '</h3>' +
         '<p>' + t('differential.emptyDesc') + '</p>' +
         '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
-        '<a href="#/cargar" class="ql-btn">' + t('ui.goLoadData') + '</a></div></div>';
+        '<a href="#/cargar" class="ql-btn">' + t('ui.goLoadData') + '</a>' +
+        '<button type="button" class="ql-btn" data-go-compute>' + t('linda.tab') + '</button></div></div>';
       container.appendChild(card);
+      card.querySelector('[data-go-compute]').addEventListener('click', () => { mainView = 'compute'; paint(); });
       const emptyHost = card.querySelector('.ql-empty');
       const exRow = mountExampleButtons(emptyHost, {
         real: () => loadRealDifferentialAbundance(),
@@ -218,6 +233,29 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
       const a = annotateKO(id);
       return a && a.gene ? id + ' · ' + a.gene : id;
     };
+
+    // ---- de dónde sale la tabla, si la calculó BioInCode ----
+    const origin = lindaOrigin(da);
+    if (origin) {
+      const fname = (state.files.find((f) => f.id === da.sourceFileId) || {}).name || 'LinDA.csv';
+      const note = document.createElement('section');
+      note.className = 'ql-card ql-panel';
+      note.style.marginBottom = '20px';
+      note.dataset.lindaOrigin = '';
+      note.innerHTML = '<h2>' + escapeHtml(t('linda.vs', { a: origin.level, b: origin.ref })) + '</h2>' +
+        '<p class="ql-panel-note">' + escapeHtml(t('linda.originNote', { n: origin.n, prev: origin.minPrev, k: origin.contrasts }) + (origin.adjust ? ' ' + t('linda.adjusted', { list: origin.adjust }) : '')) + '</p>';
+      const bar = document.createElement('div');
+      bar.className = 'ql-session-bar';
+      const again = document.createElement('button');
+      again.type = 'button'; again.className = 'ql-btn'; again.textContent = t('linda.back');
+      again.addEventListener('click', () => { mainView = 'compute'; paint(); });
+      const csv = document.createElement('button');
+      csv.type = 'button'; csv.className = 'ql-btn'; csv.textContent = t('linda.csvOne');
+      csv.addEventListener('click', () => downloadText(fname, toDelimitedText(da.headers, da.rows, ','), 'text/csv;charset=utf-8'));
+      bar.append(again, csv);
+      note.appendChild(bar);
+      container.appendChild(note);
+    }
 
     // ---- mapeo de columnas ----
     const mapCard = document.createElement('section');
@@ -895,8 +933,9 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
       useInd.addEventListener('click', () => {
         const da = state.differentialAbundance;
         const fname = (state.files.find((f) => f.id === da.sourceFileId) || {}).name || t('load.comparisonName');
+        const own = lindaOrigin(da);
         addDiffComparison({
-          label: comparisonLabel(fname) || fname.replace(/\.[^.]+$/, ''),
+          label: (own && t('linda.vs', { a: own.level, b: own.ref })) || comparisonLabel(fname) || fname.replace(/\.[^.]+$/, ''),
           sourceFileId: da.sourceFileId,
           headers: da.headers, rows: da.rows, mapping: { ...da.mapping }, entityType: da.entityType,
         });
@@ -1192,5 +1231,5 @@ let chartType = 'volcano'; // 'volcano' | 'lollipop'
 
   paint();
   const stop = subscribe(paint);
-  return () => { stop(); if (editor) { editor.destroy(); editor = null; } };
+  return () => { stop(); compute.destroy(); if (editor) { editor.destroy(); editor = null; } };
 }

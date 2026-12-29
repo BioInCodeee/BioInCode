@@ -4,8 +4,9 @@ import { loadExampleCommunityData, loadRealCommunityData, mountExampleButtons } 
 import { attachChartEditor, getFigureGeometry, getFigureOptions } from '../lib/chartEditor.js';
 import { makeGroupResolver } from '../lib/sampleMatch.js';
 import { groupColor } from '../lib/groupBoxplot.js';
-import { kruskalWallis, benjaminiHochberg, cliffsDelta, quartiles, formatP, lefseLdaScore, studentTwoTailedP } from '../lib/stats.js';
-import { ancomBC } from '../lib/ancomBC.js';
+import { kruskalWallis, benjaminiHochberg, cliffsDelta, quartiles, formatP, lefseLdaScore } from '../lib/stats.js';
+import { countTables, guessReference, groupLevels, buildLindaInput } from '../lib/lindaData.js';
+import { lindaAnalysis } from '../lib/linda.js';
 import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { randomForest } from '../lib/randomForest.js';
 import { computeGroupTaxaMatrix, computeAlluvialLayout } from '../lib/alluvial.js';
@@ -284,14 +285,37 @@ function emptyState(container, title, desc) {
 }
 
 /**
+ * p por taxón de LinDA sobre un nivel del barplot: el F global con 3 o más
+ * grupos, la t con dos. El grupo nunca se elige mirando los datos.
+ * @returns {{ p: Map<string, number> } | { error: string, params?: object }}  error = clave i18n
+ */
+function lindaByTaxon(level, groupCol) {
+  const table = countTables(state).find((x) => x.id === 'level:' + level);
+  const levels = groupLevels(table, state.metadata, groupCol);
+  const input = buildLindaInput({ table, meta: state.metadata, groupCol, ref: guessReference(levels) });
+  if (!input.ok) return { error: 'linda.err.' + input.error, params: Object.fromEntries(Object.entries(input.params).map(([k, v]) => [k, escapeHtml(v)])) };
+  try {
+    const fit = lindaAnalysis(input);
+    const p = fit.global ? fit.global.p : fit.contrasts[0].p;
+    return { p: new Map(input.taxa.map((h, i) => [h, p[i]])) };
+  } catch (e) { return { error: e.message }; }
+}
+
+/** ¿La tabla de este nivel son conteos? LinDA no puede trabajar con porcentajes. */
+function levelHasCounts(level) {
+  const table = countTables(state).find((x) => x.id === 'level:' + level);
+  return !!table && table.isCounts;
+}
+
+/**
  * Calcula el conjunto de taxones significativos/importantes para UN método
  * de biomarcadores, sin el resto del detalle (grupo enriquecido, δ, LDA...)
  * que sí construye renderBiomarkers() para la vista de un solo método.
- * Extraído para poder correr los 3 métodos a la vez en el panel de
+ * Extraído para poder correr todos los métodos a la vez en el panel de
  * consenso (renderBiomarkerConsensus) sin duplicar la lógica de
  * significancia de cada uno.
- * @param {'kw'|'ancombc'|'rf'} method
- * @param {{table:object, sampleKey:string, taxonHeaders:string[], rowSum:(row:object)=>number, resolveGroup:(sid:string)=>string|null, groups:string[], relByTaxon:object, qThresh:number}} ctx
+ * @param {'kw'|'linda'|'rf'} method
+ * @param {{table:object, sampleKey:string, taxonHeaders:string[], rowSum:(row:object)=>number, resolveGroup:(sid:string)=>string|null, groups:string[], relByTaxon:object, qThresh:number, level:string, groupCol:string}} ctx
  * @returns {{ sig:Set<string>, tested:number, error?:string, oobAccuracy?:number }}
  */
 function computeSigSet(method, ctx) {
@@ -315,15 +339,10 @@ function computeSigSet(method, ctx) {
   }
 
   let tested = [];
-  if (method === 'ancombc') {
-    const sampleRows = table.rows.filter((row) => resolveGroup(String(row[sampleKey]).trim()));
-    const sampleGroupsArr = sampleRows.map((row) => resolveGroup(String(row[sampleKey]).trim()));
-    const countMatrix = taxonHeaders.map((h) => sampleRows.map((row) => parseFloat(row[h]) || 0));
-    const ancomRes = ancomBC(countMatrix, sampleGroupsArr, {}, studentTwoTailedP);
-    taxonHeaders.forEach((h, i) => {
-      const r = ancomRes[i];
-      if (r && isFinite(r.p)) tested.push({ taxon: h, p: r.p });
-    });
+  if (method === 'linda') {
+    const res = lindaByTaxon(ctx.level, ctx.groupCol);
+    if (res.error) return { sig: new Set(), tested: 0, error: res.error, params: res.params };
+    res.p.forEach((p, taxon) => tested.push({ taxon, p }));
   } else {
     taxonHeaders.forEach((h) => {
       const perGroup = groups.map((g) => relByTaxon[h][g] || []);
@@ -339,13 +358,13 @@ function computeSigSet(method, ctx) {
 }
 
 // Métodos de significancia que ofrece el panel de biomarcadores.
-// 'ancombc' está RETIRADO de la interfaz (29 dic 2026): js/lib/ancomBC.js elige
-// el grupo con la media más alta y lo contrasta con el resto sin corregir esa
-// elección. Barajando las etiquetas del ejemplo (288 géneros) marcaba 110
-// géneros de media con 14 grupos y 28 con 6; Kruskal-Wallis, 0 y 0,1. No
-// volver a añadirlo aquí: lo sustituirá LinDA.
+// LinDA sustituye desde el 29 dic 2026 a una aproximación propia de ANCOM-BC
+// que elegía el grupo con la media más alta y lo contrastaba sin corregir esa
+// elección: con las etiquetas del ejemplo barajadas marcaba 110 géneros de
+// media (14 grupos). La prueba de barajado está en tests/stats/linda.mjs.
 const BM_METHODS = [
   { id: 'kw', label: 'bmMethodKw', help: 'bmMethodKwHelp', equiv: 'lefse-like' },
+  { id: 'linda', label: 'bmMethodLinda', help: 'bmMethodLindaHelp', equiv: 'linda' },
   { id: 'rf', label: 'bmMethodRf', help: 'bmMethodRfHelp', equiv: 'rf-biomarkers' },
 ];
 
@@ -362,8 +381,8 @@ export function render(container) {
   let sbFocusPath = [];        // ruta (nombres) del nodo centrado en el sunburst — [] = raíz (sin zoom)
   let sbMaxRings = 4;          // anillos visibles a la vez desde el foco (rendimiento con datasets grandes)
   let qThresh = 0.05;          // umbral q (BH) de la vista de biomarcadores
-  let bmMethod = 'kw';         // 'kw' (Kruskal-Wallis, de siempre) | 'ancombc' (composicional) | 'rf' (Random Forest) — decide de dónde sale la significancia (p/q, o el umbral de las variables sombra en 'rf')
-  let bmScore = 'cliffs';      // 'cliffs' | 'lda' | 'ancom' — qué score manda en el gráfico y el orden por defecto
+  let bmMethod = 'kw';         // 'kw' | 'linda' (solo con conteos) | 'rf' (importancia frente a variables "sombra", sin p-valor)
+  let bmScore = 'cliffs';      // 'cliffs' | 'lda' | 'rf' — qué score manda en el gráfico y el orden por defecto
   let bmSort = { key: 'delta', dir: 'desc' };
   let bmView = 'single';       // 'single' (un método, el de siempre) | 'volcano' (δ de Cliff × −log10 q, mismo método y umbral) | 'consensus' (panel taxón × método)
   let bmConsSort = { key: 'count', dir: 'desc' };
@@ -1814,20 +1833,20 @@ export function render(container) {
 
   // =========================================================================
   //  VISTA BIOMARCADORES — inspirada en LEfSe, variante propia
-  //  Significancia por taxón, a elegir (bmMethod): Kruskal-Wallis (de
-  //  siempre, sobre abundancia relativa) o ANCOM-BC (composicional, sobre
-  //  conteos crudos — js/lib/ancomBC.js) → BH (FDR), igual en ambos casos →
-  //  grupo enriquecido one-vs-rest → tamaño de efecto a elegir para la
-  //  barra (bmScore): delta de Cliff, LDA bootstrapeado al estilo LEfSe, o
-  //  — solo con ANCOM-BC — su propio log2FC corregido de sesgo.
-  //  Toda la estadística está ya verificada en stats.js / ancomBC.js.
+  //  Significancia por taxón, a elegir (bmMethod): Kruskal-Wallis sobre la
+  //  abundancia relativa, LinDA sobre los conteos (js/lib/linda.js) o Random
+  //  Forest (sin p-valor) → BH (FDR) → grupo enriquecido one-vs-rest → tamaño
+  //  de efecto para la barra (bmScore): delta de Cliff o LDA bootstrapeado al
+  //  estilo LEfSe. Toda la estadística está verificada en tests/stats/.
   // =========================================================================
   function renderBiomarkers(table, levels, groupOptions) {
+    const withCounts = levelHasCounts(level);
+    if (bmMethod === 'linda' && !withCounts) bmMethod = 'kw';
     // aviso de equivalencia (Nivel C, js/lib/methodEquivalence.js): ninguno
     // de los métodos reproduce la herramienta de la que toma la idea; la
     // vista de consenso los junta, así que avisa de todos
-    container.appendChild(methodNotice(BM_METHODS.filter((m) => bmView === 'consensus' || m.id === bmMethod).map((m) => m.equiv)));
-    container.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-retired>' + t('barplots.bmAncombcRetired') + '</p>');
+    container.appendChild(methodNotice(BM_METHODS.filter((m) => (bmView === 'consensus' ? m.id !== 'linda' || withCounts : m.id === bmMethod)).map((m) => m.equiv)));
+    container.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-retired>' + t('barplots.bmAncombcRetired') + ' <a href="#/diferencial">' + t('barplots.bmGoLinda') + '</a></p>');
     container.insertAdjacentHTML('beforeend', glossaryLinkHtml('biomarkers'));
 
     container.appendChild(chartTypeField({
@@ -1904,10 +1923,7 @@ export function render(container) {
       controls.appendChild(gf);
     }
 
-    // método de significancia: Kruskal-Wallis (de toda la vida, sobre la
-    // abundancia relativa) o ANCOM-BC (composicional — corrige el sesgo de
-    // muestreo por muestra antes de comparar, ver js/lib/ancomBC.js). Cambia
-    // de dónde sale el p/q de la tabla; δ de Cliff y LDA se calculan igual
+    // método de significancia: cambia de dónde sale el p/q de la tabla; δ de Cliff y LDA se calculan igual
     // pase lo que pase aquí (son scores de efecto, no de significancia).
     const methodField = document.createElement('div');
     methodField.className = 'ql-field';
@@ -1921,11 +1937,11 @@ export function render(container) {
       b.textContent = t('barplots.' + label);
       b.title = t('barplots.' + help);
       if (isVolcano && v === 'rf') { b.disabled = true; b.title = t('barplots.bmVolcanoNoRf'); }
+      if (v === 'linda' && !withCounts) { b.disabled = true; b.title = t('barplots.bmLindaNeedsCounts'); }
       b.addEventListener('click', () => {
         if (bmMethod === v) return;
         bmMethod = v;
         if (v === 'rf') { bmScore = 'rf'; bmSort = { key: 'rfImportance', dir: 'desc' }; }
-        else if (bmScore === 'ancom' && v !== 'ancombc') { bmScore = 'cliffs'; bmSort = { key: 'delta', dir: 'desc' }; }
         else if (bmScore === 'rf') { bmScore = 'cliffs'; bmSort = { key: 'delta', dir: 'desc' }; }
         paint();
       });
@@ -1933,12 +1949,9 @@ export function render(container) {
     });
     methodField.appendChild(methodSeg);
     if (isVolcano) methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('barplots.bmVolcanoNoRf') + '</p>');
-    const methodHelpKey = bmMethod === 'ancombc' ? 'barplots.bmMethodAncombcHelp' : bmMethod === 'rf' ? 'barplots.bmMethodRfHelp' : 'barplots.bmMethodKwHelp';
-    methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t(methodHelpKey) + '</p>');
-    const methodGlosId = bmMethod === 'ancombc' ? 'ancombc' : bmMethod === 'rf' ? 'randomforest' : bmMethod === 'kw' ? 'kruskal' : null;
-    if (methodGlosId) {
-      methodField.insertAdjacentHTML('beforeend', glossaryLinkHtml(methodGlosId));
-    }
+    if (!withCounts) methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-needs-counts>' + t('barplots.bmLindaNeedsCounts') + '</p>');
+    methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('barplots.' + BM_METHODS.find((m) => m.id === bmMethod).help) + '</p>');
+    methodField.insertAdjacentHTML('beforeend', glossaryLinkHtml({ kw: 'kruskal', linda: 'linda', rf: 'randomforest' }[bmMethod]));
     // el title= de cada botón no se ve en táctil ni con teclado, y la ayuda de
     // arriba solo describe el método elegido: todas, plegadas y a la vista
     methodField.insertAdjacentHTML('beforeend', moreDetailsHtml(t('barplots.bmMethodCompare'),
@@ -1969,20 +1982,17 @@ export function render(container) {
       controls.appendChild(rfNote);
     }
 
-    // score del gráfico: δ de Cliff (no asume normalidad), LDA bootstrapeado
-    // (el nombre que la gente espera de "LEfSe"), y — solo con ANCOM-BC — su
-    // propio log2FC corregido de sesgo. Los tres quedan siempre visibles en
-    // la tabla cuando aplican; este selector solo decide cuál manda en la
-    // longitud de las barras y el orden por defecto.
+    // score del gráfico: δ de Cliff (no asume normalidad) o LDA bootstrapeado
+    // (el nombre que la gente espera de "LEfSe"). Los dos quedan siempre en la
+    // tabla; este selector decide cuál manda en las barras y el orden.
     const scoreField = document.createElement('div');
     scoreField.className = 'ql-field';
     scoreField.innerHTML = '<label>' + t('barplots.bmScoreLabel') + '</label>';
     const scoreSeg = document.createElement('div');
     scoreSeg.className = 'ql-segmented';
     const scoreOptions = [['cliffs', t('barplots.bmScoreCliffs')], ['lda', t('barplots.bmScoreLda')]];
-    if (bmMethod === 'ancombc') scoreOptions.push(['ancom', t('barplots.bmScoreAncom')]);
     if (bmMethod === 'rf') scoreOptions.push(['rf', t('barplots.bmScoreRf')]);
-    const scoreSortKey = { lda: 'ldaScore', ancom: 'ancomLog2FC', cliffs: 'delta', rf: 'rfImportance' };
+    const scoreSortKey = { lda: 'ldaScore', cliffs: 'delta', rf: 'rfImportance' };
     scoreOptions.forEach(([v, lbl]) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -1992,7 +2002,7 @@ export function render(container) {
       scoreSeg.appendChild(b);
     });
     scoreField.appendChild(scoreSeg);
-    const scoreHelpKey = bmScore === 'lda' ? 'barplots.bmScoreLdaHelp' : bmScore === 'ancom' ? 'barplots.bmScoreAncomHelp' : bmScore === 'rf' ? 'barplots.bmScoreRfHelp' : 'barplots.bmScoreCliffsHelp';
+    const scoreHelpKey = bmScore === 'lda' ? 'barplots.bmScoreLdaHelp' : bmScore === 'rf' ? 'barplots.bmScoreRfHelp' : 'barplots.bmScoreCliffsHelp';
     scoreField.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t(scoreHelpKey) + '</p>');
     // el volcano tiene el δ de Cliff fijo en el eje X (umbrales de efecto
     // con convención publicada); el selector de score solo manda en barras
@@ -2002,7 +2012,7 @@ export function render(container) {
     const method = document.createElement('p');
     method.className = 'ql-field-help';
     method.style.marginTop = '14px';
-    method.textContent = t(bmMethod === 'ancombc' ? 'barplots.bmMethodAncombcDesc' : bmMethod === 'rf' ? 'barplots.bmMethodRfDesc' : 'barplots.bmMethod');
+    method.textContent = t(bmMethod === 'linda' ? 'barplots.bmMethodLindaDesc' : bmMethod === 'rf' ? 'barplots.bmMethodRfDesc' : 'barplots.bmMethod');
     controls.appendChild(method);
 
     grid.appendChild(controls);
@@ -2047,9 +2057,8 @@ export function render(container) {
       return;
     }
 
-    // --- significancia por taxón: Kruskal-Wallis (de siempre, sobre la
-    // abundancia relativa), ANCOM-BC (composicional, sobre los conteos
-    // crudos — ver js/lib/ancomBC.js), o Random Forest (js/lib/randomForest.js). ---
+    // --- significancia por taxón: Kruskal-Wallis (sobre la abundancia
+    // relativa), LinDA (sobre los conteos) o Random Forest ---
     let tested = [];
     let rfShadowMax = null, rfOobAccuracy = null;
     if (bmMethod === 'rf') {
@@ -2082,23 +2091,13 @@ export function render(container) {
           rfImportance: rfRes.importance[i],
         });
       });
-    } else if (bmMethod === 'ancombc') {
-      // ANCOM-BC necesita los conteos CRUDOS (no el % de relByTaxon) para
-      // poder estimar el sesgo de muestra; no exige presencia en todos los
-      // grupos (el pseudo-conteo se encarga de los ceros estructurales).
-      const sampleRows = table.rows.filter((row) => resolveGroup(String(row[sampleKey]).trim()));
-      const sampleGroupsArr = sampleRows.map((row) => resolveGroup(String(row[sampleKey]).trim()));
-      const countMatrix = taxonHeaders.map((h) => sampleRows.map((row) => parseFloat(row[h]) || 0));
-      const ancomRes = ancomBC(countMatrix, sampleGroupsArr, {}, studentTwoTailedP);
-      taxonHeaders.forEach((h, i) => {
-        const r = ancomRes[i];
-        if (!r || !isFinite(r.p)) return;
-        tested.push({
-          taxon: h, label: shortTaxonName(h), p: r.p,
-          perGroup: groups.map((g) => relByTaxon[h][g] || []),
-          ancomGroupIdx: r.groupIdx, ancomLog2FC: r.log2FC, ancomSE: r.se, ancomW: r.W,
-        });
-      });
+    } else if (bmMethod === 'linda') {
+      const res = lindaByTaxon(level, groupCol);
+      if (res.error) {
+        chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t(res.error, res.params) + '</p>');
+        return;
+      }
+      res.p.forEach((p, h) => tested.push({ taxon: h, label: shortTaxonName(h), p, perGroup: groups.map((g) => relByTaxon[h][g] || []) }));
     } else {
       // Kruskal-Wallis por taxón (solo los presentes en TODOS los grupos)
       taxonHeaders.forEach((h) => {
@@ -2117,24 +2116,13 @@ export function render(container) {
       tested.forEach((x, i) => { x.q = q[i]; });
     }
 
-    // --- significativos: grupo enriquecido + tres scores de tamaño de
-    // efecto, calculados siempre que aplique (no uno u otro): delta de
-    // Cliff (one-vs-rest, no asume normalidad), el LDA univariante
-    // bootstrapeado al estilo LEfSe (one-vs-rest, mismo split), y — solo
-    // con ANCOM-BC — su propio log2FC corregido de sesgo (ya viene de esa
-    // misma partición: ancomGroupIdx). Con Kruskal-Wallis, el grupo
-    // enriquecido es el de mediana más alta (one-vs-rest); con ANCOM-BC es
-    // el que su propio modelo ya identificó como tal, para que toda la fila
-    // (grupo, δ, LDA, log2FC, q) hable del mismo contraste. ---
+    // --- significativos: grupo enriquecido (mediana relativa más alta) y, sobre
+    // esa misma partición one-vs-rest, los dos tamaños de efecto: delta de
+    // Cliff y el LDA univariante bootstrapeado al estilo LEfSe ---
     const enrichmentOf = (x) => {
-      let bi;
-      if (x.ancomGroupIdx != null) {
-        bi = x.ancomGroupIdx;
-      } else {
-        const medians = x.perGroup.map((arr) => quartiles(arr.slice().sort((a, b) => a - b)).median);
-        bi = 0;
-        for (let i = 1; i < medians.length; i++) if (medians[i] > medians[bi]) bi = i;
-      }
+      const medians = x.perGroup.map((arr) => quartiles(arr.slice().sort((a, b) => a - b)).median);
+      let bi = 0;
+      for (let i = 1; i < medians.length; i++) if (medians[i] > medians[bi]) bi = i;
       const inGroup = x.perGroup[bi];
       const rest = x.perGroup.filter((_, i) => i !== bi).flat();
       return { bi, inGroup, rest, delta: cliffsDelta(inGroup, rest) };
@@ -2149,7 +2137,7 @@ export function render(container) {
         ldaScore: lda.error ? null : lda.score,
       };
     });
-    const scoreOf = (x) => (bmScore === 'lda' ? x.ldaScore : bmScore === 'ancom' ? x.ancomLog2FC : bmScore === 'rf' ? x.rfImportance : x.delta);
+    const scoreOf = (x) => (bmScore === 'lda' ? x.ldaScore : bmScore === 'rf' ? x.rfImportance : x.delta);
     sig.sort((a, b) => Math.abs(scoreOf(b) ?? -Infinity) - Math.abs(scoreOf(a) ?? -Infinity));
     const ldaMissing = sig.filter((x) => x.ldaScore == null).length;
 
@@ -2166,8 +2154,7 @@ export function render(container) {
     }
 
     // --- gráfico: barras horizontales tipo LEfSe ---
-    const sigForChart = bmScore === 'lda' ? sig.filter((x) => x.ldaScore != null)
-      : bmScore === 'ancom' ? sig.filter((x) => x.ancomLog2FC != null) : sig;
+    const sigForChart = bmScore === 'lda' ? sig.filter((x) => x.ldaScore != null) : sig;
     if (isVolcano) {
       // TODOS los taxones testados, no solo los significativos: el volcano
       // enseña también lo que se queda por debajo del umbral. Grupo
@@ -2193,7 +2180,6 @@ export function render(container) {
       ['delta', t('barplots.bmColDelta')],
       ['ldaScore', t('barplots.bmColLda')],
     ];
-    if (bmMethod === 'ancombc') cols.push(['ancomLog2FC', t('barplots.bmColAncomLfc')]);
     if (bmMethod === 'rf') cols.push(['rfImportance', t('barplots.bmColRf')]);
     if (bmMethod !== 'rf') cols.push(['q', t('barplots.bmColQ')]);
     let thead = '<thead><tr>';
@@ -2209,7 +2195,7 @@ export function render(container) {
       tb.innerHTML = '<tr><td colspan="' + cols.length + '" style="text-align:center;color:var(--ink-muted);padding:20px;">' + t('barplots.bmNone') + '</td></tr>';
     } else {
       const dir = bmSort.dir === 'asc' ? 1 : -1;
-      const absSortKeys = new Set(['delta', 'ldaScore', 'ancomLog2FC', 'rfImportance']);
+      const absSortKeys = new Set(['delta', 'ldaScore', 'rfImportance']);
       const rows = sig.slice().sort((a, b) => {
         const av = a[bmSort.key], bv = b[bmSort.key];
         if (absSortKeys.has(bmSort.key)) return ((Math.abs(av) || -Infinity) - (Math.abs(bv) || -Infinity)) * dir;
@@ -2223,7 +2209,6 @@ export function render(container) {
           '<td><span class="ql-bm-swatch" style="background:' + groupColor(r.enrichedIdx) + '"></span>' + escapeHtml(r.enrichedGroup) + '</td>' +
           '<td class="ql-num tabular">' + r.delta.toFixed(3) + '</td>' +
           '<td class="ql-num tabular">' + (r.ldaScore == null ? '-' : r.ldaScore.toFixed(3)) + '</td>' +
-          (bmMethod === 'ancombc' ? '<td class="ql-num tabular">' + r.ancomLog2FC.toFixed(3) + '</td>' : '') +
           (bmMethod === 'rf' ? '<td class="ql-num tabular">' + r.rfImportance.toFixed(4) + '</td>' : '') +
           (bmMethod !== 'rf' ? '<td class="ql-num tabular">' + formatP(r.q) + '</td>' : '');
         tb.appendChild(tr);
@@ -2236,18 +2221,18 @@ export function render(container) {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-sort');
         if (bmSort.key === key) bmSort = { key, dir: bmSort.dir === 'asc' ? 'desc' : 'asc' };
-        // por defecto: nombres y q ascendente; scores de efecto (δ, LDA, ANCOM-BC, RF) descendente
-        else bmSort = { key, dir: (key === 'delta' || key === 'ldaScore' || key === 'ancomLog2FC' || key === 'rfImportance') ? 'desc' : 'asc' };
+        // por defecto: nombres y q ascendente; scores de efecto (δ, LDA, RF) descendente
+        else bmSort = { key, dir: (key === 'delta' || key === 'ldaScore' || key === 'rfImportance') ? 'desc' : 'asc' };
         paint();
       });
     });
   }
 
   // =========================================================================
-  //  PANEL DE CONSENSO — taxón × método (Kruskal-Wallis / ANCOM-BC / Random
+  //  PANEL DE CONSENSO — taxón × método (Kruskal-Wallis / LinDA / Random
   //  Forest), corridos los 3 a la vez sobre la MISMA columna de grupo. Cada
   //  método decide su propia significancia con su propio criterio (q < umbral
-  //  BH para KW/ANCOM-BC, importancia > sombra para RF) — este panel solo
+  //  BH para KW/LinDA, importancia > sombra para RF) — este panel solo
   //  junta los 3 resultados en una tabla, sin gráfico (no hay una única
   //  "unidad" de tamaño de efecto comparable entre los tres).
   // =========================================================================
@@ -2334,9 +2319,16 @@ export function render(container) {
       return;
     }
 
-    const ctx = { table, sampleKey, taxonHeaders, rowSum, resolveGroup, groups, relByTaxon, qThresh };
-    const METHODS = BM_METHODS.map((m) => [m.id, t('barplots.' + m.label)]);
-    const results = METHODS.map(([m]) => computeSigSet(m, ctx));
+    const ctx = { table, sampleKey, taxonHeaders, rowSum, resolveGroup, groups, relByTaxon, qThresh, level, groupCol };
+    let METHODS = BM_METHODS.map((m) => [m.id, t('barplots.' + m.label)]);
+    let results = METHODS.map(([m]) => (m === 'linda' && !levelHasCounts(level) ? { error: 'barplots.bmLindaNeedsCounts' } : computeSigSet(m, ctx)));
+    // LinDA pide conteos y réplicas: si no puede, se dice por qué y cuentan los demás
+    const li = METHODS.findIndex(([m]) => m === 'linda');
+    if (results[li].error) {
+      controls.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-needs-counts>' + t(results[li].error, results[li].params) + '</p>');
+      METHODS = METHODS.filter((_, i) => i !== li);
+      results = results.filter((_, i) => i !== li);
+    }
 
     const failed = results.find((r) => r.error);
     if (failed) {
@@ -2454,7 +2446,7 @@ export function render(container) {
     svg.style.width = '';
     svg.style.maxWidth = '';
 
-    const scoreOf = (s) => (bmScore === 'lda' ? s.ldaScore : bmScore === 'ancom' ? s.ancomLog2FC : bmScore === 'rf' ? s.rfImportance : s.delta);
+    const scoreOf = (s) => (bmScore === 'lda' ? s.ldaScore : bmScore === 'rf' ? s.rfImportance : s.delta);
     const maxAbs = Math.max(...sig.map((s) => Math.abs(scoreOf(s))), 0.2);
     // orden de las filas y rango del eje (Ajustes > Estructura); 'original' =
     // el orden ya calculado (score descendente), rango por defecto 0..máximo
@@ -2480,7 +2472,7 @@ export function render(container) {
     svg.appendChild(svgEl('line', { x1: marginL, x2: marginL, y1: marginT - 6, y2: barsBottom, class: 'ql-baseline-line' }));
 
     const axT = svgEl('text', { x: marginL + innerW / 2, y: axisY, class: 'ql-axis-label', 'text-anchor': 'middle', 'data-ce': 'xtitle' });
-    axT.textContent = bmScore === 'lda' ? t('barplots.bmAxisLda') : bmScore === 'ancom' ? t('barplots.bmAxisAncom') : bmScore === 'rf' ? t('barplots.bmAxisRf') : t('barplots.bmAxisDelta');
+    axT.textContent = bmScore === 'lda' ? t('barplots.bmAxisLda') : bmScore === 'rf' ? t('barplots.bmAxisRf') : t('barplots.bmAxisDelta');
     svg.appendChild(axT);
     const yTb = svgEl('text', {
       x: 14, y: marginT + (barsBottom - marginT) / 2, class: 'ql-axis-label', 'text-anchor': 'middle',
@@ -2505,7 +2497,6 @@ export function render(container) {
         showTooltipCentral(chartWrap, marginL + w, y + rowH / 2, s.label, [
           t('barplots.bmEnrichedIn', { group: s.enrichedGroup }) +
           ' · δ = ' + s.delta.toFixed(3) + (s.ldaScore == null ? '' : ' · LDA = ' + s.ldaScore.toFixed(3)) +
-          (s.ancomLog2FC == null ? '' : ' · log2FC = ' + s.ancomLog2FC.toFixed(3)) +
           (s.rfImportance == null ? '' : ' · ' + t('barplots.ttImportance', { v: s.rfImportance.toFixed(4) })) +
           (s.q == null ? '' : ' · q = ' + formatP(s.q)),
         ], { svg, W, H, tooltip });
@@ -2560,7 +2551,7 @@ export function render(container) {
   //  VOLCANO del panel de biomarcadores — una vista más del MISMO cálculo
   //  (ningún estadístico nuevo): X = δ de Cliff del grupo enriquecido frente
   //  al resto (el de la tabla), Y = −log10 q (BH) del método elegido (KW o
-  //  ANCOM-BC). Color = significativo con el MISMO criterio que la tabla
+  //  LinDA). Color = significativo con el MISMO criterio que la tabla
   //  (q < qThresh), en el color del grupo enriquecido; gris si no.
   //  Con 2 grupos el eje lleva signo (izquierda = 1.er grupo, derecha = 2.º);
   //  con 3 o más, one-vs-rest, así que casi todo queda en δ ≥ 0.
@@ -2671,8 +2662,7 @@ export function render(container) {
         const i = +el.dataset.pi, p = points[i];
         showTooltipCentral(chartWrap, sx(xs[i]), sy(ys[i]), p.label, [
           t('barplots.bmEnrichedIn', { group: p.enrichedGroup }) + ' · δ = ' + p.delta.toFixed(3),
-          'q = ' + formatP(p.q) + ' · p = ' + formatP(p.p) +
-          (p.ancomLog2FC == null ? '' : ' · log2FC = ' + p.ancomLog2FC.toFixed(3)),
+          'q = ' + formatP(p.q) + ' · p = ' + formatP(p.p),
         ], { svg, W, H, tooltip });
       },
       onLeave: () => hideTooltip(tooltip),

@@ -18,6 +18,8 @@ import { LANGS, setLang, t, tIn } from '../js/i18n/index.js';
 import es from '../js/i18n/es.js';
 import { alphaScript, permanovaScript, constrainedScript, correlogramScript, phyloScript } from '../js/lib/rScriptBuilders.js';
 import { buildRScript } from '../js/modules/differentialAbundance.js';
+import { lindaScript } from '../js/lib/lindaRScript.js';
+import { lindaAnalysis } from '../js/lib/linda.js';
 
 let failed = false;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (extra ? '  ' + extra : '')); if (!ok) failed = true; };
@@ -53,6 +55,12 @@ function variants() {
   }
   for (const correction of ['p', 'jc']) for (const rooting of ['none', 'midpoint', 'reference']) for (const nni of [false, true]) {
     out[`tree-${correction}-${rooting}${nni ? '-nni' : ''}`] = phyloScript({ names: ['a', 'b', 'c', 'd'], aligned: ['ACGTACGTAC', 'ACGTACGTAA', 'ACGAACTTAA', 'TCGAACTTGA'], correction, nni, rooting, referenceLeaf: 'd', newickNJ: '(a:0.05,b:0.05,(c:0.1,d:0.2):0.1);' });
+  }
+  for (const k of [2, 3]) for (const full of [false, true]) for (const zeros of [false, true]) {
+    const units = ids(18), groups = units.map((_, i) => ['Ctrl', 'T "A"', 'TB'][i % k]), levels = ['Ctrl', 'T "A"', 'TB'].slice(0, k);
+    const Y = Array.from({ length: 12 }, () => units.map((_, i) => Math.floor(rnd() * 90) * (zeros && i % k ? 6 : 1) + (zeros ? 0 : 1)));
+    const input = { Y, taxa: Y.map((_, i) => 'g__T' + i), units, groups, levels, ref: 'Ctrl', extra: [], blocks: full ? units.map((_, i) => 'b' + (i % 4)) : null, covData: full ? [{ name: 'pH', type: 'num', values: units.map(() => 6 + rnd()) }, { name: 'stage 1', type: 'cat', values: units.map((_, i) => 'xy'[Math.floor(i / 9)]) }] : [] };
+    out[`linda-${k}${full ? '-full' : ''}${zeros ? '-zeros' : ''}`] = lindaScript({ input, fit: lindaAnalysis(input), groupCol: 'batch x', blockCol: full ? 'plot' : '', unitCol: full ? 'tube' : '', minPrev: 10 });
   }
   for (const isKO of [false, true]) for (const file of ['my table.csv', '']) {
     out[`volcano${isKO ? '-ko' : ''}${file ? '' : '-nofile'}`] = { text: buildRScript('Taxon id', 'lfc', 'q value', '1.00', 0.05, file, isKO), dataFiles: [] };
@@ -90,7 +98,8 @@ const spanish = new Set();
 names.forEach((n) => {
   const { strings, comments } = splitR(byLang.en[n].text);
   // las llamadas citadas en un comentario (write.tree(arbol…)) y los nombres de archivo son código
-  strings.concat(comments).map((c) => c.replace(/\b[\w.]+\([^)]*\)|\w+\.(tsv|csv)\b/g, '')).filter(looksSpanish).forEach((x) => spanish.add(x));
+  // y las fórmulas de R («~ grupo + cov1») también
+  strings.filter((x) => !x.startsWith('~ ')).concat(comments).map((c) => c.replace(/\b[\w.]+\([^)]*\)|\w+\.(tsv|csv)\b/g, '')).filter(looksSpanish).forEach((x) => spanish.add(x));
 });
 check('en inglés no queda nada en español', !spanish.size, [...spanish].slice(0, 8).join(' | '));
 

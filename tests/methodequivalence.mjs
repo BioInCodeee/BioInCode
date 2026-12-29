@@ -18,8 +18,8 @@ console.log('--- 1. registro (sin navegador) ---');
   const { METHODS, methodLevel, methodNoticeHtml } = await import(APP_ROOT + '/js/lib/methodEquivalence.js');
   const expect = {
     A: ['shannon', 'simpson', 'pearson', 'spearman', 'bh', 'permanova-f'],
-    B: ['rda', 'cca', 'upgma', 'permanova'],
-    C: ['lefse-like', 'ancombc-like', 'rf-biomarkers'],
+    B: ['rda', 'cca', 'upgma', 'permanova', 'linda'],
+    C: ['lefse-like', 'rf-biomarkers'],
   };
   for (const [lvl, ids] of Object.entries(expect)) {
     const wrong = ids.filter((id) => methodLevel(id) !== lvl);
@@ -27,9 +27,9 @@ console.log('--- 1. registro (sin navegador) ---');
   }
   check('todo método B/C declara su herramienta de referencia', Object.values(METHODS).filter((m) => m.level !== 'A').every((m) => m.tool));
   check('Nivel A no genera aviso (salvo que se pida)', methodNoticeHtml('shannon') === '' && /data-method-level="A"/.test(methodNoticeHtml('shannon', { withA: true })));
-  const c = methodNoticeHtml('ancombc-like');
-  check('el aviso de Nivel C nombra la herramienta y dice que no es equivalente', /data-method-level="C"/.test(c) && /ANCOM-BC/.test(c) && /equivalente/.test(c), c.replace(/<[^>]+>/g, ' ').slice(0, 160));
-  const mix = methodNoticeHtml(['lefse-like', 'ancombc-like', 'rf-biomarkers', 'rda']);
+  const c = methodNoticeHtml('lefse-like');
+  check('el aviso de Nivel C nombra la herramienta y dice que no es equivalente', /data-method-level="C"/.test(c) && /LEfSe/.test(c) && /equivalente/.test(c), c.replace(/<[^>]+>/g, ' ').slice(0, 160));
+  const mix = methodNoticeHtml(['lefse-like', 'rf-biomarkers', 'rda']);
   check('varios métodos se agrupan en un aviso por nivel', (mix.match(/data-method-level="C"/g) || []).length === 1 && (mix.match(/data-method-level="B"/g) || []).length === 1 && /LEfSe/.test(mix) && /Random Forest/.test(mix));
   check('un id desconocido no genera nada', methodNoticeHtml('no-existe') === '');
 }

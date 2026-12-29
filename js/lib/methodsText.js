@@ -12,6 +12,7 @@
 
 import { state } from '../state.js';
 import { t, getLang } from './i18n.js';
+import { lindaOrigin } from './lindaData.js';
 
 function sampleCount() {
   if (state.metadata && Array.isArray(state.metadata.rows)) return state.metadata.rows.length;
@@ -89,7 +90,16 @@ export function methodsText(selectedIds) {
   // --- abundancia diferencial ---
   if (sel.has('diferencial') && state.differentialAbundance) {
     const isKO = state.differentialAbundance.entityType === 'ko';
-    P.push(M('dif', { entity: M(isKO ? 'entityKO' : 'entityTaxa') }));
+    const own = lindaOrigin(state.differentialAbundance);
+    const gap = getLang() === 'zh' ? '' : ' '; // en chino no se deja espacio tras el punto
+    P.push(own
+      ? M('difLinda', {
+        a: own.level, b: own.ref, n: own.n, prev: own.minPrev, k: own.contrasts,
+        adjust: own.adjust ? M('difLindaAdjust', { list: own.adjust }) : '',
+        unit: own.unitCol ? gap + M('difLindaUnit', { col: own.unitCol }) : '',
+        zeros: own.zeroMode === 'none' ? '' : gap + M(own.zeroMode === 'impute' ? 'difLindaImpute' : 'difLindaPseudo'),
+      })
+      : M('dif', { entity: M(isKO ? 'entityKO' : 'entityTaxa') }));
   }
   if (sel.has('diferencial') && Array.isArray(state.diffComparisons) && state.diffComparisons.length >= 2) {
     P.push(M('difOverlay', { n: state.diffComparisons.length }));

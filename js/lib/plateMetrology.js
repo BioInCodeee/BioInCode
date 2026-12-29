@@ -9,7 +9,7 @@
 // escala de grises, ni la corrección de iluminación, ni Otsu, ni la ROI.
 //
 // NOTA de deuda conocida: en el repo hay ya tres copias privadas de `median`
-// (ancomBC.js, colonyCount.js, statAutoSelect.js). Aquí se exporta una cuarta
+// (colonyCount.js, statAutoSelect.js). Aquí se exporta una cuarta
 // porque la robustez de la medida depende de ella y hace falta testearla
 // aparte; consolidar las cuatro en stats.js es una tarea pendiente aparte.
 

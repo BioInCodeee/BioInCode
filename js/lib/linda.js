@@ -180,6 +180,20 @@ export function countSignificant(fit, groupCols, alpha) {
   return c;
 }
 
+/**
+ * Análisis completo de una entrada de buildLindaInput(): cada grupo contra la
+ * referencia (q conjunto) y, con más de dos grupos, el F global.
+ */
+export function lindaAnalysis({ Y, groups, levels, ref, extra }) {
+  const { X, groupCols } = groupDesign(groups, levels, ref, extra);
+  const fit = lindaFit({ Y, X });
+  const contrasts = groupCols.map((k, i) => ({ level: levels.filter((l) => l !== ref)[i], ...fit.coef(k) }));
+  jointQ(contrasts.map((c) => c.p)).forEach((q, i) => { contrasts[i].q = q; });
+  const global = groupCols.length > 1 ? fit.globalF(groupCols) : null;
+  if (global) global.q = benjaminiHochberg(global.p);
+  return { zeroMode: fit.zeroMode, n: fit.n, df: fit.df, contrasts, global };
+}
+
 const factorialRatio = (sizes) => { // n! / ∏ sizes!
   let v = 1, n = 0;
   sizes.forEach((s) => { for (let i = 1; i <= s; i++) { n++; v = v * n / i; } });
