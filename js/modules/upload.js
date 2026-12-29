@@ -153,7 +153,7 @@ export function render(container) {
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = true;
-    input.accept = '.qza,.qzv,.tsv,.csv,.txt,.fastq,.fq,.gz';
+    input.accept = '.qza,.qzv,.biom,.tsv,.csv,.txt,.fastq,.fq,.gz';
     dz.appendChild(input);
     card.appendChild(dz);
 

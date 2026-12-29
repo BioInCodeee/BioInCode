@@ -42,6 +42,7 @@ const ALLOW = {
   'js/lib/pFormat.js': { motivo: INTERNAL, textos: [/^formatPStyled: /] },
   'js/lib/fileHash.js': { motivo: INTERNAL, textos: [/^Tipo de entrada no soportado/] },
   'js/lib/plateMap.js': { motivo: INTERNAL, textos: [/^Formato de placa no soportado/] },
+  'js/vendor/jsfive/index.js': 'biblioteca de terceros en inglés; biom.js cambia sus errores por una clave',
 };
 
 /** Literales de un archivo JS: [{ line, text }]. Las plantillas se devuelven

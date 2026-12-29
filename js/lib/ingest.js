@@ -1,15 +1,17 @@
 // Detección automática de tipo de archivo QIIME2 y enrutado a los "slots"
 // del estado compartido. Acepta directamente .qza/.qzv (los desempaqueta
-// con minizip.js) o .tsv/.csv/.txt ya exportados a mano.
+// con minizip.js), tablas .biom o .tsv/.csv/.txt ya exportados a mano.
 //
 // La heurística puede equivocarse — cada módulo de arriba debe mostrar
 // siempre qué se detectó y dejar corregirlo a mano (ver upload.js).
 
 import { parseTable, normalizeHeader } from './csv.js';
-import { listZipEntries, readZipText, gunzipText } from './minizip.js';
+import { listZipEntries, readZipEntry, readZipText, gunzipText } from './minizip.js';
+import { ZIP_LIMITS } from './decompressLimits.js';
+import { readBiom, FEATURE_KEY } from './biom.js';
 import { readProvenance } from './provenance.js';
 import { parseOrdination, looksLikeOrdination } from './ordination.js';
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 
 const TAXON_KEYS = ['taxon', 'taxa', 'species', 'genus', 'feature', 'featureid', 'otu', 'asv', 'name', 'organism', 'id'];
 // columna de identidad de una tabla de abundancia diferencial FUNCIONAL (por KO)
@@ -72,6 +74,11 @@ function stripQ2TypesRow(headers, rows) {
   const firstVal = String(rows[0][firstCol] || '').trim().toLowerCase();
   if (firstVal.startsWith('#q2:types')) return rows.slice(1);
   return rows;
+}
+
+/** ¿La columna `key` son códigos KEGG (K#####)? Es la tabla de KOs de PICRUSt2. */
+function isKoTable(rows, key) {
+  return rows.length >= 5 && rows.filter((r) => /^K\d{4,6}$/.test(String(r[key]).trim())).length >= rows.length * 0.8;
 }
 
 // Deduce el nivel taxonómico (1–7) del nombre del archivo: "level-6",
@@ -200,12 +207,8 @@ export function classifyTable(headers, rows, fileNameHint) {
 
   // --- abundancia de KOs por muestra (PICRUSt2 pred_metagenome_unstrat):
   //     primera columna = ids KEGG (K#####), el resto columnas numéricas ---
-  if (headers.length >= 3 && rows.length >= 5) {
-    const k0 = headers[0];
-    const koLike = rows.filter((r) => /^K\d{4,6}$/.test(String(r[k0]).trim())).length;
-    if (koLike >= rows.length * 0.8) {
-      return { kind: 'functionalKO', headers, rows, koKey: k0 };
-    }
+  if (headers.length >= 3 && isKoTable(rows, headers[0])) {
+    return { kind: 'functionalKO', headers, rows, koKey: headers[0] };
   }
 
   // --- conteos taxón × muestra: primera columna = etiquetas de texto
@@ -410,6 +413,41 @@ function rowsToMap(rows, keyCol, valCol) {
   return map;
 }
 
+/** Tabla ya leída por biom.js → los mismos resultados que daría su TSV, sin
+ *  pasar por la heurística: de un BIOM se sabe que son taxones × muestras. */
+function biomResults({ obsIds, sampleIds, row, col, values, taxonomy }) {
+  const headers = [FEATURE_KEY, ...sampleIds];
+  const rows = obsIds.map((id) => {
+    const o = { [FEATURE_KEY]: id };
+    for (const s of sampleIds) o[s] = 0;
+    return o;
+  });
+  values.forEach((v, k) => { rows[row[k]][sampleIds[col[k]]] += v; });
+
+  const results = [isKoTable(rows, FEATURE_KEY)
+    ? { kind: 'functionalKO', headers, rows, koKey: FEATURE_KEY }
+    : { kind: 'taxaCounts', headers, rows, taxonKey: FEATURE_KEY }];
+  if (taxonomy) {
+    results.push({
+      kind: 'taxonomy', headers: [FEATURE_KEY, 'Taxon'],
+      rows: obsIds.map((id, i) => ({ [FEATURE_KEY]: id, Taxon: taxonomy[i] })).filter((r) => r.Taxon),
+    });
+  }
+  return results;
+}
+
+/** Lee un BIOM y añade lo que salga a `results` y `warnings`. */
+async function addBiom(buffer, name, results, warnings) {
+  const table = await readBiom(buffer);
+  if (table.error) {
+    const params = Object.fromEntries(Object.entries(table.params).map(([k, v]) => [k, typeof v === 'number' ? v.toLocaleString(getLang()) : v]));
+    warnings.push(t(table.error, { name, reduce: t('ingest.biomReduce'), ...params }));
+    return;
+  }
+  results.push(...biomResults(table));
+  if (table.taxonomyLost) warnings.push(t('ingest.biomTaxonomyLost', { name }));
+}
+
 /**
  * Procesa un File del navegador (drag&drop o <input type=file>).
  * Devuelve { results: [...], warnings: [...] } — un mismo archivo .qza/.qzv
@@ -461,17 +499,20 @@ export async function ingestFile(file) {
       warnings.push(t('ingest.emptyArtifact', { name }));
       return { results, warnings };
     }
-    const hasBiomOnly = dataEntries.some((e) => /\.biom$/i.test(e.name))
-      && !dataEntries.some((e) => /\.(tsv|csv)$/i.test(e.name));
-    if (hasBiomOnly) {
-      warnings.push(t('ingest.biom', { name }));
-    }
     // los nombres internos genéricos (distance-matrix.tsv, alpha-diversity.tsv…)
     // no dicen qué métrica es — para esos usamos el nombre del .qza de fuera
     // (bray_curtis.qza → "bray_curtis").
     const GENERIC_INNER = /^(distance-matrix|alpha-diversity|ordination|data|feature-table|taxonomy|metadata)\.[a-z0-9]+$/i;
     const outerBase = name.replace(/\.[^.]+$/, '');
     for (const entry of dataEntries) {
+      if (/\.biom$/i.test(entry.name)) {
+        try {
+          await addBiom((await readZipEntry(buffer, entry)).buffer, name, results, warnings);
+        } catch (e) {
+          warnings.push('"' + entry.name + '": ' + e.message);
+        }
+        continue;
+      }
       if (!/\.(tsv|csv|txt)$/i.test(entry.name)) continue;
       let text;
       try {
@@ -500,6 +541,17 @@ export async function ingestFile(file) {
       }
     }
     return { results, warnings, provenance };
+  }
+
+  if (lower.endsWith('.biom')) {
+    const max = ZIP_LIMITS.MAX_ZIP_ENTRY_UNCOMPRESSED;
+    if (file.size > max) {
+      const mb = (n) => Math.round(n / 1024 / 1024);
+      warnings.push(t('ingest.biomFileTooBig', { name, size: mb(file.size), max: mb(max), reduce: t('ingest.biomReduce') }));
+      return { results, warnings };
+    }
+    await addBiom(await file.arrayBuffer(), name, results, warnings);
+    return { results, warnings };
   }
 
   // --- .gz suelto (gzip plano, NO un zip): los TSV de PICRUSt2 vienen así ---

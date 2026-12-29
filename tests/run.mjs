@@ -72,6 +72,8 @@ const SUITE = [
   { name: 'inference', file: 'inference.mjs', kind: 'estático' },
   { name: 'phenotypes', file: 'phenotypes.mjs', kind: 'estático' },
   { name: 'ingest', file: 'ingest.mjs', kind: 'estático' },
+  { name: 'biom', file: 'biom.mjs', kind: 'estático' },
+  { name: 'biom-ui', file: 'biom-ui.mjs', kind: 'navegador' },
   { name: 'zipbomb', file: 'zipbomb.mjs', kind: 'estático' },
   { name: 'untrusted-export', file: 'untrusted-export.mjs', kind: 'estático' },
   { name: 'hostile-session', file: 'hostile-session.mjs', kind: 'navegador' },

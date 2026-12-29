@@ -156,12 +156,13 @@ console.log('\n--- 2. ingestFile(): .qza/.qzv end-to-end, tal como los sube el u
 }
 
 {
-  // feature-table.qza con SOLO un .biom (binario): debe avisar con el comando
-  // biom convert exacto, sin resultados, sin reventar.
+  // feature-table.qza con un .biom que no se puede leer: debe avisar con el
+  // comando biom convert exacto, sin resultados, sin reventar (los que sí se
+  // leen están en tests/biom.mjs).
   const file = qzaFile('feature-table.qza', [{ name: 'feature-table.biom', data: new Uint8Array([0x89, 0x48, 0x44, 0x46, 1, 2, 3]) }]);
   const { results, warnings } = await ingestFile(file);
-  check('feature-table.qza (solo BIOM): 0 resultados', results.length === 0);
-  check('feature-table.qza (solo BIOM): avisa con "biom convert" y el formato --to-tsv',
+  check('feature-table.qza (BIOM dañado): 0 resultados', results.length === 0);
+  check('feature-table.qza (BIOM dañado): avisa con "biom convert" y el formato --to-tsv',
     warnings.some((w) => w.includes('biom convert') && w.includes('--to-tsv')), JSON.stringify(warnings));
 }
 
