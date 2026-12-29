@@ -6,11 +6,14 @@
 // MISMA heurística copiada a mano: igualdad exacta y, si no, el primer ID del
 // que uno sea prefijo del otro. Aquí está una sola vez.
 
+const isPrefix = (a, b) => b.startsWith(a) && !(/\d$/.test(a) && /^\d/.test(b.slice(a.length)));
+
 /**
  * Devuelve el candidato que "casa" con `sid`, tolerando sufijos en cualquiera
  * de los dos lados. Primero prueba la igualdad exacta; si no, el primer
  * candidato (en orden de iteración) del que `sid` sea prefijo, o que sea
- * prefijo de `sid`.
+ * prefijo de `sid`. El corte no puede caer en medio de un número: "S1" no
+ * casa con "S10", que es otra muestra.
  *
  * @param {Iterable<string>} candidates  ids conocidos (array, claves de Map, …)
  * @param {string} sid                   id a resolver
@@ -21,7 +24,7 @@ export function matchSampleId(candidates, sid) {
   if (list.indexOf(sid) !== -1) return sid;
   for (let i = 0; i < list.length; i++) {
     const k = list[i];
-    if (sid.startsWith(k) || k.startsWith(sid)) return k;
+    if (isPrefix(k, sid) || isPrefix(sid, k)) return k;
   }
   return null;
 }

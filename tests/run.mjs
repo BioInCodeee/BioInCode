@@ -121,6 +121,8 @@ const SUITE = [
   { name: 'stats/permdisp', file: 'stats/permdisp.mjs', kind: 'R' },
   { name: 'stats/fisherlsd', file: 'stats/fisherlsd.mjs', kind: 'R' },
   { name: 'stats/lefselda', file: 'stats/lefselda.mjs', kind: 'R' },
+  { name: 'linda-data', file: 'linda-data.mjs', kind: 'estático' },
+  { name: 'stats/linda', file: 'stats/linda.mjs', kind: 'estático' },
   { name: 'stats/ancombc', file: 'stats/ancombc.mjs', kind: 'R' },
   { name: 'stats/neighborjoining', file: 'stats/neighborjoining.mjs', kind: 'R' },
   { name: 'stats/phylobootstrap', file: 'stats/phylobootstrap.mjs', kind: 'estático' },
