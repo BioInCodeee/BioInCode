@@ -44,6 +44,7 @@ check('coordenadas de los dos primeros ejes (sin signo)', maxDiff(p.coords.map((
 const sumPos = R.eig.reduce((a, b) => a + b, 0);
 check('porcentaje sobre la suma de positivos, como scikit-bio', Math.abs(p.proportionExplained[0] - (100 * R.eig[0]) / sumPos) < 1e-9, p.proportionExplained[0].toFixed(2) + ' %');
 check('menos de 3 ejes: se completa con ceros', (() => { const q = pcoa([[0, 1, 1], [1, 0, 0], [1, 0, 0]]); return q.coords[0].length === 3 && q.proportionExplained[1] === 0; })());
+check('una distancia que falta: sin PCoA, no se cuenta como 0', [NaN, null, undefined].every((x) => pcoa([[0, 1, x], [1, 0, 0.5], [x, 0.5, 0]]) === null));
 check('distancias todas 0: sin PCoA', pcoa([[0, 0, 0], [0, 0, 0], [0, 0, 0]]) === null);
 
 console.log('Rarefacción');

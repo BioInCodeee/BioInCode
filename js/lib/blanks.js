@@ -18,6 +18,10 @@ export function metaLookup(meta, samples) {
 
 // «negativo» en una columna que también dice «positivo» es un resultado clínico, no un blanco
 const POSITIVE_RE = /^(pos|positive|positivo|\+)$/i;
+// «PCR neg» y «PCR pos», «Gram negativo» y «Gram positivo»: si todo es una cosa o la otra, tampoco
+const POSITIVE_WORD = /(^|[^\p{L}])(pos|positive|positivo)(?=$|[^\p{L}])/iu;
+const isResult = (vals) => vals.some((v) => POSITIVE_RE.test(v)) ||
+  (vals.some((v) => POSITIVE_WORD.test(v)) && vals.every((v) => POSITIVE_WORD.test(v) || BLANK_RE.test(v)));
 
 /** Columna de metadatos con valores de blanco y esos valores; si no hay, los nombres de muestra. */
 export function guessControls(meta, samples) {
@@ -27,10 +31,10 @@ export function guessControls(meta, samples) {
     for (const col of cols) {
       const vals = [...new Set(samples.map((s) => { const r = rowOf(s); return r ? cell(r, col) : ''; }).filter(Boolean))];
       const hits = vals.filter((v) => BLANK_RE.test(v));
-      if (hits.length && hits.length < vals.length && !vals.some((v) => POSITIVE_RE.test(v))) return { mode: 'column', col, values: new Set(hits), names: new Set() };
+      if (hits.length && hits.length < vals.length && !isResult(vals)) return { mode: 'column', col, values: new Set(hits), names: new Set() };
     }
   }
-  const names = new Set(samples.filter((s) => BLANK_RE.test(s)));
+  const names = new Set(isResult(samples) ? [] : samples.filter((s) => BLANK_RE.test(s)));
   return { mode: names.size || !meta ? 'manual' : 'column', col: null, values: new Set(), names };
 }
 

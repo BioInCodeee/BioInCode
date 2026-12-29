@@ -60,7 +60,7 @@ export function betaSourcePanel(cur, onChange) {
   if (!ait) field('norm', t('beta.normLabel'), select([['rarefy', t('beta.normRarefy')], ['prop', t('beta.normProp')]], betaOpt.norm, (v) => { betaOpt.norm = v; }));
   if (rare) {
     const i = document.createElement('input');
-    Object.assign(i, { type: 'number', min: 1, step: 1, value: inp.depth, max: Math.max(...inp.totals) });
+    Object.assign(i, { type: 'number', min: 1, step: 1, value: inp.depth, max: inp.maxDepth });
     i.addEventListener('change', () => { const v = Math.floor(Number(i.value)); betaOpt.depth = v >= 1 && v !== inp.defaultDepth ? v : null; onChange(); });
     field('depth', t('beta.depthLabel'), i, t('beta.depthHelp', { n: inp.defaultDepth }));
   }

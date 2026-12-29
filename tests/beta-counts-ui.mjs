@@ -58,6 +58,10 @@ try {
   check('las distancias son las de la biblioteca y no se guardan en el estado', eq);
   check('Métodos cuenta la rarefacción', /Bray-Curtis/.test(await methods()) && /rarefaccionar cada muestra a \d+ lecturas \(semilla 42; 20 de 20 muestras\)/.test(await methods()), (await methods()).slice(0, 80));
 
+  const stale = await c.ev(`(async () => { const { betaOpt, betaInput } = await import('/js/lib/betaSource.js'); const m = await import('/js/lib/methodsText.js'); betaOpt.norm = 'prop'; const s = JSON.stringify(m.methodsText(['beta'])); betaOpt.norm = 'rarefy'; betaOpt.depth = 1e9; const i = betaInput(); betaOpt.depth = null; return [/rarefaccionar/.test(s), i.depth === Math.max(...i.totals.filter((_, j) => !i.excluded[j]))]; })()`);
+  check('Métodos no cita un cálculo hecho con otras opciones', stale[0] === false);
+  check('la profundidad máxima sale de las muestras que entran', stale[1] === true);
+
   await set('depth', '3000'); await sleep(700);
   check('a 3.000 lecturas sale la muestra pobre y se nombra', /Fuera por tener menos de 3000 lecturas: M8\./.test(await panel()) && /Entran 19 de 20/.test(await panel()));
   await set('depth', '999999'); await sleep(700);

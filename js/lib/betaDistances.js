@@ -108,13 +108,16 @@ export function aitchison(cols, pseudo = PSEUDO) {
   });
 }
 
+/** ¿Están todas las distancias? Con huecos no hay PCoA: contarlos como 0 juntaría muestras que nadie comparó. */
+export const isComplete = (D) => D.every((r, i) => D.every((_, j) => i === j || (r[j] != null && Number.isFinite(r[j]))));
+
 /**
  * PCoA con el criterio de scikit-bio (el de QIIME2): los autovalores negativos
  * cuentan como 0 y el porcentaje va sobre la suma de los positivos.
  * @returns {{coords:number[][], proportionExplained:number[], eigvals:number[]}|null}
  */
 export function pcoa(D, nAxes = 10) {
-  if (!D || D.length < 3) return null;
+  if (!D || D.length < 3 || !isComplete(D)) return null;
   const { pos, eigPos } = pcoaAxes(D);
   const order = eigPos.map((_, k) => k).sort((a, b) => eigPos[b] - eigPos[a]);
   const total = eigPos.reduce((s, v) => s + v, 0);

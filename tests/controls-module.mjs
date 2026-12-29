@@ -52,6 +52,8 @@ try {
   check('el tratamiento «control» no se toma por blanco', guess.col === null && guess.vals.length === 0 && guess.names.length === 0, JSON.stringify(guess));
   const clinic = await c.ev(`(async () => { const m = await import('/js/modules/controls.js'); const meta = { sampleIdKey: 'id', headers: ['id', 'cultivo'], rows: ['negativo', 'positivo', 'negativo'].map((v, i) => ({ id: 'S' + i, cultivo: v })) }; return m.guessControls(meta, ['S0', 'S1', 'S2']).values.size; })()`);
   check('«negativo» frente a «positivo» no se toma por blanco', clinic === 0);
+  const words = await c.ev(`(async () => { const m = await import('/js/lib/blanks.js'); const n = (vals) => { const meta = { sampleIdKey: 'id', headers: ['id', 'x'], rows: vals.map((v, i) => ({ id: 'S' + i, x: v })) }; return m.blankMask(meta, vals.map((_, i) => 'S' + i)).filter(Boolean).length; }; return [n(['PCR neg', 'PCR pos', 'PCR neg']), n(['Gram negativo', 'Gram positivo', 'Gram negativo']), n(['control negativo', 'control positivo', 'suelo']), m.blankMask(null, ['paciente_neg', 'paciente2_pos', 'paciente3_neg']).filter(Boolean).length, m.blankMask(null, ['neg_1', 'suelo_1', 'suelo_2']).filter(Boolean).length]; })()`);
+  check('resultados «neg» y «pos» no son blancos; un control negativo entre muestras, sí', words.join() === '0,0,1,0,1', words.join());
   const names = await c.ev(`(async () => { const m = await import('/js/modules/controls.js'); return ['Blanco1', 'blank_2', 'NTC-3', 'PCR_control_1', 'Neg1', 'no template 2', 'Control', 'Control_3', 'negro1', 'Blankenship'].map((s) => m.BLANK_RE.test(s)); })()`);
   check('nombres de blanco reconocidos y «Control» rechazado', names.join() === 'true,true,true,true,true,true,false,false,false,false', names.join());
 

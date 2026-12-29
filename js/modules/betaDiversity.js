@@ -4,7 +4,7 @@ import { upgma, leafOrder, formatP, confidenceEllipsePoints } from '../lib/stats
 import { permdisp } from '../lib/permdisp.js';
 import { upgmaOrderAsync, permanovaModelAsync, betaFromCountsMaybeAsync, pcoaMaybeAsync } from '../lib/heavyStats.js';
 import { betaOpt, usingCounts, hasBetaCounts, betaInput, cachedBeta, rememberBeta } from '../lib/betaSource.js';
-import { BETA_SEED, PSEUDO, MIN_PREV } from '../lib/betaDistances.js';
+import { BETA_SEED, PSEUDO, MIN_PREV, isComplete } from '../lib/betaDistances.js';
 import { betaSourcePanel } from './betaSourcePanel.js';
 import { columnKind } from '../lib/lindaData.js';
 import { setPermanovaUsed } from '../lib/permanovaUsed.js';
@@ -148,7 +148,7 @@ export function render(container) {
     // hay matriz pero no coordenadas: la PCoA sale de la matriz elegida
     const m = beta.metrics[metric] ? metric : Object.keys(beta.metrics)[0];
     const { matrix, sampleIds } = beta.metrics[m];
-    if (matrix.length < 3) return { beta, ord: null };
+    if (matrix.length < 3 || !isComplete(matrix)) return { beta, ord: null };
     if (!pcoaOfMatrix.has(matrix)) {
       if (view !== 'pcoa') return { beta, ord: null, ordLater: true };
       const out = pcoaMaybeAsync(matrix);

@@ -59,9 +59,10 @@ export function betaInput() {
   const excluded = betaOpt.blanks ? table.samples.map(() => false) : blank;
   const totals = sampleTotals(table.Y, table.samples.length);
   const min = defaultDepth(totals, excluded);
-  const depth = Math.max(1, Math.min(betaOpt.depth || min, Math.max(...totals)));
+  const maxDepth = Math.max(1, ...totals.filter((_, j) => !excluded[j])); // un blanco con más lecturas no cuenta
+  const depth = Math.max(1, Math.min(betaOpt.depth || min, maxDepth));
   return {
-    table, excluded, totals, depth, defaultDepth: min, options: depthOptions(totals, excluded),
+    table, excluded, totals, depth, maxDepth, defaultDepth: min, options: depthOptions(totals, excluded),
     blankNames: table.samples.filter((_, j) => blank[j]), hasGenus: tables.some((x) => x.level === '6'),
     key: [betaOpt.metric, betaOpt.metric === 'Aitchison' ? '' : betaOpt.norm, betaOpt.metric !== 'Aitchison' && betaOpt.norm === 'rarefy' ? depth : '', table.id, excluded.map(Number).join('')].join('|'),
   };
@@ -74,7 +75,7 @@ const same = (src) => src[0] === state.taxaCounts && src[1] === state.taxonomy;
 export const cachedBeta = (key) => (last && last.key === key && same(last.src) ? last.res : null);
 export function rememberBeta(key, res, info) { last = { src: [state.taxaCounts, state.taxonomy], key, res, info }; }
 
-/** Lo que se calculó por última vez con los datos actuales, para «Métodos». */
+/** Lo que se calculó por última vez, para «Métodos»; nada si los datos, los blancos o las opciones ya son otros. */
 export function betaUsed() {
-  return last && last.res.dist.ok && same(last.src) && usingCounts() ? last.info : null;
+  return last && last.res.dist.ok && same(last.src) && usingCounts() && last.key === betaInput().key ? last.info : null;
 }
