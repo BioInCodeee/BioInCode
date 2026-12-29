@@ -2,10 +2,9 @@
 
 > **Estado: resuelto.** Los 18 conflictos de abajo se revisaron uno por uno
 > a mano, con criterio biológico/microbiológico real (sesión cowork, 15 sep
-> 2026; aplicado en el repo el 16 sep 2026 — ver
-> `bioincode-prompt-resolver-conflictos-md2.md` para el razonamiento completo
-> de cada decisión y el bloque de comentario en la cabecera de
-> `js/lib/phenotypes.js` para el resumen). La columna **Decisión final**
+> 2026; aplicado en el repo el 16 sep 2026; el
+> razonamiento de cada decisión está en la cabecera de
+> `js/lib/phenotypes.js`). La columna **Decisión final**
 > añadida abajo es el valor que quedó fijado en `DEFAULT_PHENOTYPES`, ya sea
 > aceptando la sugerencia de MD2 o manteniendo la curación manual anterior.
 > `scripts/build-phenotypes-md2.mjs` fija estos 18 como `MANUAL_OVERRIDES`:

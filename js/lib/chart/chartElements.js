@@ -293,8 +293,8 @@ export function createElements(ctx) {
     rTog.appendChild(togWrap);
     rows.appendChild(rTog);
 
-    // posiciones predefinidas de leyenda (Paso 4 G6 de bioincode-prompt-
-    // editor-fase-4-ejes-rejilla-leyenda-lienzo.md) — reutiliza el MISMO
+    // posiciones predefinidas de leyenda
+    // — reutiliza el MISMO
     // mecanismo de arrastre (s.dx/s.dy) en vez de recalcular el layout: el
     // módulo aporta unos pocos desplazamientos ya sensatos relativos a la
     // posición natural en la que él mismo dibuja la leyenda.

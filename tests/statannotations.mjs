@@ -1,7 +1,6 @@
 // statAnnotations.js: drawSignificanceBrackets — apilado de corchetes por
-// pares (Paso 1 de bioincode-prompt-editor-fase-1-anotaciones-estadisticas.md,
-// refactor puro verificado abajo) + integración real en groupBoxplot.js
-// (Paso 2: Mann-Whitney con 2 grupos / Dunn+ajuste con ≥3, leyendo las
+// pares (refactor puro verificado abajo) + integración real en groupBoxplot.js
+// (Mann-Whitney con 2 grupos / Dunn+ajuste con ≥3, leyendo las
 // opciones persistidas del Paso 3 vía getStatsOptions).
 
 import { drawSignificanceBrackets } from '../js/lib/statAnnotations.js';

@@ -97,8 +97,8 @@ export { sanitizeFilename, inlineComputedStyles, serializeSvg, exportSvg, export
  *        repintar con el nuevo valor (mismo patrón que `onReset`/`onChange`,
  *        pero con el dato: no hay forma de inferirlo solo del DOM).
  * @param {object} [cfg.statsControls]  { hasMultiGroup } — activa la sección
- *        "Significación estadística" (Paso 3 de bioincode-prompt-editor-
- *        fase-1-anotaciones-estadisticas.md): modo asteriscos/p-exacto,
+ *        "Significación estadística":
+ *        modo asteriscos/p-exacto,
  *        estilo Prism, umbral, método de ajuste (solo con hasMultiGroup,
  *        ≥3 grupos — con 2 no hay comparaciones múltiples que ajustar).
  * @param {Function} [cfg.onStatsChange]  se llama tras persistir un cambio
@@ -112,8 +112,8 @@ export { sanitizeFilename, inlineComputedStyles, serializeSvg, exportSvg, export
  *        defaultShowValue? (Paso 4: si el módulo ya dibuja el valor en cada
  *        celda sin necesidad de tocar nada — correlograma/diferencial lo
  *        dejan implícito true; beta lo pone a false) } — activa
- *        la sección "Escala de color" (Paso 3 de bioincode-prompt-editor-
- *        fase-3-heatmaps-escalas-continuas.md), para los 3 heatmaps con
+ *        la sección "Escala de color",
+ *        para los 3 heatmaps con
  *        degradado continuo (beta/correlograma/diferencial). El módulo debe
  *        leer `getColorScaleOptions(key)` ANTES de construir su
  *        `makeColorScale()` (js/lib/colorScale.js) — mismo patrón que
@@ -126,8 +126,8 @@ export { sanitizeFilename, inlineComputedStyles, serializeSvg, exportSvg, export
  *        a crear la instancia entera: pasar `editorAnterior.isEditing()`
  *        aquí para no cerrar el panel en cada repintado disparado desde
  *        dentro del propio editor.
- * @param {object} [cfg.figureOptions]  Fase 4 (bioincode-prompt-editor-fase-
- *        4-ejes-rejilla-leyenda-lienzo.md), activa la sección "Estructura":
+ * @param {object} [cfg.figureOptions]  Fase 4,
+ *        activa la sección "Estructura":
  *        { axis: false|{domain:[min,max], log?:boolean}, categoryOrder:
  *        false|true, gridMinor: false|true, margins:
  *        false|{base:{top,right,bottom,left}} }. El módulo lee
@@ -174,7 +174,7 @@ export function attachChartEditor(cfg) {
   const geometrySliders = cfg.geometrySliders || []; // [{ id, label, min, max, step, value, unit?, isPercent? }]
   const statsControls = cfg.statsControls || null; // { hasMultiGroup } | null (sección desactivada)
   const colorScaleCfg = cfg.colorScale || null; // { type, domain, defaultPaletteId?, defaultMidpoint? } | null
-  // Fase 4 (bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md):
+  // Fase 4:
   // { axis: false|{domain:[min,max], log?:bool}, categoryOrder: false|true,
   //   gridMinor: false|true, margins: false|true } — cada clave activa (o
   //   no) su propia subsección; el módulo lee getFigureOptions(key) al

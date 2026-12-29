@@ -1,5 +1,5 @@
-// Editor de gráficos en #/sanger, pestaña Cromatograma (Fase 5.3 de
-// bioincode-prompt-editor-fase-5-especificos-por-tipo.md). El color por
+// Editor de gráficos en #/sanger, pestaña Cromatograma.
+// El color por
 // base (paletteSeries base-A/base-C/base-G/base-T) ya funcionaba de
 // fábrica -- lo que faltaba y se añade aquí:
 //   - elements: [] -> ahora trae un título ('Cromatograma').

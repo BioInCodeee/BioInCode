@@ -171,8 +171,8 @@ export function groupTaxaByAbundance(data, minAbundanceOrOpts = 1, topNParam = 1
   const otherTaxa = means.filter((m) => !topSet.has(m.header)).map((m) => m.header);
   const hasOther = otherTaxa.length > 0 || preAggOtherHeaders.length > 0;
 
-  // Orden de categorías (Paso 2/G4 de bioincode-prompt-editor-fase-4-ejes-
-  // rejilla-leyenda-lienzo.md) — SOLO cambia el orden de apilado/filas
+  // Orden de categorías
+  // — SOLO cambia el orden de apilado/filas
   // dentro de los ya elegidos como "top N por abundancia" (topSet arriba no
   // se toca): "original" mantiene el criterio de siempre (abundancia
   // descendente, ya es el orden natural de `means`). 'Otros' nunca entra
@@ -1453,8 +1453,7 @@ export function render(container) {
         label: (series.find((s) => s.colorVar === cv) || {}).label || t('barplots.paletteSlotN', { n: i + 1 }),
       })),
       paletteType: 'categorical',
-      // Paso 2/G4 (bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-
-      // lienzo.md) — orden de taxones. Solo en la vista vertical apilada
+      // Orden de taxones. Solo en la vista vertical apilada
       // (clave 'taxaBarplot'): groupTaxaByAbundance() ya lee esta MISMA
       // clave con independencia de la vista activa (ver arriba), así que
       // mostrar el control en 2-3 vistas a la vez guardaría en cubos

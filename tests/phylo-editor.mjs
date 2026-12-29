@@ -1,5 +1,5 @@
-// Editor de gráficos en #/arbol (Fase 5.2 de bioincode-prompt-editor-fase-5-
-// especificos-por-tipo.md). Cambios de producción en esta fase:
+// Editor de gráficos en #/arbol.
+// Cambios de producción en esta fase:
 //   - paletteSeries nuevo en el attachChartEditor de phylo.js: una serie
 //     'branch' (ramas sin clado, backbone) + una por cada categoría de
 //     matchedCategories -- antes solo la leyenda SVG llevaba

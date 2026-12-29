@@ -1,5 +1,5 @@
-// Panel "Escala de color" del editor de gráficos (Fase 3, Pasos 2-3 de
-// bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md), en Chrome
+// Panel "Escala de color" del editor de gráficos,
+// en Chrome
 // real, sobre los 2 heatmaps que comparten js/lib/colorScale.js:
 // betaDiversity.js (mapa de distancias) y correlogram.js (matriz de r, con
 // la diagonal gris fuera de la escala). (El heatmap de log2FC de

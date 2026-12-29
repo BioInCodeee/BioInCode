@@ -28,8 +28,8 @@ export function getPaletteOverrides(key) {
 }
 
 /** Las opciones estructurales (Fase 4: eje G4, rejilla menor G5, leyenda
- *  G6, lienzo G3 — bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-
- *  lienzo.md Paso 1) persistidas para `key` —
+ *  G6, lienzo G3)
+ *  persistidas para `key` —
  *  `{ axisMin?, axisMax?, axisLog?, tickFormat?, categoryOrder?, gridMinor?,
  *  legendSwatchSize?, marginExtra?: {top,right,bottom,left} }`. Función
  *  pura, sin DOM: el módulo la lee al principio del pintado (mismo punto
@@ -50,8 +50,8 @@ export function getFigureGeometry(key) {
 }
 
 /** Los valores del motor de variables CSS de rol (rejilla, eje, marcas,
- *  título de eje, fuente — ver Paso 2 de bioincode-prompt-editor-fase-0-
- *  fundamentos.md) persistidos para `key` — { varId: valor }. Función pura,
+ *  título de eje, fuente)
+ *  persistidos para `key` — { varId: valor }. Función pura,
  *  sin DOM: mismo patrón que getPaletteOverrides/getFigureGeometry, aunque
  *  hoy ningún módulo necesita leerla antes del primer pintado (los `--fig-*`
  *  se aplican vía `svg.style.setProperty`, no afectan al cálculo del layout). */
@@ -61,8 +61,8 @@ export function getFigureStyle(key) {
 
 /** Las opciones de anotación estadística (modo asteriscos/p-exacto, estilo
  *  Prism, umbral de significación, método de ajuste de p) persistidas para
- *  `key` — ver Paso 3 de bioincode-prompt-editor-fase-1-anotaciones-
- *  estadisticas.md. Función pura, sin DOM: el módulo la lee ANTES de
+ *  `key`.
+ *  Función pura, sin DOM: el módulo la lee ANTES de
  *  calcular los pares significativos (mannWhitneyU/dunnTest dependen de
  *  qué método de ajuste y umbral haya elegido el usuario), igual que
  *  getFigureGeometry/getPaletteOverrides. Valores ausentes = sin
@@ -73,8 +73,8 @@ export function getStatsOptions(key) {
 }
 
 /** Las opciones de escala de color continua (paleta, dominio, punto medio,
- *  pasos discretos, invertir) persistidas para `key` — Paso 3 de
- *  bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md. Función
+ *  pasos discretos, invertir) persistidas para `key`.
+ *  Función
  *  pura, sin DOM: los 3 consumidores (betaDiversity/correlogram/
  *  differentialAbundance heatmap) la leen ANTES de construir su
  *  `makeColorScale()` (js/lib/colorScale.js), mismo patrón que

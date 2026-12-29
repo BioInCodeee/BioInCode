@@ -1067,8 +1067,8 @@ export function render(container) {
       }
     }
 
-    // escala de color continua compartida (Paso 2-3 de bioincode-prompt-
-    // editor-fase-3-heatmaps-escalas-continuas.md) — sustituye al
+    // escala de color continua compartida
+    // — sustituye al
     // color-mix() por celda: resuelve directo a #rrggbb, interpolando en
     // OKLab (js/lib/colorScale.js), y expone min/max/paleta/nº de pasos/
     // invertir desde el panel "Escala de color" del editor.
@@ -1176,8 +1176,7 @@ export function render(container) {
     legG.setAttribute('transform', 'translate(' + marginL + ',' + (marginT + gridSize + 22) + ')');
     svg.appendChild(legG);
 
-    // Paso 5 de bioincode-prompt-editor-fase-3-heatmaps-escalas-continuas.md
-    // (rendimiento): con un dataset grande (100+ muestras → miles de
+    // Rendimiento: con un dataset grande (100+ muestras → miles de
     // celdas) un `paint()` completo también reconstruye el dendrograma, los
     // controles Y la tabla de distancias N×N (esta última es, medido, el
     // coste dominante — más que las <rect> del propio mapa de calor) — un

@@ -4,8 +4,7 @@
 // sin compresión con resolución embebida y PDF de una página (la figura
 // rasterizada al tamaño físico — no vectorial). Sin dependencias.
 //
-// Motivación — 2 bugs confirmados en el pipeline anterior de chartEditor.js
-// (ver Paso 3 de bioincode-prompt-editor-fase-0-fundamentos.md):
+// Motivación — 2 bugs confirmados en el pipeline anterior de chartEditor.js:
 //  1. Exportar en modo oscuro copiaba el `style` computado tal cual → texto
 //     claro sobre el fondo blanco forzado del export, ilegible. Aquí la
 //     figura se resuelve SIEMPRE en el esquema pedido (por defecto claro),

@@ -5,8 +5,8 @@
 // Parte del editor de figuras troceado desde js/lib/chartEditor.js (Fase 0b,
 // sin cambios de comportamiento). Reparto y patrón `ctx`: js/lib/chart/chartEditor.js.
 
-// ---- Presets (Fase 6, Paso 1 y 3 de bioincode-prompt-editor-fase-6-
-// presets-style-match-export-revista.md): un preset es "una foto del
+// ---- Presets:
+// un preset es "una foto del
 // store" -- el mismo objeto que ya se guarda en
 // localStorage['bioincode.chartStyle.'+key], más name/seriesOrder. Se
 // guardan en una clave APARTE, compartida entre TODAS las gráficas (no

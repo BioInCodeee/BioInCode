@@ -1,6 +1,6 @@
 // paletteCatalog.js — catálogo ampliado de paletas seleccionables en el
-// editor de gráficos (Fase 2, Paso 1 de bioincode-prompt-editor-fase-2-
-// paletas-relleno-series.md). NO sustituye la paleta por defecto de la app
+// editor de gráficos.
+// NO sustituye la paleta por defecto de la app
 // (esa sigue en js/lib/palettes.js, CATEGORICAL/SEQUENTIAL/DIVERGENT) — son
 // opciones ADICIONALES que el usuario puede elegir desde el desplegable de
 // "Paleta de la figura" en chartEditor.js.

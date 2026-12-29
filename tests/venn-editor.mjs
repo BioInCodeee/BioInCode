@@ -1,5 +1,5 @@
-// Editor de gráficos en #/venn (Fase 5.4 de bioincode-prompt-editor-fase-5-
-// especificos-por-tipo.md). Hallazgo de esta fase: a diferencia de las
+// Editor de gráficos en #/venn.
+// Hallazgo de esta fase: a diferencia de las
 // otras 5 sub-fases, aquí NO hubo que escribir código nuevo -- venn.js ya
 // llamaba a attachChartEditor con paletteSeries (data-ce-series-fill en
 // cada forma) -- el selector de forma círculos/rectángulo que tenía entonces se retiró;

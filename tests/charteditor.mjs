@@ -549,8 +549,7 @@ console.log('\n--- 3. Integración en el Diagrama Aluvial (js/modules/taxa.js y 
 
   // El aluvial migró del modal openChartEditor (botón "⚙ Ajustes" aparte) a
   // attachChartEditor + cfg.geometrySliders el 22 sep 2026 — ver nota de
-  // arquitectura al principio de js/lib/chartEditor.js y bioincode-prompt-
-  // editor-fase-0-fundamentos.md Paso 1. Unifica con el resto de ~28 vistas
+  // arquitectura al principio de js/lib/chartEditor.js. Unifica con el resto de ~28 vistas
   // (mismo botón "Personalizar" para todo) y de paso hace persistente la
   // geometría entre sesiones, cosa que el modal no hacía.
   const taxaBarplotContent = await import('node:fs').then((fs) =>

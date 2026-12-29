@@ -1,9 +1,7 @@
-// Editor de gráficos en el lollipop de #/inferencia (Fase 5.6 de
-// bioincode-prompt-editor-fase-5-especificos-por-tipo.md, bullet "grosor
-// de línea de palillo en AMBOS lollipop"). El de differentialAbundance.js
+// Editor de gráficos en el lollipop de #/inferencia (grosor
+// de línea de palillo en ambos lollipop). El de differentialAbundance.js
 // YA tenía data-ce-series-stroke + paletteSeries (confirmado por lectura
-// de código, sin cambios ahí); el de inference.js NO -- exactamente lo
-// que el prompt decía haber confirmado en su auditoría. Cambios:
+// de código, sin cambios ahí); el de inference.js NO. Cambios:
 //   - la línea de "palillo" (tallo desde 0, o el rango entre grupos)
 //     ahora lleva data-ce-series-stroke:'stick', con una serie 'stick'
 //     nueva en paletteSeries -- color y grosor editables vía el control

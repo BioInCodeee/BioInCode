@@ -1,6 +1,5 @@
 // Editor de gráficos — Fase 2 ("relleno de serie": paletas ampliadas,
-// opacidad, degradado, patrón, borde independiente), ver
-// bioincode-prompt-editor-fase-2-paletas-relleno-series.md. Verificación en
+// opacidad, degradado, patrón, borde independiente). Verificación en
 // Chrome real (no el mock DOM de tests/charteditor.mjs): necesita <svg>
 // real, getComputedStyle real y <defs>/<pattern>/<linearGradient> reales.
 //

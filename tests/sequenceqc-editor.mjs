@@ -1,5 +1,5 @@
-// Editor de gráficos en #/qc (Fase 5.1 de bioincode-prompt-editor-fase-5-
-// especificos-por-tipo.md): las 3 funciones de dibujo de sequenceQC.js
+// Editor de gráficos en #/qc:
+// las 3 funciones de dibujo de sequenceQC.js
 // (drawPerPosQuality/drawLines/drawBars) viven FUERA de render() — no
 // tienen paint() propio al que volver a llamar, así que dependen del
 // fallback interno de resetAll() en chartEditor.js. Cada tarjeta de

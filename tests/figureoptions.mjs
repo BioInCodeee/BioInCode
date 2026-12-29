@@ -1,5 +1,5 @@
-// getFigureOptions(key) + sección "Estructura" del editor (Fase 4 de
-// bioincode-prompt-editor-fase-4-ejes-rejilla-leyenda-lienzo.md): orden de
+// getFigureOptions(key) + sección "Estructura" del editor:
+// orden de
 // categorías (G4), rango de eje manual (G4), rejilla menor (G5), mostrar/
 // ocultar rejilla y leyenda (G5/G6, motor --fig-*), posiciones predefinidas
 // de leyenda (G6). Piloto: js/lib/groupBoxplot.js (drawGroupBoxplot/

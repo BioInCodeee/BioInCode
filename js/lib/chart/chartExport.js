@@ -276,8 +276,8 @@ export function exportPng(svgEl, filename = 'bioincode_figura', scale = 4) {
 export function createExport(ctx) {
   const { T, filename, svg, writeStoreDebounced } = ctx;
 
-  // ---- exportar SVG/PNG/TIFF vía js/lib/figureExport.js (Paso 3 de
-  // bioincode-prompt-editor-fase-0-fundamentos.md): siempre en esquema claro
+  // ---- exportar SVG/PNG/TIFF vía js/lib/figureExport.js:
+  // siempre en esquema claro
   // y sin var()/color() residual, con independencia del tema activo. SVG es
   // síncrono (solo serialización DOM); PNG/TIFF son async (decodifican la
   // figura en un <canvas> antes de poder leer sus bytes).

@@ -1,5 +1,5 @@
-// js/lib/colorScale.js (Fase 3, Paso 1 de bioincode-prompt-editor-fase-3-
-// heatmaps-escalas-continuas.md): valores conocidos de interpolación OKLab,
+// js/lib/colorScale.js:
+// valores conocidos de interpolación OKLab,
 // dominio simétrico/asimétrico, punto medio, discretización en bandas,
 // inversión, y el nuevo par oklabToHex/oklabToUnit de paletteValidator.js
 // que hace falta para poder volver de OKLab a un hex pintable.

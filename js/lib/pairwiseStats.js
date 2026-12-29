@@ -4,8 +4,7 @@
 // métodos de `p.adjust` de R. Funciones puras, sin dependencias — mismo
 // patrón de verificación que el resto de stats.js: node tests/stats/
 // pairwisestats.mjs compara contra fixtures ancladas a R (y contra R en vivo
-// si hay Rscript en la máquina). Ver Paso 5 de
-// bioincode-prompt-editor-fase-0-fundamentos.md.
+// si hay Rscript en la máquina).
 //
 // pAdjust('BH') delega en benjaminiHochberg() de stats.js en vez de
 // duplicarla — es la única superposición real con ese archivo.

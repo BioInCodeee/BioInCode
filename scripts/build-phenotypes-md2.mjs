@@ -329,9 +329,9 @@ const INDEPENDENT_TRAITS = [
 
 // Resoluciones manuales FIJADAS — 18 géneros donde MD2 contradecía la
 // curación manual en un grupo excluyente, revisados caso por caso con
-// criterio biológico (ver scripts/md2-conflicts-report.md y
-// bioincode-prompt-resolver-conflictos-md2.md para el razonamiento completo
-// de cada uno; aplicado en js/lib/phenotypes.js el 2026-09-16).
+// criterio biológico (ver scripts/md2-conflicts-report.md; el
+// razonamiento de cada uno está en la cabecera de js/lib/phenotypes.js,
+// donde se aplicaron el 2026-09-16).
 //
 // `md2At` es lo que opinaba el consenso de MD2 cuando se fijó esta decisión.
 // Mientras una regeneración futura vea que MD2 sigue opinando lo mismo, el

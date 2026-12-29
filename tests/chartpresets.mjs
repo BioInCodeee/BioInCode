@@ -1,5 +1,4 @@
-// Presets del editor de gráficos (Fase 6 Paso 1 de
-// bioincode-prompt-editor-fase-6-presets-style-match-export-revista.md):
+// Presets del editor de gráficos:
 // un preset es "una foto del store" -- guardarlo clona `store` +
 // `paletteSeries.map(s=>s.id)` (para poder remapear por posición al
 // aplicar sobre OTRO gráfico con un nº de series distinto); aplicarlo

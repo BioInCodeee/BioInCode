@@ -3,9 +3,8 @@
 // Claude outputs/assets/pairwise_fixtures.json → pFormatSpec, generado a
 // partir de la documentación oficial de Prism) + un 4º modo 'custom' con
 // umbrales propios — Prism ofrece justamente eso: 3 preajustes + personalizar.
-// Ver Paso 5 de bioincode-prompt-editor-fase-0-fundamentos.md.
 //
-// DECISIÓN EXPLÍCITA (pedida por el propio prompt, no dejarla implícita):
+// DECISIÓN EXPLÍCITA (no dejarla implícita):
 // el umbral de asteriscos usa `≤` por defecto, igual que la documentación de
 // GraphPad ("* P ≤ 0.05 …"); ggsignif/ggpubr en R usan `<` por defecto —
 // pásese `strict: true` para ese criterio en vez del de GraphPad.
