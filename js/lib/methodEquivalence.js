@@ -27,6 +27,7 @@ export const METHODS = Object.freeze({
   simpson: { level: 'A', tool: 'vegan::diversity' },
   pearson: { level: 'A', tool: 'stats::cor' },
   spearman: { level: 'A', tool: 'stats::cor' },
+  mclr: { level: 'A', tool: 'vegan::decostand("rclr")' },
   bh: { level: 'A', tool: 'stats::p.adjust("BH")' },
   'permanova-f': { level: 'A', tool: 'vegan::adonis2 (pseudo-F)' },
   'permdisp-f': { level: 'A', tool: 'vegan::betadisper (type = "centroid") → anova (F)' },

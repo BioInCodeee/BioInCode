@@ -400,27 +400,31 @@ export function constrainedScript(o) {
 // --------------------------------------------------------------------------
 
 /**
- * @param {{ methods:string[], sampleIds:string[], vars:{label:string, values:number[]}[], threshold:number, rMin?:number|null }} o
- *   methods[0] = el método elegido; methods[1] (opcional) = el de la mitad inferior en la matriz partida
+ * @param {{ methods:string[], sampleIds:string[], vars:{label:string, values:number[]}[], threshold:number,
+ *           network?:{rMin:number, minN:number, clrTaxa:number}|null }} o
+ *   methods[0] = el método elegido; methods[1] (opcional) = el de la mitad inferior en la matriz partida.
+ *   network: vista de red. El umbral es entonces el q máximo; minN, las muestras que necesita una pareja
+ *   para probarse; clrTaxa, con cuántos taxones se calculó la escala CLR (0 = no hay taxones elegidos).
  */
 export function correlogramScript(o) {
   const NAME = { pearson: 'Pearson', spearman: 'Spearman' };
   const methodIds = o.methods.slice();
   const names = o.methods.map((m) => NAME[m]);
+  const net = o.network || null;
   const header = rHeader({
     title: t('rs.corrTitle', { methods: names.join(' + ') }),
     what: t('rs.corrWhat', { n: o.vars.length }),
-    functions: [t('rs.fnCorTest')],
+    functions: [t('rs.fnCorTest'), ...(net ? [t('rs.fnCorAdjust')] : [])],
     methodIds,
     params: [
       [t('rs.pMethod'), names.length > 1 ? t('rs.pSplit', { upper: names[0], lower: names[1] }) : names[0]],
       [t('rs.pVariables'), o.vars.map((v) => v.label).join(', ')],
       [t('rs.pSamples'), t('rs.pSamplesPairwise', { n: o.sampleIds.length })],
-      ...(o.rMin != null
-        ? [[t('rs.pEdges'), t('rs.pEdgesRule', { r: o.rMin, p: o.threshold })]]
+      ...(net
+        ? [[t('rs.pEdges'), t('rs.pEdgesRule', { r: net.rMin, q: o.threshold, n: net.minN })]]
         : [[t('rs.pAlphaStars'), String(o.threshold)]]),
     ],
-    notes: o.methods.includes('spearman') ? [t('rs.spearmanNote')] : [],
+    notes: [...(o.methods.includes('spearman') ? [t('rs.spearmanNote')] : []), ...(net && net.clrTaxa ? [t('rs.clrNote', { n: net.clrTaxa })] : [])],
   });
   const parts = [header, rPackages([]), rSection(t('rs.secData'))];
   parts.push(rTable('datos', [
@@ -428,6 +432,18 @@ export function correlogramScript(o) {
     ...o.vars.map((v) => ({ name: v.label, values: v.values, type: 'num' })),
   ], { file: 'variables_correlograma.tsv', what: t('rs.dVariables') }));
   parts.push('variables <- datos[, -1, drop = FALSE]\nnivel_significancia <- ' + rNum(o.threshold));
+  if (net && net.clrTaxa) {
+    parts.push([
+      rComment(t('rs.clrRepeat')),
+      'clr_modificado <- function(abundancias) {',
+      '  x <- as.matrix(abundancias)',
+      '  logaritmos <- ifelse(x > 0, log(x), NA)',
+      '  clr <- logaritmos - rowMeans(logaritmos, na.rm = TRUE)',
+      '  clr[is.na(clr)] <- min(clr, na.rm = TRUE) - 1' + rTail(t('rs.clrZeros')),
+      '  clr',
+      '}',
+    ].join('\n'));
+  }
   parts.push(rSection(t('rs.secCorr')));
   parts.push([
     'correlacion_por_pares <- function(variables, metodo) {',
@@ -450,9 +466,15 @@ export function correlogramScript(o) {
     '',
     'resultados <- correlacion_por_pares(variables, ' + rStr(o.methods[0]) + ')',
     o.methods[1] ? 'resultados$r_' + o.methods[1] + ' <- correlacion_por_pares(variables, ' + rStr(o.methods[1]) + ')$r' : '',
-    'resultados$significativa <- !is.na(resultados$p) & resultados$p <= nivel_significancia',
-    o.rMin != null ? rComment(t('rs.networkEdges')) + '\nr_minimo <- ' + rNum(o.rMin) +
-      '\nresultados$arista_en_red <- resultados$significativa & abs(resultados$r) >= r_minimo' : '',
+    ...(net ? [
+      rComment(t('rs.networkEdges')),
+      'r_minimo <- ' + rNum(net.rMin),
+      'n_minimo <- ' + rNum(net.minN) + rTail(t('rs.networkMinN')),
+      'probada <- !is.na(resultados$p) & resultados$n >= n_minimo',
+      'resultados$q <- NA_real_',
+      'resultados$q[probada] <- p.adjust(resultados$p[probada], method = "BH")',
+      'resultados$arista_en_red <- probada & resultados$q <= nivel_significancia & abs(resultados$r) >= r_minimo',
+    ] : ['resultados$significativa <- !is.na(resultados$p) & resultados$p <= nivel_significancia']),
     rComment(t('rs.corrOrder')),
     'resultados <- resultados[order(-abs(resultados$r)), ]',
     'print(resultados, digits = 4, row.names = FALSE)',

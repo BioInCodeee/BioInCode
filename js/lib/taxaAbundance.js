@@ -15,6 +15,23 @@ const OTHER_RE = /^(others?|otros?|resto)$/i;
  */
 export function taxaRelativeAbundance() {
   // preferimos taxaBarplot (ya es por muestra); si no, taxaCounts (taxón × muestra)
+  return fromBarplot() || fromCounts();
+}
+
+/**
+ * La tabla más completa que haya para la red: si los conteos traen los mismos
+ * taxones que el barplot y alguno más (el barplot suele venir recortado a los más
+ * abundantes), se usan los conteos. Con nombres distintos (otro nivel, ASV) se
+ * queda el barplot. Mismo formato que taxaRelativeAbundance().
+ */
+export function fullestAbundance() {
+  const bar = fromBarplot(), counts = fromCounts();
+  if (!bar || !counts) return bar || counts;
+  const same = bar.ranked.every((taxon) => counts.bySample[taxon]);
+  return same && counts.ranked.length > bar.ranked.length ? counts : bar;
+}
+
+function fromBarplot() {
   if (state.taxaBarplot) {
     const levels = Object.keys(state.taxaBarplot.levels).sort((a, b) => Number(a) - Number(b) || String(a).localeCompare(b));
     const table = state.taxaBarplot.levels[levels[levels.length - 1]];
@@ -37,7 +54,10 @@ export function taxaRelativeAbundance() {
     });
     return { bySample, ranked: taxonCols.slice().sort((a, b) => meanAcc[b] - meanAcc[a]) };
   }
+  return null;
+}
 
+function fromCounts() {
   if (state.taxaCounts) {
     const tc = state.taxaCounts;
     const taxonKey = tc.taxonKey || tc.headers[0];

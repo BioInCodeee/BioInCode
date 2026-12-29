@@ -3,11 +3,14 @@
 // metadatos, abundancia relativa de los taxones más abundantes (mismo
 // criterio "top N" que el barplot) y métricas de diversidad alfa.
 //
-// Dos vistas sobre el MISMO cálculo (una sola pasada de pearson/spearman):
-//   · «Matriz»: mapa de calor divergente + tabla de todas las parejas.
+// Dos vistas:
+//   · «Matriz»: mapa de calor divergente + tabla de todas las parejas, con los
+//               taxones en % y el p de cada pareja sin corregir.
 //   · «Red»:    grafo de co-ocurrencia — nodos = variables, aristas = parejas
-//               que superan los umbrales |r| y p, disposición por fuerzas
-//               determinista (js/lib/forceLayout.js, semilla fija).
+//               que superan los umbrales |r| y q. Los taxones van en escala CLR
+//               y q es el p corregido entre todas las parejas
+//               (js/lib/cooccurrence.js); disposición por fuerzas determinista
+//               (js/lib/forceLayout.js, semilla fija).
 //
 // Entrada: state.metadata + state.taxaBarplot|state.taxaCounts +
 //          state.alphaDiversity (cualquier combinación; mínimo 2 variables).
@@ -18,7 +21,8 @@ import { t, getLang } from '../lib/i18n.js';
 import { pearson, spearman, formatP, upgma, leafOrder } from '../lib/stats.js';
 import { orderCategories } from '../lib/categoryOrder.js';
 import { matchSampleId } from '../lib/sampleMatch.js';
-import { taxaRelativeAbundance } from '../lib/taxaAbundance.js';
+import { taxaRelativeAbundance, fullestAbundance } from '../lib/taxaAbundance.js';
+import { modifiedClr, correctPairs, MIN_PAIR_N, FEW_TAXA } from '../lib/cooccurrence.js';
 import { attachChartEditor, getColorScaleOptions, getStatsOptions, getFigureOptions } from '../lib/chartEditor.js';
 import { formatPStyled } from '../lib/pFormat.js';
 import { makeColorScale } from '../lib/colorScale.js';
@@ -50,7 +54,8 @@ function resolve(vmap, sid) {
 }
 
 // --- recolectar variables numéricas de lo que haya en el estado ---
-function collectVariables(topN) {
+// Devuelve también cuántos taxones tenía la tabla de la que salen.
+function collectVariables(topN, view) {
   const vars = [];
 
   // 1. columnas numéricas de los metadatos
@@ -72,13 +77,15 @@ function collectVariables(topN) {
     });
   }
 
-  // 2. abundancia relativa de los taxones top-N (criterio del barplot)
-  const relByTaxon = taxaRelativeAbundance();
+  // 2. los taxones top-N (criterio del barplot): en % para la matriz y en
+  //    escala CLR, calculada con la tabla entera, para la red
+  const relByTaxon = view === 'network' ? fullestAbundance() : taxaRelativeAbundance();
   if (relByTaxon) {
+    const values = view === 'network' ? modifiedClr(relByTaxon.bySample) : relByTaxon.bySample;
     relByTaxon.ranked.slice(0, topN).forEach((taxon) => {
       vars.push({
         id: 'taxon:' + taxon, label: shortTaxon(taxon), group: 'taxon',
-        values: relByTaxon.bySample[taxon],
+        values: values[taxon],
       });
     });
   }
@@ -94,7 +101,7 @@ function collectVariables(topN) {
     });
   }
 
-  return vars;
+  return { vars, nTaxa: relByTaxon ? relByTaxon.ranked.length : 0 };
 }
 
 // Estrellas para las TABLAS (matriz y red) — siempre estrellas, sin badge
@@ -146,7 +153,7 @@ export function render(container) {
   let matrixLayout = 'rect';     // 'rect' | 'circular' — solo para el mapa de calor (reproyección polar de la misma matriz)
   let splitHalves = false;       // matriz partida: ▲ superior = método elegido, ▼ inferior = el otro (Fase 3, C2)
   let rThresh = 0.3;             // |r| mínimo para dibujar una arista (solo vista red)
-  let pThresh = 0.05;            // p máximo (solo vista red)
+  let qThresh = 0.05;            // q máximo (solo vista red)
   let netSort = { key: 'r', dir: 'desc' };
   let rScriptCfg = null;         // "Descargar script R" — mismo cálculo para las tres figuras (ver paint())
   let editor = null;
@@ -170,7 +177,7 @@ export function render(container) {
       '<p class="ql-page-sub">' + t('correlogram.subtitle') + '</p>';
     container.appendChild(header);
 
-    const available = collectVariables(topN);
+    const { vars: available, nTaxa } = collectVariables(topN, view);
 
     if (available.length < 2) {
       const card = document.createElement('div');
@@ -316,28 +323,28 @@ export function render(container) {
         '<div class="ql-inputrow">' +
         '<input type="range" aria-label="' + escapeHtml(t('correlogram.rThreshLabel')) + '" id="clRr" min="0" max="0.95" step="0.05" value="' + rThresh + '" />' +
         '<input type="number" id="clR" class="ql-num-small tabular" min="0" max="1" step="0.05" value="' + rThresh + '" /></div>' +
-        '<label for="clP" style="margin-top:10px;">' + t('correlogram.pThreshLabel') + '</label>' +
+        '<label for="clQ" style="margin-top:10px;">' + t('correlogram.qThreshLabel') + '</label>' +
         '<div class="ql-inputrow">' +
-        '<input type="range" aria-label="' + escapeHtml(t('correlogram.pThreshLabel')) + '" id="clPr" min="0.001" max="1" step="0.001" value="' + pThresh + '" />' +
-        '<input type="number" id="clP" class="ql-num-small tabular" min="0.0001" max="1" step="0.001" value="' + pThresh + '" /></div>' +
+        '<input type="range" aria-label="' + escapeHtml(t('correlogram.qThreshLabel')) + '" id="clQr" min="0.001" max="1" step="0.001" value="' + qThresh + '" />' +
+        '<input type="number" id="clQ" class="ql-num-small tabular" min="0.0001" max="1" step="0.001" value="' + qThresh + '" /></div>' +
         '<p class="ql-field-help">' + t('correlogram.netThreshHelp') + '</p>';
       controls.appendChild(thr);
       const rR = thr.querySelector('#clRr'), rN = thr.querySelector('#clR');
-      const pR = thr.querySelector('#clPr'), pN = thr.querySelector('#clP');
+      const qR = thr.querySelector('#clQr'), qN = thr.querySelector('#clQ');
       const applyR = (val) => {
         const nv = Math.max(0, Math.min(1, Number(val)));
         if (isFinite(nv) && nv !== rThresh) { rThresh = nv; paint(); }
       };
-      const applyP = (val) => {
+      const applyQ = (val) => {
         const nv = Math.max(0.0001, Math.min(1, Number(val)));
-        if (isFinite(nv) && nv !== pThresh) { pThresh = nv; paint(); }
+        if (isFinite(nv) && nv !== qThresh) { qThresh = nv; paint(); }
       };
       rR.addEventListener('input', () => { rN.value = rR.value; });
       rR.addEventListener('change', () => applyR(rR.value));
       rN.addEventListener('change', () => applyR(rN.value));
-      pR.addEventListener('input', () => { pN.value = pR.value; });
-      pR.addEventListener('change', () => applyP(pR.value));
-      pN.addEventListener('change', () => applyP(pN.value));
+      qR.addEventListener('input', () => { qN.value = qR.value; });
+      qR.addEventListener('change', () => applyQ(qR.value));
+      qN.addEventListener('change', () => applyQ(qN.value));
     }
 
     // top-N de taxones (solo si hay taxones disponibles)
@@ -364,7 +371,7 @@ export function render(container) {
     const vField = document.createElement('div');
     vField.className = 'ql-field';
     vField.innerHTML = '<label>' + t('correlogram.varsLabel') + ' (' + selected.size + ')</label>';
-    const groups = [['meta', t('correlogram.grpMeta')], ['taxon', t('correlogram.grpTaxa')], ['alpha', t('correlogram.grpAlpha')]];
+    const groups = [['meta', t('correlogram.grpMeta')], ['taxon', t(view === 'network' ? 'correlogram.grpTaxaClr' : 'correlogram.grpTaxa')], ['alpha', t('correlogram.grpAlpha')]];
     groups.forEach(([g, glabel]) => {
       const inGroup = available.filter((v) => v.group === g);
       if (inGroup.length === 0) return;
@@ -426,7 +433,7 @@ export function render(container) {
       return (typeof val === 'number' && isFinite(val)) ? val : NaN;
     }));
 
-    // ---- UNA sola pasada de correlación (idéntica a la que ya rellenaba la matriz) ----
+    // ---- UNA sola pasada de correlación ----
     const k = chosen.length;
     const results = Array.from({ length: k }, () => new Array(k).fill(null));
     // matriz partida (Fase 3, C2): el OTRO método se calcula en la misma
@@ -434,7 +441,9 @@ export function render(container) {
     const split = view === 'matrix' && splitHalves;
     const method2 = method === 'pearson' ? 'spearman' : 'pearson';
     const results2 = split ? Array.from({ length: k }, () => new Array(k).fill(null)) : null;
-    noteMethods('correlograma', split ? [method, method2] : [method]); // informe completo
+    const hasTaxa = chosen.some((v) => v.group === 'taxon');
+    noteMethods('correlograma', split ? [method, method2]
+      : view === 'network' ? [method, ...(hasTaxa ? ['mclr'] : []), 'bh'] : [method]); // informe completo
     let nMin = Infinity, nMax = 0;
     for (let i = 0; i < k; i++) {
       for (let j = i; j < k; j++) {
@@ -467,14 +476,14 @@ export function render(container) {
           methods: split ? [method, method2] : [method],
           sampleIds: universe,
           vars: chosen.map((v, i) => ({ label: v.label, values: aligned[i] })),
-          threshold: view === 'network' ? pThresh : (so.threshold != null ? so.threshold : 0.05),
-          rMin: view === 'network' ? rThresh : null,
+          threshold: view === 'network' ? qThresh : (so.threshold != null ? so.threshold : 0.05),
+          network: view === 'network' ? { rMin: rThresh, minN: MIN_PAIR_N, clrTaxa: hasTaxa ? nTaxa : 0 } : null,
         });
       },
       hasDataFiles: universe.length > R_EMBED_MAX_ROWS,
     };
 
-    const ctx = { svg, chartPanel, chartWrap, tooltip, tableCard, chosen, results, results2, method2, k, nLabel };
+    const ctx = { svg, chartPanel, chartWrap, tooltip, tableCard, chosen, results, results2, method2, k, nLabel, nTaxa: hasTaxa ? nTaxa : 0 };
     if (view === 'network') renderNetwork(ctx);
     else renderMatrix(ctx);
   }
@@ -1006,16 +1015,20 @@ export function render(container) {
   //  VISTA RED de co-ocurrencia — layout de fuerzas determinista
   // =====================================================================
   function renderNetwork(ctx) {
-    const { svg, chartPanel, chartWrap, tooltip, tableCard, chosen, results, k } = ctx;
+    const { svg, chartPanel, chartWrap, tooltip, tableCard, chosen, results, k, nTaxa } = ctx;
 
-    // aristas: parejas del triángulo superior que superan AMBOS umbrales
+    // q de cada pareja del triángulo superior (results[j][i] es el mismo objeto)
+    const pairs = results.flatMap((row, i) => row.slice(i + 1));
+    const tested = correctPairs(pairs);
+
+    // aristas: parejas que superan AMBOS umbrales
     const edges = [];
     for (let i = 0; i < k; i++) {
       for (let j = i + 1; j < k; j++) {
         const res = results[i][j];
-        if (isFinite(res.r) && Math.abs(res.r) >= rThresh && isFinite(res.p) && res.p <= pThresh) {
+        if (Math.abs(res.r) >= rThresh && res.q <= qThresh) {
           edges.push({
-            i, j, r: res.r, p: res.p, n: res.n,
+            i, j, r: res.r, p: res.p, q: res.q, n: res.n,
             source: chosen[i].id, target: chosen[j].id, weight: Math.abs(res.r),
           });
         }
@@ -1030,8 +1043,9 @@ export function render(container) {
     svg.style.maxWidth = '';
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    const pos = forceLayout(chosen.map((v) => v.id), edges, { width: W, height: H, seed: NET_SEED, iterations: 300 });
-    const P = chosen.map((v) => pos[v.id] || { x: W / 2, y: H / 2 });
+    const TOP = 34; // sitio para el título: sin él tapa la etiqueta del nodo de arriba
+    const pos = forceLayout(chosen.map((v) => v.id), edges, { width: W, height: H - TOP, seed: NET_SEED, iterations: 300 });
+    const P = chosen.map((v) => { const p = pos[v.id]; return p ? { x: p.x, y: p.y + TOP } : { x: W / 2, y: H / 2 }; });
     const edgeColor = (r) => (r >= 0 ? 'var(--corr-pos)' : 'var(--corr-neg)');
 
     // aristas primero (debajo de los nodos)
@@ -1072,7 +1086,10 @@ export function render(container) {
       const anchor = p.x > W * 0.66 ? 'end' : (p.x < W * 0.34 ? 'start' : 'middle');
       const dx = anchor === 'end' ? -(rad + 4) : anchor === 'start' ? (rad + 4) : 0;
       const dy = anchor === 'middle' ? -(rad + 5) : 3.5;
-      const lbl = svgEl('text', { x: p.x + dx, y: p.y + dy, 'text-anchor': anchor, class: 'ql-tick-label' });
+      const lbl = svgEl('text', {
+        x: p.x + dx, y: p.y + dy, 'text-anchor': anchor, class: 'ql-tick-label',
+        stroke: 'var(--surface)', 'stroke-width': 3, 'paint-order': 'stroke', 'stroke-linejoin': 'round', // halo sobre las aristas
+      });
       lbl.textContent = v.label.length > 22 ? v.label.slice(0, 21) + '…' : v.label;
       labelLayer.appendChild(lbl);
     });
@@ -1084,7 +1101,7 @@ export function render(container) {
           ln.setAttribute('stroke-opacity', '1');
           showTip(tooltip, chartWrap, svg, W, H, (P[e.i].x + P[e.j].x) / 2, (P[e.i].y + P[e.j].y) / 2,
             '<div class="ql-tt-name">' + escapeHtml(chosen[e.i].label) + ' × ' + escapeHtml(chosen[e.j].label) + '</div>' +
-            '<div class="ql-tt-row">r = ' + e.r.toFixed(3) + ' · p = ' + formatP(e.p) + ' · n = ' + e.n + '</div>');
+            '<div class="ql-tt-row">r = ' + e.r.toFixed(3) + ' · p = ' + formatP(e.p) + ' · q = ' + formatP(e.q) + ' · n = ' + e.n + '</div>');
         } else {
           const i = +el.dataset.ni;
           edgeEls.forEach(({ el: ln, e }) => { if (e.i === i || e.j === i) ln.setAttribute('stroke-opacity', '1'); });
@@ -1143,12 +1160,12 @@ export function render(container) {
       startEditing: wasEditing,
     });
 
-    chartPanel.insertAdjacentHTML('beforeend',
-      '<p class="ql-field-help" style="margin-top:6px;">' +
-      t('correlogram.netMeta', {
-        edges: edges.length, k,
-        r: rThresh.toFixed(2), p: formatP(pThresh),
-      }) + '</p>');
+    const small = pairs.length - tested;
+    const notes = [t('correlogram.netMeta', { edges: edges.length, k, r: rThresh, q: qThresh, m: tested })];
+    if (nTaxa) notes.push(t('correlogram.netClr', { n: nTaxa }));
+    if (nTaxa && nTaxa < FEW_TAXA) notes.push(t('correlogram.netFewTaxa', { n: nTaxa, min: FEW_TAXA }));
+    if (small) notes.push(t('correlogram.netFewSamples', { n: small, min: MIN_PAIR_N }));
+    chartPanel.insertAdjacentHTML('beforeend', notes.map((x) => '<p class="ql-field-help" style="margin-top:6px;">' + x + '</p>').join(''));
 
     // ---- tabla de conexiones (ordenable) ----
     const scrollDiv = document.createElement('div');
@@ -1157,7 +1174,7 @@ export function render(container) {
     tbl.className = 'ql-table';
     const cols = [
       ['a', t('correlogram.colPairA')], ['b', t('correlogram.colPairB')],
-      ['r', 'r'], ['p', 'p'], ['n', 'n'],
+      ['r', 'r'], ['p', 'p'], ['q', 'q'], ['n', 'n'],
     ];
     let thead = '<thead><tr>';
     cols.forEach(([key, lbl]) => {
@@ -1168,7 +1185,7 @@ export function render(container) {
     });
     tbl.innerHTML = thead + '</tr></thead>';
     const tb = document.createElement('tbody');
-    const rows = edges.map((e) => ({ a: chosen[e.i].label, b: chosen[e.j].label, r: e.r, p: e.p, n: e.n }));
+    const rows = edges.map((e) => ({ a: chosen[e.i].label, b: chosen[e.j].label, r: e.r, p: e.p, q: e.q, n: e.n }));
     const dir = netSort.dir === 'asc' ? 1 : -1;
     rows.sort((x, y) => {
       const xv = x[netSort.key], yv = y[netSort.key];
@@ -1176,7 +1193,7 @@ export function render(container) {
       return ((xv || 0) - (yv || 0)) * dir;
     });
     if (rows.length === 0) {
-      tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:20px;">' +
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:20px;">' +
         t('correlogram.netNoEdges') + '</td></tr>';
     } else {
       rows.forEach((row) => {
@@ -1184,8 +1201,9 @@ export function render(container) {
         tr.innerHTML =
           '<td>' + escapeHtml(row.a) + '</td>' +
           '<td>' + escapeHtml(row.b) + '</td>' +
-          '<td class="ql-num tabular">' + row.r.toFixed(3) + (stars(row.p) ? ' <span class="mono">' + stars(row.p) + '</span>' : '') + '</td>' +
+          '<td class="ql-num tabular">' + row.r.toFixed(3) + (stars(row.q) ? ' <span class="mono">' + stars(row.q) + '</span>' : '') + '</td>' +
           '<td class="ql-num tabular">' + formatP(row.p) + '</td>' +
+          '<td class="ql-num tabular">' + formatP(row.q) + '</td>' +
           '<td class="ql-num tabular">' + row.n + '</td>';
         tb.appendChild(tr);
       });
@@ -1197,8 +1215,8 @@ export function render(container) {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-sort');
         if (netSort.key === key) netSort = { key, dir: netSort.dir === 'asc' ? 'desc' : 'asc' };
-        // por defecto: nombres y p ascendente (más útil), r y n descendente
-        else netSort = { key, dir: (key === 'a' || key === 'b' || key === 'p') ? 'asc' : 'desc' };
+        // por defecto: nombres, p y q ascendente (más útil), r y n descendente
+        else netSort = { key, dir: ['a', 'b', 'p', 'q'].includes(key) ? 'asc' : 'desc' };
         paint();
       });
     });

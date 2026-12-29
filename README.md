@@ -76,8 +76,9 @@ En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano y LinDA se puede
 - **No procesa lecturas.** Empieza donde acaban QIIME 2 o DADA2.
 - **PERMANOVA es de un solo factor**, sin covariables ni permutaciones por
   bloque. En abundancia diferencial, LinDA sí admite covariables y bloques.
-- **La red de co-ocurrencia es exploratoria**: correlaciona abundancias relativas
-  y filtra por un valor p sin corregir, así que parte de sus conexiones puede ser falsa.
+- **La red de co-ocurrencia es exploratoria.** Usa la escala CLR y corrige el valor p
+  por el número de parejas, pero no separa el efecto de los grupos o del tiempo, y
+  con menos de 30 taxones corrige peor. La matriz va en porcentajes y sin corregir.
 - **No detecta contaminantes** a partir de los controles negativos.
 - **UniFrac** se dibuja si cargas la matriz de QIIME 2, pero no se calcula aquí.
 - Las tablas BIOM pueden tener hasta 10 millones de celdas (taxones × muestras).

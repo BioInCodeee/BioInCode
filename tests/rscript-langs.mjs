@@ -49,9 +49,9 @@ function variants() {
     const sampleIds = ids(20), taxa = ['A a', 'B', 'C', 'D', 'E', 'F'];
     out[`${method}${hellinger ? '-hellinger' : ''}-${nDropped}`] = constrainedScript({ method, hellinger, topN: 6, taxa, sampleIds, Y: sampleIds.map(() => taxa.map(() => 1 + 10 * rnd())), vars: [{ name: 'pH', type: 'num', values: sampleIds.map(() => 6 + rnd()) }, { name: 'stage 1', type: 'cat', values: sampleIds.map((_, i) => 'xyz'[i % 3]), levels: ['x', 'y', 'z'] }], varNames: ['pH', 'stage 1=y', 'stage 1=z'], nAxes: 2, nDropped });
   }
-  for (const [methods, rMin] of [[['pearson'], null], [['spearman'], 0.6], [['pearson', 'spearman'], null]]) {
+  for (const [methods, network] of [[['pearson'], null], [['spearman'], { rMin: 0.6, minN: 7, clrTaxa: 40 }], [['pearson', 'spearman'], null]]) {
     const sampleIds = ids(15);
-    out['corr-' + methods.join('+')] = correlogramScript({ methods, sampleIds, vars: ['pH', 'T (°C)', 'N'].map((label) => ({ label, values: sampleIds.map(() => rnd()) })), threshold: 0.05, rMin });
+    out['corr-' + methods.join('+')] = correlogramScript({ methods, sampleIds, vars: ['pH', 'T (°C)', 'N'].map((label) => ({ label, values: sampleIds.map(() => rnd()) })), threshold: 0.05, network });
   }
   for (const correction of ['p', 'jc']) for (const rooting of ['none', 'midpoint', 'reference']) for (const nni of [false, true]) {
     out[`tree-${correction}-${rooting}${nni ? '-nni' : ''}`] = phyloScript({ names: ['a', 'b', 'c', 'd'], aligned: ['ACGTACGTAC', 'ACGTACGTAA', 'ACGAACTTAA', 'TCGAACTTGA'], correction, nni, rooting, referenceLeaf: 'd', newickNJ: '(a:0.05,b:0.05,(c:0.1,d:0.2):0.1);' });

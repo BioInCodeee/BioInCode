@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { ensureServer } from './lib/server.mjs';
 import { connect } from './lib/cdp.mjs';
-import { findChrome, hasR, hasRPackage, skip } from './lib/env.mjs';
+import { APP_ROOT, findChrome, hasR, hasRPackage, skip } from './lib/env.mjs';
 import { sleep } from './lib/app.mjs';
 
 if (!findChrome()) skip('no se encontró Chrome/Chromium');
@@ -247,6 +247,25 @@ try {
       if (i == null || !close(r.r[i], rApp, 5e-4) || !pOk || r.n[i] !== +row[4]) bad.push(row.join(' '));
     });
     check(`r, p y n de las ${rows.length} parejas = tabla de la app`, rows.length === r.a.length && bad.length === 0, bad.slice(0, 3).join(' · '));
+  }
+
+  // red: q, aristas y la función CLR del script, sobre la tabla de conteos entera
+  console.log('\n· Red de co-ocurrencia (Spearman)');
+  await clickSeg('/^Red/'); await sleep(1500);
+  {
+    const script = await download('#app-view');
+    const rows = await c.ev(`[...document.querySelectorAll('#app-view .ql-table tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent.trim()))`);
+    const csv = join(APP_ROOT, 'datos-ejemplo/venn/genero_conteos_absolutos.csv');
+    const r = runR('red', script, {
+      a: 'resultados$variable_a', b: 'resultados$variable_b', q: 'resultados$q', arista: 'resultados$arista_en_red',
+      dif: `(function() { t0 <- read.csv("${csv}", row.names = 1, check.names = FALSE); cl <- clr_modificado(t(t0)); tx <- intersect(colnames(cl), names(variables)); c(length(tx), max(abs(cl[datos$muestra, tx] - as.matrix(variables[, tx])))) })()`,
+    });
+    const key = (a, b) => [a, b].sort().join('|');
+    const qR = new Map(r.a.map((a, i) => [key(a, r.b[i]), r.q[i]]));
+    const nEdges = arr(r.arista).filter(Boolean).length;
+    check(`las ${rows.length} aristas de la app son las que marca R, con el mismo q`, rows.length > 0 && rows.length === nEdges
+      && rows.every((x) => (x[4].startsWith('<') ? qR.get(key(x[0], x[1])) < 1e-4 : close(qR.get(key(x[0], x[1])), +x[4], 5e-5))), `R marca ${nEdges}`);
+    check('clr_modificado() sobre la tabla completa da los valores de los taxones del script', r.dif[0] >= 3 && r.dif[1] < 1e-9, JSON.stringify(r.dif));
   }
 
   // =============================================================== ÁRBOL ==

@@ -78,8 +78,9 @@ you can **download the R script** that repeats the analysis with the same data.
 - **It does not process reads.** It starts where QIIME 2 or DADA2 end.
 - **PERMANOVA is single-factor**, with no covariates and no permutations by
   block. For differential abundance, LinDA does accept covariates and blocks.
-- **The co-occurrence network is exploratory**: it correlates relative abundances
-  and filters by an uncorrected p-value, so some of its edges may be false.
+- **The co-occurrence network is exploratory.** It uses the CLR scale and corrects the
+  p-value for the number of pairs, but it does not separate the effect of groups or
+  time, and it corrects less well below 30 taxa. The matrix uses percentages, uncorrected.
 - **It does not detect contaminants** from negative controls.
 - **UniFrac** is drawn if you load the QIIME 2 matrix, but it is not computed here.
 - BIOM tables can have up to 10 million cells (taxa × samples).
