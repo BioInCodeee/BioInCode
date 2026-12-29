@@ -97,10 +97,12 @@ try {
   await sleep(1500);
   await c.ev(`localStorage.removeItem('bioincode.antagonismo')`);
   await c.goto();
-  await sleep(1500);
+  // en el CI la página puede tardar más de segundo y medio en pintarse
+  const intro = () => c.ev(`document.body.innerText.includes('fondo oscuro')`);
+  let ready = await intro();
+  for (let i = 0; i < 50 && !ready; i++) { await sleep(200); ready = await intro(); }
 
-  check('arranca pidiendo una foto y explicando cómo tomarla',
-    (await c.ev(`document.body.innerText`)).includes('fondo oscuro'));
+  check('arranca pidiendo una foto y explicando cómo tomarla', ready);
 
   check('la foto se carga', (await c.ev(makeImage(0))) === true);
   await sleep(1200);
