@@ -15,9 +15,10 @@
 
 import { benjaminiHochberg } from './stats.js';
 
-/** Con menos muestras en común, el p de Spearman no sirve: con 4 y ordenadas igual
- *  sale r = 1 y p = 0. En simulaciones sin ninguna relación, 20 variables daban 16
- *  aristas falsas con 4 muestras, 3 con 5, 0,6 con 6 y 0,2 con 7. */
+/** Con menos muestras en común no se prueba la pareja. En simulaciones sin ninguna
+ *  relación, con el p aproximado, 20 variables daban 16 aristas falsas con 4 muestras,
+ *  3 con 5, 0,6 con 6 y 0,2 con 7. El p de Spearman ya es exacto con 9 o menos
+ *  (stats.js), pero el de Pearson sigue suponiendo datos normales. */
 export const MIN_PAIR_N = 7;
 
 /** Por debajo de este número de taxones en la tabla, la media de cada muestra depende

@@ -513,14 +513,63 @@ export function confidenceEllipsePoints(xs, ys, confidence = 0.95, nPoints = 72)
   return { center: [mx, my], points, semiMajor: a, semiMinor: b, angle };
 }
 
+/** Hasta aquí el p de Spearman es exacto: 9! son 362.880 ordenaciones. */
+export const SPEARMAN_EXACT_N = 9;
+const spearmanNull = new Map();
+
+/**
+ * p exacto a dos colas de Spearman: proporción de las n! ordenaciones con una
+ * correlación igual o más lejos de 0 que la observada. Vale con empates, donde
+ * cor.test() de R se queda en la aproximación t. La distribución solo depende
+ * de los rangos ordenados de cada variable, así que se guarda por patrón.
+ */
+function spearmanExactP(rx, ry) {
+  const n = rx.length;
+  // rangos × 2: enteros aunque haya empates, y la comparación no pierde decimales
+  const a = rx.map((v) => 2 * v), b = ry.map((v) => 2 * v);
+  const mid = (n * (n + 1)) ** 2;                    // (Σa)(Σb)
+  const dist = (u, v) => { let s = 0; for (let i = 0; i < n; i++) s += u[i] * v[i]; return Math.abs(n * s - mid); };
+  const byValue = (p, q) => p - q;
+  const sa = a.slice().sort(byValue), sb = b.slice().sort(byValue);
+  const key = [sa.join(), sb.join()].sort().join('|');
+  let counts = spearmanNull.get(key);
+  if (!counts) {
+    counts = new Map();
+    const c = new Array(n).fill(0);
+    let s = 0, i = 1;
+    for (let k = 0; k < n; k++) s += sa[k] * sb[k];
+    const add = () => { const d = Math.abs(n * s - mid); counts.set(d, (counts.get(d) || 0) + 1); };
+    add();
+    while (i < n) {                                  // algoritmo de Heap: cada paso es un intercambio
+      if (c[i] < i) {
+        const j = i % 2 ? c[i] : 0;
+        s += (sa[i] - sa[j]) * (sb[j] - sb[i]);
+        const tmp = sb[i]; sb[i] = sb[j]; sb[j] = tmp;
+        add();
+        c[i]++; i = 1;
+      } else { c[i] = 0; i++; }
+    }
+    spearmanNull.set(key, counts);
+  }
+  const obs = dist(a, b);
+  let ge = 0, all = 0;
+  counts.forEach((k, d) => { all += k; if (d >= obs) ge += k; });
+  return ge / all;
+}
+
 /**
  * Correlación de Spearman (rho): Pearson sobre los rangos de cada variable.
- * Mismo p-valor aproximado que Pearson sobre los rangos.
+ * Con SPEARMAN_EXACT_N muestras o menos el p es exacto (la aproximación t da
+ * p = 0 con 5 muestras ordenadas igual, cuando lo exacto es 0,017); con más,
+ * el de Pearson sobre los rangos.
  */
 export function spearman(x, y) {
   const n = Math.min(x.length, y.length);
   if (n < 2) return { r: NaN, p: NaN, n };
-  return pearson(averageRanks(x.slice(0, n)), averageRanks(y.slice(0, n)));
+  const rx = averageRanks(x.slice(0, n)), ry = averageRanks(y.slice(0, n));
+  const res = pearson(rx, ry);
+  if (n >= 3 && n <= SPEARMAN_EXACT_N && isFinite(res.r)) res.p = spearmanExactP(rx, ry);
+  return res;
 }
 
 // ---------- Kruskal-Wallis ----------

@@ -9,6 +9,7 @@
 // tests (tests/rscript-export.mjs) los comparan con lo que muestra la app.
 
 import { t } from './i18n.js';
+import { SPEARMAN_EXACT_N } from './stats.js';
 import {
   rStr, rNum, rVec, rComment, rTail, rTable, rHeader, rPackages, rSection, assembleScript,
 } from './rScript.js';
@@ -445,6 +446,24 @@ export function correlogramScript(o) {
     ].join('\n'));
   }
   parts.push(rSection(t('rs.secCorr')));
+  // Con pocas muestras el p de Spearman es exacto, como en la app (spearman() de stats.js)
+  const exactP = o.methods.includes('spearman');
+  if (exactP) {
+    parts.push(rComment(t('rs.spearmanExact')) + '\n' + [
+      'ordenaciones <- function(n) {',
+      '  if (n == 1) return(matrix(1L))',
+      '  resto <- ordenaciones(n - 1)',
+      '  do.call(rbind, lapply(seq_len(n), function(i) cbind(i, resto + (resto >= i))))',
+      '}',
+      'p_spearman_exacto <- function(x, y) {',
+      '  rx <- rank(x); ry <- rank(y); n <- length(x)',
+      '  centro <- sum(rx) * sum(ry) / n',
+      '  sumas <- matrix(rx[ordenaciones(n)], ncol = n) %*% ry',
+      '  mean(abs(sumas - centro) >= abs(sum(rx * ry) - centro) - 1e-7)',
+      '}',
+      '',
+    ].join('\n'));
+  }
   parts.push([
     'correlacion_por_pares <- function(variables, metodo) {',
     '  pares <- combn(ncol(variables), 2)',
@@ -459,6 +478,9 @@ export function correlogramScript(o) {
     '      prueba <- suppressWarnings(cor.test(x[ok], y[ok], method = metodo, exact = FALSE))',
     '      res$r[i] <- unname(prueba$estimate)',
     '      res$p[i] <- prueba$p.value',
+    ...(exactP ? [
+      '      if (metodo == "spearman" && sum(ok) <= ' + SPEARMAN_EXACT_N + ' && !is.na(res$r[i])) res$p[i] <- p_spearman_exacto(x[ok], y[ok])',
+    ] : []),
     '    }',
     '  }',
     '  res',
