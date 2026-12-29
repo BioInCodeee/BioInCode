@@ -92,6 +92,12 @@ export async function connect({ dark = false, theme, url = 'http://127.0.0.1:893
   await rpc('Page.enable', {}, sessionId);
   await rpc('Runtime.enable', {}, sessionId);
   await rpc('Console.enable', {}, sessionId);
+  // QL_TEST_LATENCY=<ms>: red lenta a propósito, para reproducir aquí lo que falla en el CI
+  const latency = Number(process.env.QL_TEST_LATENCY);
+  if (latency) {
+    await rpc('Network.enable', {}, sessionId);
+    await rpc('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: -1, uploadThroughput: -1 }, sessionId);
+  }
   if (dark) await rpc('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId);
   if (theme) {
     await rpc('Page.addScriptToEvaluateOnNewDocument', {
@@ -112,7 +118,22 @@ export async function connect({ dark = false, theme, url = 'http://127.0.0.1:893
     }
   });
 
+  // Los tests esperan a tiempo fijo después de cambiar de página, y en el CI a veces no basta
+  // (29 dic 2026: dos fallos así). Antes de evaluar nada se espera a que el router haya cambiado el
+  // esqueleto de carga por el módulo. Si no llega, se sigue: el test dirá qué falta.
+  const LOADING = `(() => { const v = document.getElementById('app-view'); return document.readyState === 'loading' || (!!v && (!v.childElementCount || !!v.querySelector('.ql-skel'))); })()`;
+  let gaveUp = false; // una página que nunca monta no debe costar 15 s por cada ev()
+  const mounted = async () => {
+    for (let i = 0; i < 150 && !gaveUp; i++) {
+      const r = await rpc('Runtime.evaluate', { expression: LOADING, returnByValue: true }, sessionId).catch(() => null);
+      if (r && r.result.value === false) return;
+      await new Promise((s) => setTimeout(s, 100));
+    }
+    gaveUp = true;
+  };
+
   const ev = async (expr) => {
+    await mounted();
     const r = await rpc('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, sessionId);
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
@@ -137,6 +158,7 @@ export async function connect({ dark = false, theme, url = 'http://127.0.0.1:893
     // falle con un mensaje críptico (ver tests/server-smoke.mjs)
     goto: async (u) => {
       const target = u ?? url;
+      gaveUp = false;
       const r = await rpc('Page.navigate', { url: target }, sessionId);
       if (r && r.errorText) throw new Error(`SERVER_REACHABILITY_FROM_CHROME: Chrome cannot reach ${target} (${r.errorText})`);
       return r;
