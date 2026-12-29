@@ -11,6 +11,8 @@ import { drawVenn, drawUpset, popcount } from '../lib/setDiagram.js';
 import { loadRealCounts, loadExampleCounts, loadExampleCounts10Sets, mountExampleButtons } from '../lib/exampleData.js';
 import { attachChartEditor } from '../lib/chartEditor.js';
 import { escapeHtml } from '../lib/dom.js';
+import { hasCommunityLevels } from '../lib/community.js';
+import { renderCore, coreDefaults } from './coreView.js';
 
 function emptyState(container) {
   const card = document.createElement('div');
@@ -55,10 +57,15 @@ export function render(container) {
   let editor = null;
   let editor2 = null;     // editor del UpSet que acompaña al Venn
   let alsoUpset = true;   // mostrar también el UpSet junto al Venn (3-4 conjuntos)
+  let tab = 'sets';       // 'sets' | 'core'
+  const core = coreDefaults();
+  let coreEditors = [];
+  const dropCore = () => { coreEditors.forEach((e) => e.destroy()); coreEditors = []; };
 
   function paint() {
     if (editor) { editor.destroy(); editor = null; }
     if (editor2) { editor2.destroy(); editor2 = null; }
+    dropCore();
     container.innerHTML = '';
     const header = document.createElement('header');
     header.className = 'ql-page-header';
@@ -68,6 +75,22 @@ export function render(container) {
       '<p class="ql-page-sub">' + t('venn.subtitle') + '</p>';
     container.appendChild(header);
 
+    const haveLevels = hasCommunityLevels();
+    if (haveLevels) {
+      const tabs = document.createElement('div');
+      tabs.className = 'ql-tabs';
+      [['sets', t('core.tabSets')], ['core', t('core.tabCore')]].forEach(([id, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ql-tab' + (tab === id ? ' is-active' : '');
+        b.setAttribute('data-venn-tab', id);
+        b.textContent = label;
+        b.addEventListener('click', () => { tab = id; paint(); });
+        tabs.appendChild(b);
+      });
+      container.appendChild(tabs);
+      if (tab === 'core') { coreEditors = renderCore(container, core, paint); return; }
+    }
     if (!state.taxaCounts || !state.metadata) { emptyState(container); return; }
 
     const tc = state.taxaCounts;
@@ -398,7 +421,7 @@ export function render(container) {
 
   paint();
   const stop = subscribe(paint);
-  return () => { stop(); if (editor) { editor.destroy(); editor = null; } if (editor2) { editor2.destroy(); editor2 = null; } };
+  return () => { stop(); dropCore(); if (editor) { editor.destroy(); editor = null; } if (editor2) { editor2.destroy(); editor2 = null; } };
 }
 
 // ---- construir la matriz taxón × muestra ----

@@ -32,11 +32,11 @@ La interfaz está en español, inglés, italiano, alemán y chino.
 | **Carga de datos** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Reconoce el tipo de cada archivo, lo lleva a su módulo y enseña la procedencia de los `.qza` |
 | **Control de calidad (FASTQ)** | `.fastq`, `.fq`, con o sin `.gz` | Informe estilo FastQC y tabla comparativa entre muestras |
 | **Controles y limpieza** | tabla de conteos con blancos de extracción o de PCR, o con la concentración de ADN | Taxones que parecen contaminantes según decontam, tabla limpia sin ellos y sin cloroplastos ni mitocondrias, y lista para filtrar en QIIME 2 |
-| **Barplots taxonómicos** | `table.qza` y `taxonomy.qza` (los niveles se calculan sumando los ASV por rango), o el `.qzv` de `qiime taxa barplot`, o una tabla de abundancia por taxón | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
-| **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos y curvas de rarefacción |
+| **Barplots taxonómicos** | `table.qza` y `taxonomy.qza` (los niveles se calculan sumando los ASV por rango), o el `.qzv` de `qiime taxa barplot`, o una tabla de abundancia por taxón | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA, Random Forest e IndVal) |
+| **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos, curvas de rarefacción y, con varias muestras por pila, planta o animal, el test sobre la media de cada una |
 | **Diversidad beta** | tabla de conteos, matriz de distancias o PCoA | Bray-Curtis, Jaccard y Aitchison desde los conteos, mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA y CCA |
 | **Abundancia diferencial** | conteos y metadatos, o una tabla de DESeq2 o ANCOM-BC | Cálculo con LinDA (covariables, bloques, réplicas técnicas y prueba de etiquetas barajadas), volcano, lollipop y comparación entre tablas |
-| **Venn y UpSet** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más |
+| **Venn, UpSet y núcleo** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más. Microbioma núcleo por prevalencia y abundancia relativa |
 | **Análisis temporal** | metadatos con una columna de tiempo, y diversidad o abundancia (la abundancia sale de la tabla de conteos y la taxonomía) | Evolución por grupo |
 | **Árbol de calor** | `table.qza` y `taxonomy.qza`, o una tabla de abundancia con taxonomía | Árbol taxonómico con la abundancia en el color y el tamaño de cada nodo |
 | **Correlograma** | cualquier variable numérica cargada | Matriz de Pearson o Spearman y red de co-ocurrencia |
@@ -69,7 +69,7 @@ la app avisa en pantalla cuando un resultado es de nivel B o C:
 | **B** | Mismo método, comprobado contra R; los p por permutación varían con el azar | LinDA, PERMANOVA, PERMDISP, RDA, CCA, UPGMA |
 | **C** | Inspirado en otra herramienta, sin reproducirla | Panel tipo LEfSe, importancia por Random Forest |
 
-En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano y LinDA se puede
+En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano, LinDA e IndVal se puede
 **descargar el script de R** que repite el análisis con los mismos datos.
 
 ## Límites

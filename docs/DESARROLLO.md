@@ -25,6 +25,8 @@ BioInCode/
     │   ├── minizip.js           # lector ZIP (.qza/.qzv) + gunzip
     │   ├── biom.js              # tablas BIOM 2.1 (HDF5) y 1.0 (JSON)
     │   ├── linda.js             # abundancia diferencial (LinDA)
+    │   ├── indval.js            # especies indicadoras (IndVal.g)
+    │   ├── core.js              # microbioma núcleo
     │   ├── fastq.js             # lector y analizador FASTQ en streaming
     │   ├── ingest.js            # detección de tipo de archivo
     │   ├── route.js             # "resultado de ingest → slot del estado"

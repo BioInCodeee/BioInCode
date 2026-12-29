@@ -34,11 +34,11 @@ The screenshots show the Spanish interface.
 | **Load data** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Recognizes the type of each file, sends it to its module and shows the provenance of `.qza` files |
 | **Quality control (FASTQ)** | `.fastq`, `.fq`, with or without `.gz` | FastQC-style report and a comparison table across samples |
 | **Controls and cleaning** | count table with extraction or PCR blanks, or with DNA concentration | Taxa that look like contaminants according to decontam, a clean table without them or chloroplasts and mitochondria, and a list to filter in QIIME 2 |
-| **Taxonomic barplots** | `table.qza` and `taxonomy.qza` (levels are computed by summing ASVs per rank), or the `.qzv` from `qiime taxa barplot`, or an abundance table per taxon | Stacked bars, bubbles, alluvial and sunburst plots, and candidate taxa per group (Kruskal-Wallis, LinDA and Random Forest) |
-| **Alpha diversity** | diversity vector or count table, and metadata | Boxplot per group with the appropriate test, indices computed from counts and rarefaction curves |
+| **Taxonomic barplots** | `table.qza` and `taxonomy.qza` (levels are computed by summing ASVs per rank), or the `.qzv` from `qiime taxa barplot`, or an abundance table per taxon | Stacked bars, bubbles, alluvial and sunburst plots, and candidate taxa per group (Kruskal-Wallis, LinDA, Random Forest and IndVal) |
+| **Alpha diversity** | diversity vector or count table, and metadata | Boxplot per group with the appropriate test, indices computed from counts, rarefaction curves and, with several samples per pile, plant or animal, the test on the mean of each one |
 | **Beta diversity** | counts table, distance matrix or PCoA | Bray-Curtis, Jaccard and Aitchison from the counts, heatmap with UPGMA, PCoA, PERMANOVA, PERMDISP, RDA and CCA |
 | **Differential abundance** | counts and metadata, or a DESeq2 or ANCOM-BC table | LinDA calculation (covariates, blocks, technical replicates and a shuffled-labels test), volcano plot, lollipop plot and comparison between tables |
-| **Venn / UpSet** | count table and metadata | Shared and exclusive taxa: Venn up to 4 groups, UpSet for 5 or more |
+| **Venn, UpSet and core** | count table and metadata | Shared and exclusive taxa: Venn up to 4 groups, UpSet for 5 or more. Core microbiome by prevalence and relative abundance |
 | **Temporal trends** | metadata with a time column, and diversity or abundance (abundance comes from the count table and the taxonomy) | Change over time per group |
 | **Heat tree** | `table.qza` and `taxonomy.qza`, or an abundance table with taxonomy | Taxonomic tree with abundance shown in the color and size of each node |
 | **Correlogram** | any loaded numeric variable | Pearson or Spearman matrix and co-occurrence network |
