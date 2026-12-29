@@ -14,6 +14,7 @@ import { attachChartEditor, getFigureOptions, getStatsOptions } from '../lib/cha
 import { alphaScript, alphaMethodIds } from '../lib/rScriptBuilders.js';
 import { R_EMBED_MAX_ROWS } from '../lib/rScript.js';
 import { noteMethods } from '../lib/reportLog.js';
+import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
 import { svgEl, escapeHtml, plotClip } from '../lib/dom.js';
 import { showTooltip, hideTooltip } from '../lib/tooltip.js';
 import { chartTypeField } from '../lib/chartTypeSelector.js';
@@ -277,6 +278,7 @@ export function render(container) {
       showPoints: plotStyle !== 'box-nopoints',
     });
 
+    const unitCol = kw ? repeatedUnitColumn(state.metadata, groupCol, perSampleRows.map((r) => r.sampleId)) : null;
     statsBox.innerHTML =
       '<div class="ql-stats">' +
       '<div class="ql-stat"><div class="ql-stat-label">' + t('alpha.statGroups') + '</div><div class="ql-stat-value" style="font-size:20px;">' + groupNames.length + '</div></div>' +
@@ -284,6 +286,7 @@ export function render(container) {
       '</div>' +
       (kw ? omnibusHtml(omnibusTest(statsControls.testChoice, groupNames.map((g) => groupData[g]), kw))
         : '<p class="ql-field-help">' + t('alpha.kwOneGroup') + '</p>') +
+      (unitCol ? '<div class="ql-alert-warning" role="note" data-repeated-units>' + t('alpha.unitHint', { col: escapeHtml(unitCol) }) + '</div>' : '') +
       (plotStyle === 'violin' && lowN && lowN.length ? '<p class="ql-field-help">' + t('alpha.violinLowN', { groups: escapeHtml(lowN.join(', ')) }) + '</p>' : '');
 
     editor = attachChartEditor({

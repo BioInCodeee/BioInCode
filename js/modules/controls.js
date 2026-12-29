@@ -33,8 +33,22 @@ const cell = (row, col) => String(row[col] ?? '').trim();
 const num = (s) => Number(String(s).trim().replace(/^(-?\d+),(\d+)$/, '$1.$2'));
 const fmtP = (p) => (Number.isNaN(p) ? '–' : p < 0.001 ? p.toExponential(1) : p.toFixed(3));
 
+// Una columna de ADN suele traer algún «NA» o «<0,1» en los blancos: basta con que la mitad sean números.
+const NUMERIC_SHARE = 0.5;
+const CONC_RE = /conc|adn|dna|qubit|nanodrop|picogreen|ng[\W_]*(per[\W_]*)?[uµμ]l/i;
+
 /** Copia sobrescrita por «Usar la tabla limpia»: sobrevive a salir y volver al módulo. */
-let stash = null; // { original, newId }
+let stash = null; // { original, newId, current }
+
+/** La tabla cargada por el usuario, también cuando la app está usando la limpia. */
+const loadedCounts = () => (stash && state.taxaCounts === stash.current ? stash.original : state.taxaCounts);
+
+/**
+ * Opciones y taxones marcados. Viven fuera de render() para que lo elegido siga
+ * en pantalla después de usar la tabla limpia o de volver al módulo; se
+ * reinician cuando cambia alguno de los archivos de `src`.
+ */
+const opt = { src: [], ctlNames: new Set(), ctlValues: new Set(), sel: new Set(), msg: '' };
 
 /** Qué tabla se analiza: la de conteos completa; si no, el nivel más fino con conteos. */
 export function pickTable(st) {
@@ -96,10 +110,6 @@ export function loadControlsExample() {
 }
 
 export function render(container) {
-  const opt = {
-    key: '', ctlMode: 'column', ctlCol: null, ctlValues: new Set(), ctlNames: new Set(),
-    method: 'prevalence', concCol: '', threshold: 0.1, removeControls: true, sel: new Set(), groupSel: { ...GROUPS_ON }, msg: '',
-  };
   let ctx = null; // { table, meta, rowOf, flags, run, shuffle, ... }
   const editors = [];
   let unsub = null;
@@ -117,7 +127,8 @@ export function render(container) {
     const rowOf = ctx.rowOf;
     return meta.headers.filter((h) => h !== meta.sampleIdKey).filter((c) => {
       const v = table.samples.map((s) => { const r = rowOf(s); return r ? cell(r, c) : ''; }).filter(Boolean);
-      return v.length >= 3 && v.every((x) => Number.isFinite(num(x)));
+      const ok = v.filter((x) => Number.isFinite(num(x))).length;
+      return ok >= 3 && ok >= v.length * NUMERIC_SHARE;
     });
   }
 
@@ -126,9 +137,9 @@ export function render(container) {
     const { table } = ctx;
     ctx.isControl = isControlArray(table);
     ctx.conc = null;
-    if (opt.method === 'frequency') {
+    if (opt.method === 'frequency' && opt.concCol) {
       const rowOf = ctx.rowOf;
-      ctx.conc = table.samples.map((s) => { const r = rowOf(s); return r && opt.concCol ? num(cell(r, opt.concCol)) : NaN; });
+      ctx.conc = table.samples.map((s) => { const r = rowOf(s); return r ? num(cell(r, opt.concCol)) : NaN; });
     }
     const run = contaminants({ Y: table.Y, samples: table.samples, isControl: ctx.isControl, conc: ctx.conc, method: opt.method, threshold: opt.threshold });
     ctx.run = run;
@@ -203,7 +214,7 @@ export function render(container) {
       else if (k === 'col') { opt.ctlCol = e.target.value || null; opt.ctlValues = new Set(); }
       else if (k === 'val') { if (e.target.checked) opt.ctlValues.add(e.target.value); else opt.ctlValues.delete(e.target.value); }
       else if (k === 'name') { if (e.target.checked) opt.ctlNames.add(e.target.value); else opt.ctlNames.delete(e.target.value); }
-      else if (k === 'method') { opt.method = e.target.value; if (opt.method === 'frequency' && !opt.concCol) opt.concCol = numeric[0] || ''; }
+      else if (k === 'method') { opt.method = e.target.value; if (opt.method === 'frequency' && !opt.concCol) opt.concCol = numeric.find((x) => CONC_RE.test(x)) || ''; }
       else if (k === 'conc') opt.concCol = e.target.value;
       else if (k === 'th') { const v = Number(e.target.value); opt.threshold = Number.isFinite(v) ? Math.min(0.5, Math.max(0.01, v)) : 0.1; }
       repaint(k);
@@ -381,9 +392,14 @@ export function render(container) {
 
   function histogram(host) {
     const { run } = ctx;
-    const bins = new Array(20).fill(0);
+    const bins = new Array(20).fill(0), marked = new Array(20).fill(0);
     let na = 0;
-    run.score.forEach((s) => { if (Number.isNaN(s)) na++; else bins[Math.min(19, Math.floor(s * 20))]++; });
+    run.score.forEach((s, i) => {
+      if (Number.isNaN(s)) { na++; return; }
+      const k = Math.min(19, Math.floor(s * 20));
+      bins[k]++;
+      if (run.flagged[i]) marked[k]++;
+    });
     const W = 900, H = 340, m = { l: 56, r: 16, t: 34, b: 74 };
     const max = Math.max(1, ...bins);
     const svg = svgEl('svg', { class: 'ql-svg', viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': t('controls.histTitle') });
@@ -392,11 +408,12 @@ export function render(container) {
     const lab = (txt, ax, ay, extra = {}) => { const tl = svgEl('text', { x: ax, y: ay, 'font-size': 12, fill: 'currentColor', ...extra }); tl.textContent = txt; svg.appendChild(tl); };
     svg.appendChild(svgEl('line', { x1: m.l, y1: H - m.b, x2: W - m.r, y2: H - m.b, stroke: 'currentColor' }));
     svg.appendChild(svgEl('line', { x1: m.l, y1: m.t, x2: m.l, y2: H - m.b, stroke: 'currentColor' }));
-    let nFlag = 0;
+    const nFlag = marked.reduce((s, v) => s + v, 0);
+    // si el umbral cae dentro de una barra, los marcados van abajo y el resto encima
+    const bar = (k, from, to, fill, id) => { if (to > from) svg.appendChild(svgEl('rect', { x: x(k / 20) + 1, y: y(to), width: (W - m.l - m.r) / 20 - 2, height: y(from) - y(to), fill, 'data-ce': id })); };
     bins.forEach((c, k) => {
-      const flagged = (k + 1) / 20 <= run.threshold + 1e-9;
-      if (flagged) nFlag += c;
-      svg.appendChild(svgEl('rect', { x: x(k / 20) + 1, y: y(c), width: (W - m.l - m.r) / 20 - 2, height: H - m.b - y(c), fill: flagged ? FLAG_COLOR : PLAIN_COLOR, 'data-ce': 'bar' + k }));
+      bar(k, 0, marked[k], FLAG_COLOR, 'barFlag' + k);
+      bar(k, marked[k], c, PLAIN_COLOR, 'bar' + k);
     });
     const tx = x(run.threshold);
     svg.appendChild(svgEl('line', { x1: tx, y1: m.t - 6, x2: tx, y2: H - m.b, stroke: 'currentColor', 'stroke-dasharray': '4 3', 'data-ce': 'thresholdLine' }));
@@ -483,13 +500,14 @@ export function render(container) {
     const pick = pickTable(state);
     if (!pick) { emptyState(container); return; }
     const meta = state.metadata;
-    const prevKey = ctx ? ctx.tableKey : null;
     const table = pick.table;
-    const tableKey = table.id + '|' + table.samples.join(',').length + '|' + table.taxa.length + '|' + (state.taxaCounts && state.taxaCounts.sourceFileId) + '|' + (meta && meta.sourceFileId);
-    ctx = { table, meta, counts: pick.counts, fromState: pick.fromState, tableKey, srcKey: (stash && state.taxaCounts === stash.current ? stash.original : state.taxaCounts)?.taxonKey || 'taxon', rowOf: metaLookup(meta, table.samples) };
+    const loaded = loadedCounts();
+    ctx = { table, meta, counts: pick.counts, fromState: pick.fromState, srcKey: loaded?.taxonKey || 'taxon', rowOf: metaLookup(meta, table.samples) };
     ctx.flags = flagTaxa(table.taxa, state.taxonomy);
-    if (tableKey !== opt.tableKey) {
-      opt.tableKey = tableKey;
+    const src = [loaded, meta, state.taxonomy, state.taxaBarplot];
+    if (src.some((x, k) => x !== opt.src[k]) || !opt.src.length) {
+      opt.src = src;
+      opt.threshold = 0.1; opt.removeControls = true;
       const g = guessControls(meta, table.samples);
       opt.ctlMode = meta ? g.mode : 'manual'; opt.ctlCol = g.col; opt.ctlValues = g.values; opt.ctlNames = g.names;
       opt.method = 'prevalence'; opt.concCol = ''; opt.key = ''; opt.groupSel = { ...GROUPS_ON };
@@ -541,7 +559,7 @@ export function render(container) {
         const g = e.target.dataset.g;
         if (g) {
           opt.groupSel[g] = e.target.checked;
-          ctx.flags.forEach((f, i) => { if (f === g) { if (e.target.checked) opt.sel.add(i); else if (!(ctx.run.ok && ctx.run.flagged[i])) opt.sel.delete(i); else opt.sel.delete(i); } });
+          ctx.flags.forEach((f, i) => { if (f === g) { if (e.target.checked) opt.sel.add(i); else opt.sel.delete(i); } });
           listCard.querySelector('[data-controls-listhost]').innerHTML = listHtml();
         } else if (e.target.dataset.i != null) {
           const i = Number(e.target.dataset.i);

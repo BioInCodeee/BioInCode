@@ -5,6 +5,7 @@ import { permdisp } from '../lib/permdisp.js';
 import { upgmaOrderAsync, permanovaModelAsync } from '../lib/heavyStats.js';
 import { columnKind } from '../lib/lindaData.js';
 import { setPermanovaUsed } from '../lib/permanovaUsed.js';
+import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
 import { makeGroupResolver } from '../lib/sampleMatch.js';
 import { rda, cca } from '../lib/constrainedOrdination.js';
 import { glossaryLinkHtml } from '../lib/glossaryLink.js';
@@ -348,6 +349,9 @@ export function render(container) {
       (sig ? t('beta.permSig') : t('beta.permNs')) + '</strong> ' +
       t('beta.permInterpret', { pct: (r.R2 * 100).toFixed(1), group: escapeHtml(permGroupCol), n: r.permutations });
     body.appendChild(verdict);
+
+    const unitCol = permBlockCol ? null : repeatedUnitColumn(state.metadata, permGroupCol, pr.subIds);
+    if (unitCol) body.insertAdjacentHTML('beforeend', '<div class="ql-alert-warning" role="note" data-repeated-units>' + t('beta.permUnitHint', { col: escapeHtml(unitCol) }) + '</div>');
 
     note(t(r.scheme === 'within' ? 'beta.permSchemeWithin' : r.scheme === 'between' ? 'beta.permSchemeBetween' : 'beta.permSchemeFree', { b: r.nBlocks }));
     if (r.arrangements < 200) {

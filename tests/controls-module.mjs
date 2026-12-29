@@ -64,6 +64,25 @@ try {
   check('lista QIIME2: cabecera feature-id y los ids marcados', lines[0] === 'feature-id' && lines.length - 1 >= sel && planted.every((id) => !checkedIds.includes(id) || lines.includes(id)), lines.length - 1 + ' ids, ' + sel + ' marcados');
   check('muestra el comando de QIIME2', /--p-exclude-ids/.test(await c.ev(`document.querySelector('${VIEW}[data-controls-qiime]')?.textContent || ''`)) && /--m-metadata-file/.test(await c.ev(`document.querySelector('${VIEW}[data-controls-qiime]').textContent`)));
 
+  // lo elegido sigue en pantalla después de usar la tabla limpia y al volver al módulo
+  const setTh = (v) => c.ev(`(() => { const x = document.querySelector('${VIEW}[data-k="th"]'); x.value = '${v}'; x.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  const choice = () => c.ev(`({ th: document.querySelector('${VIEW}[data-k="th"]').value, sel: [...document.querySelectorAll('${VIEW}input[data-i]:checked')].map((x) => x.getAttribute('aria-label')).sort().join() })`);
+  await setTh('0.33'); await sleep(700);
+  await c.ev(`document.querySelector('${VIEW}input[data-i]:checked').click()`); await sleep(400);
+  const chosen = await choice();
+  await c.ev(`document.querySelector('${VIEW}[data-act="use"]').click()`); await sleep(900);
+  const kept1 = await choice();
+  await go('#/venn'); await go('#/controles');
+  const kept2 = await choice();
+  check('usar la tabla limpia no vuelve a marcar lo desmarcado ni cambia el umbral', chosen.th === '0.33' && JSON.stringify(kept1) === JSON.stringify(chosen), kept1.th);
+  check('al volver al módulo siguen el umbral y la selección', JSON.stringify(kept2) === JSON.stringify(chosen), kept2.th);
+  await c.ev(`document.querySelector('${VIEW}[data-act="revert"]').click()`); await sleep(700);
+  // el umbral cae dentro de una barra: la leyenda cuenta los marcados de verdad
+  await setTh('0.02'); await sleep(700);
+  const leg = await c.ev(`(async () => { const { state } = await import('/js/state.js'); const d = await import('/js/lib/decontam.js'); const tc = state.taxaCounts; const samples = tc.headers.slice(1); const Y = tc.rows.map((r) => samples.map((s) => Number(r[s]))); const meta = state.metadata; const chosen = [...document.querySelectorAll('${VIEW}input[data-k="val"]:checked')].map((x) => x.value); const col = document.querySelector('${VIEW}select[data-k="col"]').value; const isControl = samples.map((s) => chosen.includes(meta.rows.find((r) => r[meta.sampleIdKey] === s)[col])); const n = d.contaminants({ Y, samples, isControl, threshold: 0.02 }).flagged.filter(Boolean).length; return { n, txt: document.querySelector('${VIEW}svg [data-ce="legend"]').textContent }; })()`);
+  check('la leyenda del histograma cuenta los marcados con umbral 0,02', leg.n > 0 && leg.txt.includes('(' + leg.n + ')'), JSON.stringify(leg));
+  await setTh('0.1'); await sleep(700);
+
   // usar la tabla limpia y volver
   const before = await q(`({ id: state.taxaCounts.sourceFileId, n: state.taxaCounts.rows.length, h: state.taxaCounts.headers.length })`);
   await c.ev(`document.querySelector('${VIEW}[data-act="use"]').click()`); await sleep(900);
@@ -85,6 +104,15 @@ try {
   await c.ev(`(() => { const s = document.querySelector('${VIEW}select[data-k="method"]'); s.value = 'frequency'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await sleep(700);
   check('frecuencia con la columna de concentración elegida', await c.ev(`document.querySelector('${VIEW}select[data-k="conc"]')?.value === 'adn_ng_ul'`));
   await c.ev(`(() => { const s = document.querySelector('${VIEW}select[data-k="method"]'); s.value = 'prevalence'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await sleep(500);
+  // una columna numérica cualquiera no se toma por ADN, y un «NA» no descarta la de ADN
+  const realMeta = await q(`(() => { window.__meta = state.metadata; const m = state.metadata; const rows = m.rows.map((r, i) => { const o = { ...r, dia: String(i % 4) }; if (i === 0) o.adn_ng_ul = 'NA'; return o; }); setSlot('metadata', { ...m, headers: ['SampleID', 'dia', ...m.headers.filter((h) => h !== 'SampleID')], rows }); return true; })()`); await sleep(700);
+  const setMethod = (v) => c.ev(`(() => { const s = document.querySelector('${VIEW}select[data-k="method"]'); s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await setMethod('frequency'); await sleep(600);
+  check('con «dia» delante y un «NA», elige la columna de ADN', realMeta && await c.ev(`document.querySelector('${VIEW}select[data-k="conc"]').value === 'adn_ng_ul'`));
+  await q(`(() => { const m = window.__meta; setSlot('metadata', { ...m, headers: ['SampleID', 'dia', ...m.headers.filter((h) => h !== 'SampleID' && h !== 'adn_ng_ul')], rows: m.rows.map((r, i) => ({ ...r, dia: String(i % 4) })) }); })()`); await sleep(600);
+  await setMethod('frequency'); await sleep(600);
+  check('sin columna que parezca de ADN, la pide en vez de usar «dia»', await c.ev(`document.querySelector('${VIEW}select[data-k="conc"]').value === '' && /Elige una columna/.test(document.querySelector('${VIEW}[data-controls-alert]').textContent)`));
+  await q(`setSlot('metadata', window.__meta)`); await sleep(600);
 
   // sin blancos: no hay puntuación, pero la limpieza por taxonomía sigue disponible
   await c.ev(`(() => { const x = document.querySelector('${VIEW}input[data-k="val"]:checked'); x.checked = false; x.dispatchEvent(new Event('change', { bubbles: true })); })()`); await sleep(500);

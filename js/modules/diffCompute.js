@@ -15,6 +15,7 @@ import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { loadRealCounts, mountExampleButtons } from '../lib/exampleData.js';
 import { countTables, buildLindaInput, groupLevels, guessReference, columnKind } from '../lib/lindaData.js';
 import { runLinda } from '../lib/lindaClient.js';
+import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
 
 export const LINDA_HEADERS = ['taxon', 'log2FoldChange', 'lfcSE', 'stat', 'pvalue', 'padj'];
 const SHUFFLES = 200;
@@ -158,6 +159,8 @@ export function createDiffCompute(host) {
     if (others.length) {
       box.appendChild(field(t('linda.block'), select('block', none.concat(same(others)), opt.blockCol, (v) => { opt.blockCol = v; }), t('linda.blockHelp')));
       box.appendChild(field(t('linda.unit'), select('unit', none.concat(same(others)), opt.unitCol, (v) => { opt.unitCol = v; }), t('linda.unitHelp')));
+      const unitHint = opt.unitCol || !opt.groupCol ? null : repeatedUnitColumn(meta, opt.groupCol, table.samples);
+      if (unitHint) box.insertAdjacentHTML('beforeend', '<div class="ql-alert-warning" role="note" data-repeated-units>' + t('linda.unitHint', { col: escapeHtml(unitHint) }) + '</div>');
       const cov = document.createElement('div');
       cov.className = 'ql-field';
       cov.innerHTML = '<p class="ql-checkgroup-h">' + t('linda.covariates') + '</p>';
