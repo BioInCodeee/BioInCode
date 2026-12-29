@@ -91,6 +91,7 @@ que en el runner, solo cuenta como fallo un test que falla.
 | `stats/neighborjoining.mjs` | R (`ape`) | `neighborJoining()` (`js/lib/neighborJoining.js`) sobre el ejemplo de 5 taxones publicado en la entrada de Wikipedia "Neighbor joining": las distancias patrísticas reconstruyen la matriz original **exacto** (el árbol es perfectamente aditivo) vs `ape::nj()` + `cophenetic()`; además las 7 longitudes de rama con nombre del artículo (a=2, b=3, u→v=3, c=4, v→w=2, d=2, e=1) y los casos n=2/n=3. |
 | `stats/phylodistance.mjs` | R (`ape`) | `pDistance()`/`jukesCantorCorrection()` (`js/lib/phyloDistance.js`) vs `ape::dist.dna(model="raw"/"JC69", pairwise.deletion=TRUE)`: proporción de sitios distintos con huecos excluidos por pares, saturación (NaN) de JC69 a p≥0,75, y `buildDistanceMatrix()` capando el par saturado. |
 | `stats/primertm.mjs` | Biopython | `tmNN()`/`meltingTemp()` (`js/lib/primerAnalysis.js`, Tm de vecino más próximo SantaLucia 1998) vs `Bio.SeqUtils.MeltingTemp.Tm_NN` (`nn_table=DNA_NN3`, `saltcorr=5`) - 10 casos (secuencias concretas, sal/concentración de primer variadas) + el primer degenerado 515F (4 resoluciones IUPAC → min/max/media). |
+| `stats/upgma.mjs` | R base | `upgma()` (clustering del mapa de calor beta) vs `hclust(method = "average")`: alturas y matriz cofenética de las 42 muestras del ejemplo. |
 | `stats/rda.mjs` | R (`vegan`) | `rda()` (`js/lib/constrainedOrdination.js`, ordenación restringida lineal) sobre `varespec`/`varechem` (N,P,K,Ca,pH) de vegan: los 5 autovalores y la inercia total **exactos** vs `vegan::rda()$CCA$eig`/`$tot.chi` (recálculo en vivo ~1e-15 de error relativo); las coordenadas de sitios/especies/biplot usan una convención de escalado propia (no la de vegan), verificada con el invariante ‖lc_k‖²/(n-1) == autovalor_k. |
 | `stats/cca.mjs` | R (`vegan`) | Igual que `rda.mjs` pero para `cca()` (ordenación restringida por correspondencias, chi-cuadrado) - mismo dataset e invariante (aquí sin dividir por n-1), más casos de error (valores negativos, tabla vacía). |
 | `stats/randomforest.mjs` | R (`randomForest`) | `randomForest()` (`js/lib/randomForest.js`, bagging de árboles CART + importancia Mean Decrease Gini) vs `randomForest::randomForest(importance=TRUE)` sobre un dataset sintético de 45 muestras/3 grupos/12 variables (3 informativas + 9 de ruido puro): al ser un método estocástico (bootstrap + submuestreo de variables) NO se compara valor a valor, sino que se verifica que el RANKING coincide - correlación de Spearman, mismo top-3 exacto, y separación limpia (sin solape) entre informativas y ruido en ambos bosques; además el criterio de significancia "Boruta-lite" (variables sombra barajadas) y casos de error. |
@@ -151,8 +152,6 @@ R instalado.
   cabeceras raras fuera del caso `.qza`, `#q2:types`, y el resto de rutas de
   `classifyTable()` (metadata, functionalKO, microbialCounts…) para archivos
   sueltos `.tsv/.csv`. El `diagnoseTable()` tampoco tiene test propio.
-- **`upgma()` / `leafOrder()`** (clustering del mapa de calor beta): sin
-  verificación numérica contra R (`hclust`).
 - **Vista de biomarcadores end-to-end**: `stats/benjaminihochberg.mjs` +
   `stats/cliffsdelta.mjs` + `stats/kruskalwallis.mjs` + `stats/linda.mjs` +
   `stats/randomforest.mjs` cubren las fórmulas de los 3 métodos (incl. el

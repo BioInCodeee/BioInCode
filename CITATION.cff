@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si usas BioInCode en un trabajo, cítalo con estos datos."
+type: software
+title: "BioInCode: análisis de microbioma en el navegador"
+authors:
+  - name: BioInCode
+    website: "https://bioincodeee.github.io/BioInCode/"
+version: "2026.12.29"
+date-released: "2026-12-29"
+url: "https://bioincodeee.github.io/BioInCode/"
+repository-code: "https://github.com/BioInCodeee/BioInCode"
+license: MIT
+keywords:
+  - microbiome
+  - 16S rRNA
+  - QIIME 2
+  - metabarcoding
+  - differential abundance

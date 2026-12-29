@@ -1,6 +1,6 @@
 // Estadística mínima, sin dependencias, para los módulos de diversidad.
 // Cada función se verificó contra valores de referencia conocidos antes de
-// integrarla (ver README, sección "Notas de desarrollo").
+// integrarla (ver docs/DESARROLLO.md).
 
 export function mean(arr) {
   if (arr.length === 0) return NaN;
@@ -66,8 +66,8 @@ export function gaussianKDE(x, nPoints = 100) {
 }
 
 // ---------- diversidad alfa (índices por muestra) ----------
-// Verificados contra vegan::diversity() / vegan::estimateR() (ver README,
-// "Notas de desarrollo"). Todos toman un vector de CONTEOS (o abundancias) por
+// Verificados contra vegan::diversity() / vegan::estimateR() (ver docs/DESARROLLO.md).
+// Todos toman un vector de CONTEOS (o abundancias) por
 // taxón; los ceros y negativos se ignoran.
 
 /** Proporciones que suman 1 sobre las entradas > 0. Devuelve [] si no hay ninguna. */
@@ -186,7 +186,7 @@ export function rarefactionCurve(counts, nPoints = 50) {
 // ---------- estimadores de riqueza por INCIDENCIA (por grupo de muestras) ----------
 // Reproducen vegan::specpool() con su valor por defecto smallsample = TRUE, que
 // aplica el factor de muestra pequeña ssc = (n−1)/n. Verificados número a número
-// contra la salida real de specpool() (ver README, "Notas de desarrollo").
+// contra la salida real de specpool() (ver docs/DESARROLLO.md).
 
 /** Bits a 1 de un entero de 32 bits. */
 function popcount32(v) {
@@ -367,7 +367,7 @@ export function chiSquarePValue(x, df) {
 // ---------- función beta incompleta (para el p-valor de correlación) ----------
 // Mismo enfoque que la gamma incompleta de arriba (Numerical Recipes): fracción
 // continua de Lentz + logGamma de Lanczos. Verificado contra valores de
-// pbeta() de R y pt() de Student (ver README, "Notas de desarrollo").
+// pbeta() de R y pt() de Student (ver docs/DESARROLLO.md).
 
 function betacf(a, b, x) {
   const FPMIN = 1e-300, EPS = 1e-15;

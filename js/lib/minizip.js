@@ -6,7 +6,7 @@
 // nativa del navegador — no hace falta ninguna librería externa).
 //
 // Verificado contra un ZIP construido a mano (entradas STORED y DEFLATE)
-// antes de integrarlo aquí; ver notas de desarrollo en el README.
+// antes de integrarlo aquí; ver docs/DESARROLLO.md.
 //
 // Anti zip-bomb (28 sep 2026): un archivo pequeño podría expandirse a varios
 // GB y colgar la pestaña. Antes de llamar a DecompressionStream se comprueban

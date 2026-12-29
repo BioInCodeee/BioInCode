@@ -130,6 +130,7 @@ const SUITE = [
   { name: 'stats/neighborjoining', file: 'stats/neighborjoining.mjs', kind: 'R' },
   { name: 'stats/phylobootstrap', file: 'stats/phylobootstrap.mjs', kind: 'estático' },
   { name: 'stats/phylodistance', file: 'stats/phylodistance.mjs', kind: 'R' },
+  { name: 'stats/upgma', file: 'stats/upgma.mjs', kind: 'R' },
   { name: 'stats/rda', file: 'stats/rda.mjs', kind: 'R' },
   { name: 'stats/cca', file: 'stats/cca.mjs', kind: 'R' },
   { name: 'stats/randomforest', file: 'stats/randomforest.mjs', kind: 'R' },

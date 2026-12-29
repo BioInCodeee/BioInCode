@@ -1,53 +1,27 @@
 # BioInCode
 
-> **Producto: BioInCode (antes «Smart-175»; «QiimeLab» es un nombre aún anterior).** Ninguno de los dos
-> nombres antiguos aparece ya en lo que ve el usuario. El repositorio es `BioInCodeee/BioInCode`
-> (Pages: `bioincodeee.github.io/BioInCode/`; las antiguas `lucadoktor.github.io/qiimelab/` y
-> `bioincodeee.github.io/qiimelab/` dan 404).
-> Las claves de localStorage de nombres anteriores (`smart-175.*`, `qiimelab.*`) se migran solas a
-> `bioincode.*` al arrancar (`js/lib/storageMigration.js`).
-
 [![verify](https://github.com/BioInCodeee/BioInCode/actions/workflows/verify.yml/badge.svg)](https://github.com/BioInCodeee/BioInCode/actions/workflows/verify.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-Analiza resultados de **QIIME2** y archivos **FASTQ** enteramente en el
-navegador: barplots taxonómicos, diversidad alfa y beta, abundancia
-diferencial desde los conteos, diagramas de Venn/UpSet, correlograma entre
-variables, índices funcionales de PICRUSt2 y control de calidad de secuencias
-estilo FastQC.
+[English](README.en.md)
 
-**Sin backend. Sin instalación.** Los análisis se ejecutan localmente: se
-abre el archivo, se parsea con JavaScript y se dibuja al momento, y los
-archivos no se envían a nuestros servidores. Una función opcional (BLAST en el
-módulo Sanger) abre una consulta a NCBI y envía la secuencia introducida a ese
-servicio externo.
+Análisis de microbioma en el navegador, sin programar. Abre los resultados de
+QIIME 2 (`.qza`, `.qzv`, `.biom`, `.tsv`) y archivos FASTQ, calcula la
+estadística y dibuja las figuras.
 
-Interfaz en **español, inglés, italiano, alemán y chino** (selector en la
-barra lateral).
+**Tus datos no salen de tu ordenador.** No hay servidor: los archivos se leen y
+se analizan dentro de la página. Tampoco hay que instalar nada ni registrarse.
 
-## Probarlo
+### [Abrir BioInCode](https://bioincodeee.github.io/BioInCode/)
 
-- **En línea**, sin instalar nada: <https://bioincodeee.github.io/BioInCode/>
-  (GitHub Pages, rama `main`).
+Cada módulo tiene un botón de ejemplo, así que se puede probar sin datos propios.
+La interfaz está en español, inglés, italiano, alemán y chino.
 
-- **En local**, con Python (suele venir instalado):
+![Portada de BioInCode](docs/img/portada.webp)
 
-  ```bash
-  cd BioInCode           # la carpeta de este repo
-  python3 -m http.server 8000
-  # abre http://localhost:8000
-  ```
-
-  Hace falta servirlo por HTTP: los `<script type="module">` no funcionan
-  abriendo `index.html` con doble clic (`file://`).
-
-  Si tienes Node, `npm run serve` hace lo mismo y `npm test` corre la suite
-  (`package.json` es solo esa interfaz de desarrollo: sin dependencias y sin
-  build, no hace falta `npm install`).
-
-- **En VS Code**: clic derecho sobre `index.html` → "Open with Live Server".
-
-- **En GitHub Pages / Netlify / cualquier hosting estático**: sube la carpeta
-  tal cual. No hay build step.
+| Composición por muestra | Abundancia diferencial |
+|---|---|
+| ![Barras apiladas de géneros por muestra](docs/img/barplots.webp) | ![Volcano de un contraste calculado con LinDA](docs/img/volcano.webp) |
 
 ## Qué puede hacer
 
@@ -55,13 +29,13 @@ barra lateral).
 
 | Módulo | Qué necesita | Qué produce |
 |---|---|---|
-| **Carga de datos** | `.qza`, `.qzv`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Reconoce el tipo de cada archivo, lo lleva a su módulo y enseña la procedencia de los `.qza` |
+| **Carga de datos** | `.qza`, `.qzv`, `.biom`, `.tsv`, `.csv`, `.tsv.gz`, `.fastq[.gz]` | Reconoce el tipo de cada archivo, lo lleva a su módulo y enseña la procedencia de los `.qza` |
 | **Control de calidad (FASTQ)** | `.fastq`, `.fq`, con o sin `.gz` | Informe estilo FastQC y tabla comparativa entre muestras |
-| **Barplots taxonómicos** | tabla de abundancia por taxón, o el `.qzv` de `qiime taxa barplot` | Barras apiladas, burbujas, aluvial y sunburst, y panel de taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
+| **Barplots taxonómicos** | tabla de abundancia por taxón, o el `.qzv` de `qiime taxa barplot` | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA y Random Forest) |
 | **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos y curvas de rarefacción |
 | **Diversidad beta** | matriz de distancias, PCoA o tabla de abundancia | Mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA y CCA |
-| **Abundancia diferencial** | conteos y metadatos, o una tabla de DESeq2 / ANCOM-BC | Cálculo con LinDA (covariables, bloques, réplicas técnicas y prueba de etiquetas barajadas), volcano, lollipop y comparación entre tablas |
-| **Venn / UpSet** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más |
+| **Abundancia diferencial** | conteos y metadatos, o una tabla de DESeq2 o ANCOM-BC | Cálculo con LinDA (covariables, bloques, réplicas técnicas y prueba de etiquetas barajadas), volcano, lollipop y comparación entre tablas |
+| **Venn y UpSet** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más |
 | **Análisis temporal** | diversidad o abundancia con una columna de tiempo | Evolución por grupo |
 | **Árbol de calor** | tabla de abundancia con taxonomía | Árbol taxonómico con la abundancia en el color y el tamaño de cada nodo |
 | **Correlograma** | cualquier variable numérica cargada | Matriz de Pearson o Spearman y red de co-ocurrencia |
@@ -73,218 +47,96 @@ barra lateral).
 | Módulo | Qué necesita | Qué produce |
 |---|---|---|
 | **Recuentos microbianos** | placa (UFC/mL) o NMP/mL con réplicas en filas, o una foto de la placa | Media en log10 por grupo con barras de error, y conteo de colonias |
-| **qPCR**, **mapa de placa**, **diseño experimental**, **antagonismo**, **calculadora** | datos que se escriben o pegan en la propia página | Cuentas y hojas de trabajo de laboratorio |
+| **qPCR, mapa de placa, diseño experimental, antagonismo y calculadora** | datos que se escriben o pegan en la página | Cuentas y hojas de trabajo de laboratorio |
 | **Primers** | secuencias de primers | Tm, %GC, dímeros y cobertura |
 | **Sanger** | cromatogramas `.ab1` | Recorte por calidad y consenso forward/reverse |
 | **Árbol filogenético** | secuencias en FASTA | Árbol Neighbor-Joining, exportable a Newick |
 
-Además: informe completo para imprimir, sesión guardable en un archivo, glosario
-y una página de validación con los cálculos comprobados contra R. Los análisis
-validados frente a R se pueden descargar como **script de R** equivalente.
+Las figuras se retocan en la propia página (textos, colores, tamaño) y se
+descargan en SVG, PDF, PNG o TIFF. El análisis se puede guardar en un archivo de
+sesión y resumir en un informe con la huella SHA-256 de cada archivo usado.
 
-Cada módulo tiene un **estado vacío con botón de ejemplo** (real y sintético),
-deja **corregir a mano el mapeo de columnas** y ofrece una **tabla** como
-alternativa a cada gráfico.
+## ¿Son fiables los cálculos?
 
-## Personalizar y exportar las figuras
+La estadística está escrita en JavaScript. Los métodos de los niveles A y B se
+comparan con su paquete de R en las [pruebas del repositorio](tests/README.md), y
+la app avisa en pantalla cuando un resultado es de nivel B o C:
 
-Cada gráfico (barplot, diversidad alfa/beta, volcano, Venn/UpSet) tiene un
-botón **«Personalizar»**: activa un modo de edición para **arrastrar** los
-textos de la figura (título, títulos de eje, leyenda) y cambiarles **color,
-fuente, negrita/cursiva y tamaño**. Los cambios se guardan en el navegador
-por módulo y se pueden **restablecer**. El botón **«Descargar SVG»** exporta
-la figura tal cual se ve, lista para un informe o un póster. También hay una
-hoja de estilos de impresión: al imprimir sale solo la figura y las tablas,
-sin la interfaz.
+| Nivel | Qué significa | Ejemplos |
+|---|---|---|
+| **A** | Da el mismo número que R | Shannon, Simpson, Pearson, Spearman, pseudo-F de PERMANOVA |
+| **B** | Mismo método, comprobado contra R; los p por permutación varían con el azar | LinDA, PERMANOVA, PERMDISP, RDA, CCA, UPGMA |
+| **C** | Inspirado en otra herramienta, sin reproducirla | Panel tipo LEfSe, importancia por Random Forest |
 
-## Qué archivos acepta
+En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano y LinDA se puede
+**descargar el script de R** que repite el análisis con los mismos datos.
 
-- **`.qza` / `.qzv` directamente**: se desempaquetan en el navegador
-  (`js/lib/minizip.js`, sin librerías) y se busca dentro lo que cada módulo
-  necesita.
-- **`.tsv` / `.csv` / `.txt`** ya exportados.
-- **`.tsv.gz` / `.csv.gz`**: gzip suelto (el formato de
-  `pred_metagenome_unstrat.tsv.gz` de PICRUSt2).
-- **`.fastq` / `.fq` / `.fastq.gz` / `.fq.gz`**, se leen en *streaming*, sin
-  cargar el archivo entero en memoria; el análisis se basa en una submuestra
-  configurable (200 000 lecturas por defecto).
+## Límites
 
-La detección de tipo (`js/lib/ingest.js`) es una heurística sobre las
-cabeceras, siempre pensada para poder equivocarse sin romper nada: el mapeo
-de columnas se puede corregir en cada módulo.
+- **No procesa lecturas.** Empieza donde acaban QIIME 2 o DADA2.
+- **PERMANOVA es de un solo factor**, sin covariables ni permutaciones por
+  bloque. En abundancia diferencial, LinDA sí admite covariables y bloques.
+- **La red de co-ocurrencia es exploratoria**: correlaciona abundancias relativas
+  y filtra por un valor p sin corregir, así que parte de sus conexiones puede ser falsa.
+- **No detecta contaminantes** a partir de los controles negativos.
+- **UniFrac** se dibuja si cargas la matriz de QIIME 2, pero no se calcula aquí.
+- Las tablas BIOM pueden tener hasta 10 millones de celdas (taxones × muestras).
+  Del FASTQ se analiza una submuestra de 200 000 lecturas, ajustable.
 
-**Limitación conocida:** la tabla de conteos de `feature-table.qza` suele
-venir en BIOM (HDF5 binario), que esta versión aún no lee. Expórtala antes:
+Para lo que falta aquí hay otras herramientas:
+[QIIME 2](https://qiime2.org) y [RAPID](https://doi.org/10.1093/bioinformatics/btag688)
+parten de las lecturas, [Namco](https://doi.org/10.1099/mgen.0.000852) filtra
+contaminantes con decontam y
+[SimpleMicrobiome](https://doi.org/10.71150/jm.2606011) construye redes con
+métodos para datos composicionales. Kan et al. (2026) comparan
+[ocho aplicaciones web](https://doi.org/10.3389/fmicb.2025.1711000) de este tipo.
 
-```bash
-qiime tools export --input-path feature-table.qza --output-path exported/
-biom convert -i exported/feature-table.biom -o feature-table.tsv --to-tsv
-```
+## Privacidad
 
-## Dependencias
+Sin analítica, sin cookies y sin peticiones a terceros: la página solo descarga
+su propio código, sus fuentes y los datos de ejemplo, y una
+Content-Security-Policy lo impone en el navegador. Hacia fuera solo salen los
+enlaces que pulsas. Uno de ellos envía datos: el BLAST del módulo Sanger manda a
+NCBI la secuencia elegida, y lo avisa antes. Más en
+[privacidad](https://bioincodeee.github.io/BioInCode/privacidad.html).
 
-**Ninguna a nivel de código**, son módulos ES nativos, sin `npm install`, sin
-bundler. **Cero peticiones externas al cargar y analizar**: las tipografías
-se sirven desde el propio repo (`fonts/` + `css/fonts.css`), así que la app carga y funciona sin
-conexión desde la primera visita cacheada. La única excepción es el BLAST
-opcional del módulo Sanger, que sí necesita red y envía la secuencia a NCBI. Si una fuente faltara, el CSS degrada a la del sistema.
+Funciona sin conexión después de la primera visita y se puede instalar como
+aplicación desde el pie de página.
 
-## Privacidad y conexiones externas
-
-Sin analítica, sin píxeles de seguimiento, sin cookies y sin ninguna petición
-de fondo a terceros: todo lo que la app descarga sale de su propio sitio
-(código, fuentes, datos de ejemplo). Lo único que sale hacia fuera son
-**enlaces que el usuario pulsa**:
-
-- **NCBI BLAST** (módulo Sanger, opcional): *envía la secuencia elegida* a
-  `blast.ncbi.nlm.nih.gov`. El botón y su nota lo avisan antes de usarlo.
-- **Ficha de un KO en KEGG** (`www.kegg.jp/entry/K…`, índices funcionales):
-  la URL solo lleva el código KO, que es público.
-- **Código en GitHub** (pie de página).
-
-`index.html` declara una Content-Security-Policy que solo permite cargar
-recursos del propio origen, y `referrer: no-referrer` para que esos enlaces no
-envíen la URL de la app.
-
-## Datos de ejemplo (`datos-ejemplo/`)
-
-Recorte pequeño y curado de resultados **reales** de un estudio de microbioma
-16S con varios grupos de tratamiento y una fase de validación, **anonimizado**
-(nombres de grupo, de muestra y de las variables del diseño son genéricos; los
-valores numéricos, los nombres de taxones y las categorías de KEGG se
-conservan). Cada módulo tiene un botón **«Cargar ejemplo real»** que hace
-`fetch()` de estos archivos y los pasa por el mismo `ingest.js` que un archivo
-subido a mano: sirve además de referencia de «así tiene que verse tu
-archivo». Ver `datos-ejemplo/README.md` para el detalle de cada uno.
-
-La carpeta se regenera con un script que vive **fuera de este repositorio**
-(en el repo de datos privado): lee los resultados originales, aplica el
-diccionario de anonimización, reescribe `datos-ejemplo/` y verifica con una
-lista negra que no se cuele ningún identificador. Ni el script ni el
-diccionario se publican; solo el resultado ya anonimizado.
-
-## Estructura
-
-```
-BioInCode/
-├── index.html
-├── favicon.svg               # logotipo (dendrograma sobre baldosa de marca)
-├── icon-maskable.svg         # icono adaptable para la PWA (fondo a sangre)
-├── manifest.json             # manifiesto de la PWA
-├── sw.js                     # service worker (caché en tiempo de ejecución)
-├── .nojekyll                 # desactiva el procesado Jekyll de GitHub Pages
-├── datos-ejemplo/            # recorte real anonimizado + su README
-├── recursos/                 # plantillas de scripts (pipeline QIIME2 + R) + su README
-├── tests/                    # batería de verificación (node tests/run.mjs)
-├── .github/workflows/        # verify.yml: CI en cada push/PR a main
-├── css/                      # tokens.css (paleta), base.css, components.css
-└── js/
-    ├── app.js                 # router por hash + carga perezosa de módulos
-    ├── state.js               # almacén compartido (slots: metadata, taxonomy…)
-    ├── lib/
-    │   ├── csv.js               # parser TSV/CSV
-    │   ├── minizip.js           # lector ZIP (.qza/.qzv) + gunzip
-    │   ├── fastq.js             # lector y analizador FASTQ en streaming
-    │   ├── ingest.js            # detección de tipo de archivo
-    │   ├── route.js             # "resultado de ingest → slot del estado"
-    │   ├── stats.js             # Kruskal-Wallis, chi², beta incompleta,
-    │   │                        #   Pearson/Spearman + p-valor, UPGMA
-    │   ├── i18n.js              # traducciones (es/en/it/de/zh) + t()
-    │   ├── pwa.js               # registro del SW + aviso de versión / offline / instalar
-    │   ├── heavyStats.js        # UPGMA / rarefacción en worker si el tamaño lo justifica
-    │   ├── chartEditor.js       # personalizar/arrastrar textos + exportar SVG/PNG
-    │   ├── groupBoxplot.js      # boxplot por grupo + Kruskal-Wallis (alfa y funcional)
-    │   ├── motif.js             # motivo SVG del hero (dendrograma + puntos)
-    │   ├── countStats.js        # recuento microbiano: media/SD/SE en log10 por grupo
-    │   └── exampleData.js       # cargadores de ejemplo (sintéticos y reales)
-    ├── workers/
-    │   ├── fastqWorker.js       # análisis FASTQ fuera del hilo de la UI
-    │   └── statsWorker.js       # UPGMA + curvas de rarefacción fuera del hilo de la UI
-    └── modules/                 # un archivo por módulo (shell, home, upload,
-        │                        # taxaBarplot, alphaDiversity, betaDiversity,
-        │                        # differentialAbundance, microbialCounts, venn,
-        │                        # correlogram, functional, sequenceQC, recursos)
-```
-
-## Recursos (`recursos/`)
-
-Plantillas de scripts **educativas**, adaptadas de un pipeline de metabarcoding
-real: el flujo de QIIME 2 (16S + dos pasos de ITS) en `recursos/pipeline-qiime2/`
-y un par de helpers de R en `recursos/r-analisis/`. Rutas como
-`<<CAMBIA_ESTO_POR_TU_CARPETA>>`, nombres de archivo genéricos, sin datos.
-**No son un procedimiento soportado paso a paso.** La app las lista para
-descargar en `#/recursos`. Ver `recursos/README.md`.
-
-Añadir un módulo: crear el archivo en `js/modules/`, una entrada en
-`moduleLoaders` de `js/app.js` y otra en `ROUTES` de `js/modules/shell.js`.
-
-## Verificación
+## Usarlo en local
 
 ```bash
-node tests/run.mjs          # toda la batería, con resumen final
+git clone https://github.com/BioInCodeee/BioInCode.git
+cd BioInCode
+python3 -m http.server 8000
+# abre http://localhost:8000
 ```
 
-Node ESM sin dependencias de `npm`. Los tests de navegador usan Chrome
-headless vía CDP; los de estadística comparan contra R cuando está disponible
-y, si no, contra una referencia R embebida (modo GOLDEN). Cubre las 14
-rutas en claro/oscuro, el ciclo de sesión, accesibilidad, el desborde móvil
-a 375/768px, la PWA (manifest + service worker + carga offline) y ~40
-comprobaciones numéricas. Detalle en `tests/README.md`.
+No hay nada que instalar ni compilar. Hace falta servirlo por HTTP: al abrir
+`index.html` con doble clic, el navegador bloquea los módulos.
 
-El workflow **verify** (`.github/workflows/verify.yml`) ejecuta `node
-tests/run.mjs` en cada push y pull request a `main` (Ubuntu; sin R → modo
-GOLDEN).
+## Datos de ejemplo
 
-## PWA
+[`datos-ejemplo/`](datos-ejemplo/README.md) contiene un recorte de un estudio real
+de microbioma 16S (42 muestras, 14 grupos) con los nombres de grupos, muestras y
+variables cambiados por otros genéricos. Sirve también para ver qué forma debe
+tener cada archivo. [`recursos/`](recursos/README.md) trae plantillas de scripts
+de QIIME 2 y R.
 
-`manifest.json` + `sw.js` en la raíz. El service worker cachea en tiempo de
-ejecución (network-first para el HTML, cache-first con revalidación para el
-resto del mismo origen), sin lista de precache, porque no hay build step.
-La app se puede instalar (botón en el pie, en navegadores que lo soportan) y
-abre sin conexión con los datos que ya se cargaran. Cuando hay una versión
-nueva aparece un aviso discreto para recargar.
+## Citar, avisar de un error y colaborar
 
-## Notas de desarrollo
-
-- **`js/lib/minizip.js`**: lector de ZIP escrito a mano (sin JSZip) porque el
-  entorno donde se generó este scaffold no tenía acceso de red. Verificado
-  contra un ZIP construido con Node (`zlib.deflateRawSync` / `inflateRawSync`).
-  Si un `.qza` no se lee, comprueba con `unzip -l` que no sea ZIP64.
-- **`js/lib/stats.js`**: el p-valor de chi-cuadrado (gamma incompleta,
-  Lanczos) se verificó contra valores críticos de tabla; el UPGMA, con un caso
-  de juguete con distancias conocidas. La **beta incompleta regularizada**
-  (fracción continua de Lentz, para el p-valor de correlación) se verificó
-  contra `pbeta()` de R en casos analíticos y contra `cor.test` (Anscombe I)
-  a 1e-9; Spearman contra la fórmula exacta `1 − 6·Σd²/(n(n²−1))`.
- Los **índices de diversidad alfa**: Shannon, Simpson (1−D), Pielou (J'),
-  Chao1 corregido por sesgo por muestra, y los estimadores de riqueza por
-  incidencia por grupo (Chao2, jackknife 1º/2º orden, bootstrap, con sus
- errores estándar): se verificaron número a número contra
-  `vegan::diversity()`, `vegan::estimateR()` y `vegan::specpool()` (error
-  relativo < 1e-12 sobre la tabla de conteos de ejemplo y un caso de juguete
-  con singletons/doubletons). Las **curvas de rarefacción** (`rarefactionCurve`,
-  esperanza analítica de riqueza de Hurlbert 1971 con `logGamma` para los
-  combinatorios, sin remuestreo) se verificaron contra `vegan::rarefy()` en 5
-  muestras × ~60 profundidades de la tabla de conteos de ejemplo (error
-  relativo máximo 2·10⁻¹⁰).
-- **`js/lib/fastq.js`**: un solo recorrido en streaming acumula todas las
-  métricas; los percentiles de calidad por posición salen de un histograma
-  `[posición][Phred]`, sin guardar las lecturas. **No sustituye a
-  DADA2/QIIME2**: son estadísticas descriptivas sobre el FASTQ tal cual.
-- **Rendimiento con datasets grandes**, medido antes de tocar nada
-  (`tests/perf-stress.mjs`, dataset sintético de 260 muestras × 2800 taxones).
-  Bloqueaban el hilo principal: las **curvas de rarefacción** de todas las
-  muestras (~530 ms) y el **UPGMA** del mapa de calor beta (O(n³): ~170 ms a
-  520 muestras). Ambos se movieron a `js/workers/statsWorker.js` vía
-  `js/lib/heavyStats.js`, que solo usa el worker por encima de un umbral de
-  tamaño (por debajo calcula en el hilo principal, sin el coste de arrancarlo).
-  Con el worker el hueco máximo entre frames baja a ~17-20 ms. **No** se
-  tocaron: el correlograma (acotado por diseño a ≤ ~40 variables, ~35 ms), la
-  matriz Bray-Curtis (solo para el ejemplo sintético de 20 muestras) y el
-  render de la tabla de abundancia diferencial (~150 ms para 4200 filas: es
-  trabajo de DOM que un worker no puede hacer; el arreglo sería virtualizar la
-  tabla).
+- **Citar:** botón «Cite this repository» de GitHub, o [`CITATION.cff`](CITATION.cff).
+  Cita también el método que uses; para la abundancia diferencial calculada aquí,
+  Zhou, H., He, K., Chen, J., y Zhang, X. (2022). LinDA: linear models for
+  differential abundance analysis of microbiome compositional data. *Genome
+  Biology, 23*, 95. <https://doi.org/10.1186/s13059-022-02655-5>
+- **Errores y propuestas:** [abre un issue](https://github.com/BioInCodeee/BioInCode/issues)
+  o escribe a bioincode.info@gmail.com. No adjuntes datos sin publicar: basta con
+  las primeras filas y nombres inventados.
+- **Código:** estructura, pruebas y notas técnicas en
+  [`docs/DESARROLLO.md`](docs/DESARROLLO.md).
 
 ## Licencia
 
-MIT: ver `LICENSE`.
+[MIT](LICENSE). Incluye [jsfive](js/vendor/jsfive/README.md) para leer HDF5 y las
+fuentes de [`fonts/`](fonts).
