@@ -136,6 +136,8 @@ const SUITE = [
   { name: 'permanova-rscript', file: 'permanova-rscript.mjs', kind: 'R' },
   { name: 'repeated-units', file: 'repeated-units.mjs', kind: 'estático' },
   { name: 'repeated-units-ui', file: 'repeated-units-ui.mjs', kind: 'navegador' },
+  { name: 'indval-core', file: 'indval-core.mjs', kind: 'estático' },
+  { name: 'indval-r', file: 'indval-r.mjs', kind: 'R' },
   { name: 'stats/betaDistances', file: 'stats/betaDistances.mjs', kind: 'estático' },
   { name: 'beta-counts-ui', file: 'beta-counts-ui.mjs', kind: 'navegador' },
   { name: 'beta-rscript', file: 'beta-rscript.mjs', kind: 'R' },
