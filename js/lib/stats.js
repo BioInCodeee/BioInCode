@@ -188,6 +188,13 @@ export function rarefactionCurve(counts, nPoints = 50) {
 // aplica el factor de muestra pequeña ssc = (n−1)/n. Verificados número a número
 // contra la salida real de specpool() (ver README, "Notas de desarrollo").
 
+/** Bits a 1 de un entero de 32 bits. */
+function popcount32(v) {
+  v -= (v >>> 1) & 0x55555555;
+  v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+  return Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
+}
+
 /**
  * @param {number[][]} siteBySpecies  matriz muestra × taxón: n filas (muestras
  *   del grupo) × S columnas (taxones). Solo importa si cada celda es > 0.
@@ -253,20 +260,34 @@ export function incidenceRichnessEstimators(siteBySpecies) {
   }
 
   // Bootstrap SE: Σ pn(1−pn) + 2·Σ_{j<k} [ (co-ausencias_jk / n)^n − pn_j·pn_k ]
-  const obs = [];
-  for (let j = 0; j < S; j++) if (freq[j] > 0) obs.push(j);
-  const m = obs.length;
-  const pn = obs.map((j) => Math.pow(1 - freq[j] / n, n));
+  // Los taxones con el mismo patrón de ausencias dan el mismo término: se
+  // agrupan y se compara patrón con patrón (con miles de ASV, comparar taxón a
+  // taxón bloqueaba la página minutos). Cada patrón va en palabras de 32 bits.
+  const words = Math.ceil(n / 32);
+  const patterns = new Map(); // patrón → { bits de ausencia, pn, nº de taxones }
+  for (let j = 0; j < S; j++) {
+    if (freq[j] === 0) continue;
+    const bits = new Int32Array(words);
+    for (let si = 0; si < n; si++) if (!(siteBySpecies[si][j] > 0)) bits[si >> 5] |= 1 << (si & 31);
+    const id = bits.join();
+    const same = patterns.get(id);
+    if (same) same.count++;
+    else patterns.set(id, { bits, pn: Math.pow(1 - freq[j] / n, n), count: 1 });
+  }
+  const G = patterns.size;
+  const bits = new Int32Array(G * words), pn = new Float64Array(G), count = new Float64Array(G);
+  [...patterns.values()].forEach((g, x) => { bits.set(g.bits, x * words); pn[x] = g.pn; count[x] = g.count; });
+  const powN = Float64Array.from({ length: n + 1 }, (_, k) => Math.pow(k / n, n));
   let varBoot = 0;
-  for (let x = 0; x < m; x++) varBoot += pn[x] * (1 - pn[x]);
-  for (let x = 0; x < m; x++) {
+  for (let x = 0; x < G; x++) {
+    varBoot += count[x] * count[x] * pn[x] * (1 - pn[x]); // cada taxón consigo mismo y con los de su patrón
+    let sum = 0;
     for (let y = 0; y < x; y++) {
       let bothAbsent = 0;
-      for (let si = 0; si < n; si++) {
-        if (!(siteBySpecies[si][obs[x]] > 0) && !(siteBySpecies[si][obs[y]] > 0)) bothAbsent++;
-      }
-      varBoot += 2 * (Math.pow(bothAbsent / n, n) - pn[x] * pn[y]);
+      for (let w = 0; w < words; w++) bothAbsent += popcount32(bits[x * words + w] & bits[y * words + w]);
+      sum += count[y] * (powN[bothAbsent] - pn[x] * pn[y]);
     }
+    varBoot += 2 * count[x] * sum;
   }
 
   return {

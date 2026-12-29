@@ -50,4 +50,14 @@ cat(jsonlite::toJSON(o, digits = 17))`;
   },
 });
 
-done('richness', ok && sObsOk);
+// una tabla de ASV no puede bloquear la página: comparando taxón a taxón, este caso pasaba de 15 s
+const t0 = performance.now();
+let seed = 3;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const prev = Array.from({ length: 20000 }, () => Math.min(1, 0.02 / (rnd() + 0.01)));
+incidenceRichnessEstimators(Array.from({ length: 50 }, () => prev.map((p) => (rnd() < p ? 1 : 0))));
+const ms = performance.now() - t0;
+const fast = ms < 5000;
+console.log(`  20.000 taxones × 50 muestras en ${ms.toFixed(0)} ms (máximo 5000)  ${fast ? 'OK' : 'FAIL'}`);
+
+done('richness', ok && sObsOk && fast);
