@@ -650,3 +650,90 @@ export function phyloScript(o) {
     'plot(arbol, cex = 0.8)\nadd.scale.bar()\nwrite.tree(arbol)' + rTail(t('rs.writeTree')));
   return assembleScript('bioincode_arbol_nj.R', parts);
 }
+
+/**
+ * IndVal.g con indicspecies, sobre la misma matriz de abundancia relativa que
+ * usa la app. El p se cuenta aquí, reparto a reparto, con los empates con
+ * tolerancia: el «>=» exacto de multipatt pierde los repartos que solo cambian
+ * los nombres de los grupos.
+ *
+ * @param {{level:string, groupCol:string, blockCol:string, scheme:'free'|'within'|'between',
+ *          permutations:number, minPrev:number, threshold:number, sampleIds:string[],
+ *          groups:string[], blocks:string[]|null, groupOrder:string[], taxa:string[], rel:number[][]}} o
+ */
+export function indvalScript(o) {
+  const group = o.groupCol;
+  const params = [
+    [t('rs.pGrouping'), t('rs.pGroupingAlpha', { group, k: o.groupOrder.length, n: o.sampleIds.length })],
+    [t('rs.pLevel'), String(o.level)],
+    [t('rs.pMinPrev'), t('rs.pIndvalPrev', { prev: o.minPrev * 100 })],
+    [t('rs.pPermutations'), String(o.permutations)],
+  ];
+  if (o.blockCol) params.push([t('rs.pBlock'), o.blockCol]);
+  params.push([t('rs.pAlpha'), String(o.threshold)]);
+
+  const header = rHeader({
+    title: t('rs.indvalTitle', { group }), what: t('rs.indvalWhat', { group }),
+    functions: ['indicspecies::multipatt(func = "IndVal.g", duleg = TRUE)', 'stats::p.adjust(method = "BH")'],
+    methodIds: ['indval', 'bh'], params,
+  });
+
+  const parts = [header, rPackages(['indicspecies']), rSection(t('rs.secData'))];
+  parts.push(rTable('abundancia', [
+    { name: 'taxon', values: o.taxa, type: 'str' },
+    ...o.sampleIds.map((s, i) => ({ name: s, values: o.rel[i], type: 'num' })),
+  ], { file: 'abundancia_nivel' + safeName(String(o.level)) + '.tsv', what: t('rs.dRelative') }));
+  parts.push(rTable('muestras', [
+    { name: 'muestra', values: o.sampleIds, type: 'str' },
+    { name: 'grupo', values: o.groups, type: 'str' },
+    ...(o.blocks ? [{ name: 'bloque', values: o.blocks, type: 'str' }] : []),
+  ], { file: 'muestras_' + safeName(group) + '.tsv', what: t('rs.dGroups', { group }) }));
+  parts.push([
+    'x <- t(as.matrix(abundancia[, -1]))',
+    'colnames(x) <- abundancia$taxon',
+    'rownames(x) <- muestras$muestra',
+    'x <- x[, colMeans(x > 0) >= ' + rNum(o.minPrev) + ' - 1e-9, drop = FALSE]',
+    'grupo <- factor(muestras$grupo, levels = ' + rVec(o.groupOrder, 'str') + ')',
+    'permutaciones <- ' + rNum(o.permutations),
+    'nivel_significancia <- ' + rNum(o.threshold),
+  ].join('\n'));
+
+  const repartir = {
+    free: 'repartir <- function() sample(grupo)',
+    within: [
+      'bloque <- factor(muestras$bloque)',
+      'repartir <- function() {',
+      '  g <- grupo',
+      '  for (i in split(seq_along(g), bloque)) g[i] <- grupo[i[sample.int(length(i))]]',
+      '  g',
+      '}',
+    ].join('\n'),
+    between: [
+      'bloque <- factor(muestras$bloque)',
+      'grupo_del_bloque <- grupo[match(levels(bloque), bloque)]',
+      'repartir <- function() sample(grupo_del_bloque)[as.integer(bloque)]',
+    ].join('\n'),
+  }[o.scheme];
+
+  parts.push(rSection(t('rs.secIndval')));
+  parts.push(rComment(t('rs.indvalScheme_' + o.scheme)) + '\n' + repartir);
+  parts.push([
+    'set.seed(42)',
+    'maximo <- function(g) multipatt(x, g, duleg = TRUE, control = how(nperm = 1))',
+    'observado <- maximo(grupo)',
+    'veces <- rep(1, ncol(x))',
+    'for (i in seq_len(permutaciones)) {',
+    '  veces <- veces + (maximo(repartir())$sign$stat >= observado$sign$stat - 1e-10)',
+    '}',
+    'elegido <- cbind(seq_len(ncol(x)), observado$sign$index)',
+    'resultado <- data.frame(',
+    '  taxon = colnames(x), grupo = levels(grupo)[observado$sign$index],',
+    '  A = observado$A[elegido], B = observado$B[elegido], estadistico = observado$sign$stat,',
+    '  p = veces / (permutaciones + 1)',
+    ')',
+    'resultado$q <- p.adjust(resultado$p, "BH")',
+    'significativos <- resultado[resultado$q < nivel_significancia, ]',
+    'print(significativos[order(-significativos$estadistico), ], row.names = FALSE, digits = 4)',
+  ].join('\n'));
+  return assembleScript('bioincode_indval_nivel' + safeName(String(o.level)) + '.R', parts);
+}

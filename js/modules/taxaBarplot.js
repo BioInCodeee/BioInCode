@@ -1,3 +1,4 @@
+import { renderIndval } from './indvalView.js';
 import { state, subscribe } from '../state.js';
 import { communityLevels, levelKeys } from '../lib/community.js';
 import { communityNote } from '../lib/communityNote.js';
@@ -363,6 +364,7 @@ const BM_METHODS = [
   { id: 'kw', label: 'bmMethodKw', help: 'bmMethodKwHelp', equiv: 'lefse-like' },
   { id: 'linda', label: 'bmMethodLinda', help: 'bmMethodLindaHelp', equiv: 'linda' },
   { id: 'rf', label: 'bmMethodRf', help: 'bmMethodRfHelp', equiv: 'rf-biomarkers' },
+  { id: 'indval', label: 'bmMethodIndval', help: 'bmMethodIndvalHelp', equiv: 'indval' },
 ];
 
 export function render(container) {
@@ -379,6 +381,7 @@ export function render(container) {
   let sbMaxRings = 4;          // anillos visibles a la vez desde el foco (rendimiento con datasets grandes)
   let qThresh = 0.05;          // umbral q (BH) de la vista de biomarcadores
   let bmMethod = 'kw';         // 'kw' | 'linda' (solo con conteos) | 'rf' (importancia frente a variables "sombra", sin p-valor)
+  const indvalOpt = { block: '', permutations: 999 };
   let bmScore = 'cliffs';      // 'cliffs' | 'lda' | 'rf' — qué score manda en el gráfico y el orden por defecto
   let bmSort = { key: 'delta', dir: 'desc' };
   let bmView = 'single';       // 'single' (un método, el de siempre) | 'volcano' (δ de Cliff × −log10 q, mismo método y umbral) | 'consensus' (panel taxón × método)
@@ -1845,7 +1848,7 @@ export function render(container) {
     // aviso de equivalencia (Nivel C, js/lib/methodEquivalence.js): ninguno
     // de los métodos reproduce la herramienta de la que toma la idea; la
     // vista de consenso los junta, así que avisa de todos
-    container.appendChild(methodNotice(BM_METHODS.filter((m) => (bmView === 'consensus' ? m.id !== 'linda' || withCounts : m.id === bmMethod)).map((m) => m.equiv)));
+    container.appendChild(methodNotice(BM_METHODS.filter((m) => (bmView === 'consensus' ? m.id !== 'linda' || withCounts : m.id === bmMethod)).filter((m) => bmView !== 'consensus' || m.id !== 'indval').map((m) => m.equiv)));
     container.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-retired>' + t('barplots.bmAncombcRetired') + ' <a href="#/diferencial">' + t('barplots.bmGoLinda') + '</a></p>');
     container.insertAdjacentHTML('beforeend', glossaryLinkHtml('biomarkers'));
 
@@ -1861,7 +1864,7 @@ export function render(container) {
         bmView = v;
         // Random Forest no da p-valor (da importancia): el volcano no tiene
         // eje Y con él, así que entrar al volcano vuelve a Kruskal-Wallis
-        if (v === 'volcano' && bmMethod === 'rf') { bmMethod = 'kw'; bmScore = 'cliffs'; bmSort = { key: 'delta', dir: 'desc' }; }
+        if (v === 'volcano' && (bmMethod === 'rf' || bmMethod === 'indval')) { bmMethod = 'kw'; bmScore = 'cliffs'; bmSort = { key: 'delta', dir: 'desc' }; }
         paint();
       },
       helpKey: bmView === 'consensus' ? 'barplots.bmViewConsensusHelp' : bmView === 'volcano' ? 'barplots.bmViewVolcanoHelp' : undefined,
@@ -1936,7 +1939,7 @@ export function render(container) {
       b.className = 'ql-seg-btn' + (bmMethod === v ? ' is-on' : '');
       b.textContent = t('barplots.' + label);
       b.title = t('barplots.' + help);
-      if (isVolcano && v === 'rf') { b.disabled = true; b.title = t('barplots.bmVolcanoNoRf'); }
+      if (isVolcano && (v === 'rf' || v === 'indval')) { b.disabled = true; b.title = t('barplots.bmVolcanoNoRf'); }
       if (v === 'linda' && !withCounts) { b.disabled = true; b.title = t('barplots.bmLindaNeedsCounts'); }
       b.addEventListener('click', () => {
         if (bmMethod === v) return;
@@ -1951,7 +1954,8 @@ export function render(container) {
     if (isVolcano) methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('barplots.bmVolcanoNoRf') + '</p>');
     if (!withCounts) methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help" data-bm-needs-counts>' + t('barplots.bmLindaNeedsCounts') + '</p>');
     methodField.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('barplots.' + BM_METHODS.find((m) => m.id === bmMethod).help) + '</p>');
-    methodField.insertAdjacentHTML('beforeend', glossaryLinkHtml({ kw: 'kruskal', linda: 'linda', rf: 'randomforest' }[bmMethod]));
+    const glos = { kw: 'kruskal', linda: 'linda', rf: 'randomforest' }[bmMethod];
+    if (glos) methodField.insertAdjacentHTML('beforeend', glossaryLinkHtml(glos));
     // el title= de cada botón no se ve en táctil ni con teclado, y la ayuda de
     // arriba solo describe el método elegido: todas, plegadas y a la vista
     methodField.insertAdjacentHTML('beforeend', moreDetailsHtml(t('barplots.bmMethodCompare'),
@@ -1980,6 +1984,25 @@ export function render(container) {
       rfNote.className = 'ql-field-help';
       rfNote.textContent = t('barplots.bmRfSigNote');
       controls.appendChild(rfNote);
+    }
+
+    if (bmMethod === 'indval') {
+      grid.appendChild(controls);
+      container.appendChild(grid);
+      const card = document.createElement('section');
+      card.className = 'ql-card ql-panel';
+      card.style.marginTop = '20px';
+      card.innerHTML = '<h2>' + t('barplots.bmTableTitle') + '</h2>';
+      container.appendChild(card);
+      if (!state.metadata || !groupCol) {
+        chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('barplots.bmNeedGroup') + '</p>');
+        return;
+      }
+      renderIndval({
+        table, controls, chartPanel, tableCard: card, level, groupCol, qThresh, opt: indvalOpt, paint,
+        drawBars: (rows, groups, rScript) => drawBiomarkerBars(svg, chartPanel, chartWrap, tooltip, rows, groups, 'indval', rScript),
+      });
+      return;
     }
 
     // score del gráfico: δ de Cliff (no asume normalidad) o LDA bootstrapeado
@@ -2320,7 +2343,7 @@ export function render(container) {
     }
 
     const ctx = { table, sampleKey, taxonHeaders, rowSum, resolveGroup, groups, relByTaxon, qThresh, level, groupCol };
-    let METHODS = BM_METHODS.map((m) => [m.id, t('barplots.' + m.label)]);
+    let METHODS = BM_METHODS.filter((m) => m.id !== 'indval').map((m) => [m.id, t('barplots.' + m.label)]);
     let results = METHODS.map(([m]) => (m === 'linda' && !levelHasCounts(level) ? { error: 'barplots.bmLindaNeedsCounts' } : computeSigSet(m, ctx)));
     // LinDA pide conteos y réplicas: si no puede, se dice por qué y cuentan los demás
     const li = METHODS.findIndex(([m]) => m === 'linda');
@@ -2406,7 +2429,7 @@ export function render(container) {
     tableCard.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('barplots.bmConsFull', { n: fullConsensus, m: METHODS.length }) + '</p>');
   }
 
-  function drawBiomarkerBars(svg, mount, chartWrap, tooltip, sig, groups, bmScore) {
+  function drawBiomarkerBars(svg, mount, chartWrap, tooltip, sig, groups, bmScore, rScript = null) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     if (sig.length === 0) {
       svg.setAttribute('viewBox', '0 0 400 80');
@@ -2415,7 +2438,7 @@ export function render(container) {
       svg.appendChild(tx);
       wasEditing = editor && editor.isEditing ? editor.isEditing() : false;
       if (editor) { editor.destroy(); editor = null; }
-      editor = attachChartEditor({ key: 'taxaBiomarkers', svg, mount, filename: t('barplots.bmTitle'), lang: getLang(), elements: [], onReset: () => paint(), startEditing: wasEditing });
+      editor = attachChartEditor({ key: 'taxaBiomarkers', svg, mount, filename: t('barplots.bmTitle'), lang: getLang(), elements: [], onReset: () => paint(), startEditing: wasEditing, rScript });
       return;
     }
     const labelChars = Math.max(...sig.map((s) => s.label.length), 8);
@@ -2446,7 +2469,7 @@ export function render(container) {
     svg.style.width = '';
     svg.style.maxWidth = '';
 
-    const scoreOf = (s) => (bmScore === 'lda' ? s.ldaScore : bmScore === 'rf' ? s.rfImportance : s.delta);
+    const scoreOf = (s) => (bmScore === 'lda' ? s.ldaScore : bmScore === 'rf' ? s.rfImportance : bmScore === 'indval' ? s.stat : s.delta);
     const maxAbs = Math.max(...sig.map((s) => Math.abs(scoreOf(s))), 0.2);
     // orden de las filas y rango del eje (Ajustes > Estructura); 'original' =
     // el orden ya calculado (score descendente), rango por defecto 0..máximo
@@ -2472,7 +2495,7 @@ export function render(container) {
     svg.appendChild(svgEl('line', { x1: marginL, x2: marginL, y1: marginT - 6, y2: barsBottom, class: 'ql-baseline-line' }));
 
     const axT = svgEl('text', { x: marginL + innerW / 2, y: axisY, class: 'ql-axis-label', 'text-anchor': 'middle', 'data-ce': 'xtitle' });
-    axT.textContent = bmScore === 'lda' ? t('barplots.bmAxisLda') : bmScore === 'rf' ? t('barplots.bmAxisRf') : t('barplots.bmAxisDelta');
+    axT.textContent = bmScore === 'lda' ? t('barplots.bmAxisLda') : bmScore === 'rf' ? t('barplots.bmAxisRf') : bmScore === 'indval' ? t('indval.colStat') : t('barplots.bmAxisDelta');
     svg.appendChild(axT);
     const yTb = svgEl('text', {
       x: 14, y: marginT + (barsBottom - marginT) / 2, class: 'ql-axis-label', 'text-anchor': 'middle',
@@ -2496,7 +2519,8 @@ export function render(container) {
       rect.addEventListener('mouseenter', () => {
         showTooltipCentral(chartWrap, marginL + w, y + rowH / 2, s.label, [
           t('barplots.bmEnrichedIn', { group: s.enrichedGroup }) +
-          ' · δ = ' + s.delta.toFixed(3) + (s.ldaScore == null ? '' : ' · LDA = ' + s.ldaScore.toFixed(3)) +
+          (s.delta == null ? ' · ' + t('indval.colStat') + ' = ' + s.stat.toFixed(3) : ' · δ = ' + s.delta.toFixed(3)) +
+          (s.ldaScore == null ? '' : ' · LDA = ' + s.ldaScore.toFixed(3)) +
           (s.rfImportance == null ? '' : ' · ' + t('barplots.ttImportance', { v: s.rfImportance.toFixed(4) })) +
           (s.q == null ? '' : ' · q = ' + formatP(s.q)),
         ], { svg, W, H, tooltip });
@@ -2544,6 +2568,7 @@ export function render(container) {
       onFigureOptionsChange: () => paint(),
       onReset: () => paint(),
       startEditing: wasEditing,
+      rScript,
     });
   }
 

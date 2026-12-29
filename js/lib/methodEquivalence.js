@@ -46,6 +46,7 @@ export const METHODS = Object.freeze({
   rarefy: { level: 'B', tool: 'vegan::rrarefy', where: 'R' },
   linda: { level: 'B', tool: 'LinDA::linda', where: 'R' },
   // Nivel C
+  indval: { level: 'B', tool: 'indicspecies::multipatt', where: 'R' },
   'lefse-like': { level: 'C', tool: 'LEfSe', where: 'Galaxy/Python (Segata et al. 2011)' },
   'rf-biomarkers': { level: 'C', tool: 'Random Forest (randomForest/Boruta)', where: 'R' },
   'msa-progressive': { level: 'C', tool: 'MAFFT/MUSCLE', where: null },

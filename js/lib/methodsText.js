@@ -15,6 +15,7 @@ import { t, getLang } from './i18n.js';
 import { lindaOrigin } from './lindaData.js';
 import { getPermanovaUsed } from './permanovaUsed.js';
 import { getAlphaUnitUsed } from './alphaUnitUsed.js';
+import { getIndvalUsed } from './indvalUsed.js';
 import { communityLevels } from './community.js';
 import { betaUsed } from './betaSource.js';
 
@@ -98,6 +99,12 @@ export function methodsText(selectedIds) {
       levels: levels.length ? M(levels.length > 1 ? 'levelTagN' : 'levelTag1', { levels: levels.join(', ') }) : '',
       group: firstGroup ? M('groupTag', { col: firstGroup }) : '',
     }) + (cl.derived ? M('barplotsDerived') : ''));
+  }
+
+  const iv = sel.has('barplots') && getIndvalUsed();
+  if (iv) {
+    P.push(M('indval', { level: iv.level, col: iv.groupCol, n: iv.permutations }) +
+      (iv.blockCol ? M(iv.scheme === 'between' ? 'indvalBetween' : 'indvalWithin', { col: iv.blockCol }) : ''));
   }
 
   // --- diversidad alfa ---

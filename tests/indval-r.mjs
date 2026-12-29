@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { hasR, hasRPackage, skip } from './lib/env.mjs';
 const { indvalTest } = await import('../js/lib/indval.js');
+const { indvalScript } = await import('../js/lib/rScriptBuilders.js');
 const { coreAnalysis } = await import('../js/lib/core.js');
 const { mulberry32 } = await import('../js/lib/groupBoxplot.js');
 
@@ -54,6 +55,24 @@ for (const [name, spec] of [['sin bloque', { g: groups, b: null }], ['pilas ente
   const dp = Math.max(...r.rows.map((t, j) => Math.abs(t.p - out.p[j]))), dq = Math.max(...r.rows.map((t, j) => Math.abs(t.q - out.q[j])));
   check(`${name}: mismos p y q con las mismas permutaciones (máx. dif. ${dp.toExponential(1)})`, dp < 1e-12 && dq < 1e-12);
   check(`${name}: el p que imprime multipatt nunca es mayor`, r.rows.every((t, j) => out.propio[j] <= t.p + 1e-12));
+}
+
+// el script descargable corre tal cual y da los mismos A, B y √IndVal; el p, con otra
+// secuencia de azar, se parece
+for (const [scheme, g, b] of [['free', groups, null], ['between', groups, block], ['within', groups.map((_, i) => ['a', 'b'][i % 2]), block]]) {
+  const r = indvalTest({ rel, groups: g, block: b, permutations: 999, seed: 7 });
+  const taxa = Array.from({ length: T }, (_, j) => 'g__T "' + j + '" ñ');
+  const s = indvalScript({ level: '6', groupCol: 'lote', blockCol: b ? 'pila' : '', scheme, permutations: 999, minPrev: 0.1, threshold: 0.05,
+    sampleIds: rel.map((_, i) => 'S-' + i), groups: g, blocks: b, groupOrder: r.groups, taxa, rel });
+  writeFileSync(join(dir, 'script.R'), s.text);
+  s.dataFiles.forEach((f) => writeFileSync(join(dir, f.filename), f.text));
+  writeFileSync(join(dir, 'probe.R'), 'invisible(capture.output(source("script.R")))\nwriteLines(as.character(jsonlite::toJSON(resultado, digits = NA)), "out.json")');
+  execFileSync('Rscript', ['probe.R'], { cwd: dir, stdio: ['ignore', 'ignore', 'pipe'] });
+  const out = JSON.parse(readFileSync(join(dir, 'out.json'), 'utf8'));
+  const same = out.length === r.rows.length && out.every((o, j) => o.taxon === taxa[r.rows[j].taxon] && o.grupo === r.rows[j].group && Math.abs(o.estadistico - r.rows[j].stat) < 1e-10);
+  const dp = Math.max(...out.map((o, j) => Math.abs(o.p - r.rows[j].p)));
+  check(`script descargable (${scheme}): mismos taxones, grupo y √IndVal`, same, String(out.length));
+  check(`script descargable (${scheme}): p a menos de 0,06 del de la app`, dp < 0.06, dp.toFixed(3));
 }
 
 if (hasRPackage('microbiome')) {
