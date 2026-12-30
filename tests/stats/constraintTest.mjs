@@ -100,7 +100,16 @@ console.log('3. errores y casos sin test');
   checks('constante por bloque: between, pMin de 8! repartos', r.scheme === 'between' && r.arrangements === 40320);
   const two = blk.map((b) => (+b.slice(1) < 4 ? 'A' : 'B'));
   r = e([{ name: 't', type: 'cat', values: two }, perBlock, { name: 'q', type: 'num', values: blk.map((b) => (+b.slice(1)) ** 2) }, { name: 'q3', type: 'num', values: blk.map((b) => (+b.slice(1)) ** 3) }, { name: 'q4', type: 'num', values: blk.map((b) => (+b.slice(1)) ** 4) }, { name: 'q5', type: 'num', values: blk.map((b) => (+b.slice(1)) ** 5) }, { name: 'q6', type: 'num', values: blk.map((b) => (+b.slice(1)) ** 6) }], { block: blk });
-  checks('tantas variables como bloques → noResidual', r.error === 'permErr.noResidual' || r.error === 'permErr.aliased');
+  checks('tantas variables como bloques → noResidual', r.error === 'permErr.noResidual' || r.error === 'permErr.noResidualBlocks' || r.error === 'permErr.aliased');
+  const three = blk.map((b) => (+b.slice(1) < 3 ? 'A' : +b.slice(1) < 6 ? 'B' : 'C'));
+  const few = constraintTest(D.slice(0, 9).map((row) => row.slice(0, 9)), { vars: [{ name: 't', type: 'cat', values: three.slice(0, 9).map((_, i) => ['a', 'b', 'c'][Math.floor(i / 3)]) }], block: blk.slice(0, 9) }, { permutations: 19 });
+  checks('pocas pilas para las variables: el mensaje habla de bloques', few.error === 'permErr.noResidualBlocks' && few.b === 3);
+  // factorial 2×2 entre 4 pilas, sin efecto de t1: los repartos que confunden t1 con t2 no pueden bajar su p
+  const pile = [0, 0, 1, 1, 2, 2, 3, 3];
+  const off = [0, 1, 0, 1];
+  const Y = pile.map((b, i) => [off[b] + (i % 2 ? 0.1 : -0.1)]);
+  const f = constraintTest(euclid(Y), { vars: [{ name: 't1', type: 'cat', values: pile.map((b) => (b < 2 ? '0' : '1')) }, { name: 't2', type: 'cat', values: pile.map((b) => (b % 2 ? 'b' : 'a')) }], block: pile.map(String) }, { permutations: 199 });
+  checks(`efecto nulo de t1: p = ${f.terms?.[0].p}`, !f.error && f.terms[0].p === 1);
 }
 
 const NSIM = parseInt(process.env.BIOINCODE_PERMSIM || '400', 10);

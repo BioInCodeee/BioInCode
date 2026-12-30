@@ -6,6 +6,7 @@ import { APP_ROOT } from '../lib/env.mjs';
 import { Y, X, SAMPLES } from './_varespec.mjs';
 
 const { dbrda } = await import(APP_ROOT + '/js/lib/constrainedOrdination.js');
+const { constraintTest } = await import(APP_ROOT + '/js/lib/permanovaModel.js');
 
 // GOLDEN: modelo$CCA$eig y $wa de dbrda(vegdist(varespec, "bray") ~ N + P + K)
 const EIG = [0.490088036190,0.275063739161,0.125163369276];
@@ -46,6 +47,20 @@ ok = verify({ name: 'eig 2', js: two.eig, golden: EIG2, tol: 1e-8 }) && ok;
 checks('eje 2 = CA$u[,1]', absCor(two.siteScores.map((s) => s[1]), U1) > 1 - 1e-8);
 checks('el eje MDS no cuenta como restringido', Math.abs(two.constrainedInertia - two.eig[0]) < 1e-12);
 
+console.log('distancias no euclídeas: la parte restringida cuenta los autovalores negativos, como vegan');
+{
+  let z = 11;
+  const u = () => (z = (z * 48271) % 2147483647) / 2147483647;
+  const pts = Array.from({ length: 16 }, () => Array.from({ length: 4 }, () => u()));
+  const M = pts.map((a) => pts.map((b) => a.reduce((s, v, k) => s + Math.abs(v - b[k]), 0)));
+  const Xm = pts.map(() => Array.from({ length: 10 }, () => u()));
+  const names = Xm[0].map((_, i) => 'v' + i);
+  const o = dbrda(M, Xm, names, pts.map((_, i) => 'S' + i));
+  const tst = constraintTest(M, { vars: names.map((name, j) => ({ name, type: 'num', values: Xm.map((row) => row[j]) })) }, { permutations: 0 });
+  checks('hay algún autovalor restringido negativo', o.eig.length < 10);
+  checks(`proporción restringida (${o.proportionConstrained.toFixed(4)}) = R² del test (${tst.model.R2.toFixed(4)})`, Math.abs(o.proportionConstrained - tst.model.R2) < 1e-9);
+}
+
 console.log('errores');
 const holes = D.map((row) => row.slice());
 holes[0][1] = holes[1][0] = NaN;
@@ -64,6 +79,15 @@ for (const [tag, Xs] of [['3 variables', P.map(() => [rnd(), rnd(), rnd()])], ['
   dbrda(big, Xs, Xs[0].map((_, i) => 'v' + i), P.map((_, i) => 'S' + i));
   const ms = performance.now() - t0;
   checks(`300 muestras, ${tag}: ${ms.toFixed(0)} ms (< 5000)`, ms < 5000);
+}
+
+{
+  const m = 500;
+  const Q = Array.from({ length: m }, (_, i) => [rnd() + (i % 2), rnd(), rnd(), rnd()]);
+  const t0 = performance.now();
+  dbrda(Q.map((a) => Q.map((b) => bray(a, b))), Q.map((_, i) => [i % 2]), ['g'], Q.map((_, i) => 'S' + i));
+  const ms = performance.now() - t0;
+  checks(`500 muestras, 1 variable: ${ms.toFixed(0)} ms con la matriz (< 2000)`, ms < 2000);
 }
 
 done('dbrda', ok);

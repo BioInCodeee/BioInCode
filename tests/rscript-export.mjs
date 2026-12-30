@@ -185,7 +185,7 @@ try {
   })()`;
   for (const [method, addCat] of [['RDA', null], ['CCA', null], ['RDA', 'fase'], ['CCA', 'fase']]) {
     console.log('\n· ' + method + (addCat ? ' con la variable categórica "' + addCat + '"' : ''));
-    await clickSeg('/^RDA\\/CCA$/'); await sleep(1500);
+    await clickSeg('/^RDA \\/ CCA/'); await sleep(1500);
     await clickSeg('/^' + method + '$/'); await sleep(1500);
     if (addCat) {
       // solo la categórica: en este ejemplo "fase" es colineal con "tiempo_dias" (cada fase

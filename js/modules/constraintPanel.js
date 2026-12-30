@@ -31,7 +31,7 @@ function field(label, opts, current, onChange, attr, help) {
 function fill(body, res, method) {
   const note = (html, cls = 'ql-field-help') => body.insertAdjacentHTML('beforeend', '<p class="' + cls + '">' + html + '</p>');
   if (res.error) {
-    body.innerHTML = '<p class="ql-field-help">' + t(res.error, { term: escapeHtml(res.term || '') }) + '</p>';
+    body.innerHTML = '<p class="ql-field-help">' + t(res.error, { term: escapeHtml(res.term || ''), b: res.b }) + '</p>';
     return;
   }
   body.innerHTML = '';
@@ -55,7 +55,7 @@ function fill(body, res, method) {
  * @param {HTMLElement} parent
  * @param {{method:'rda'|'dbrda', D:number[][], vars:object[], block:string, blockValues:any[]|null,
  *   blockOptions:string[], unitCol:string|null, permutations:number,
- *   onBlock:(v:string)=>void, onPerms:(n:number)=>void}} o
+ *   onBlock:(v:string)=>void, onPerms:(n:number)=>void, onResult:(res:object)=>void}} o
  */
 export function constraintPanel(parent, o) {
   const card = document.createElement('section');
@@ -76,11 +76,12 @@ export function constraintPanel(parent, o) {
 
   const spec = { vars: o.vars, block: o.blockValues };
   const key = JSON.stringify([spec, o.permutations, o.D]);
-  if (cache && cache.key === key) { fill(body, cache.res, o.method); return; }
+  const show = (res) => { fill(body, res, o.method); o.onResult(res); };
+  if (cache && cache.key === key) { show(cache.res); return; }
   body.innerHTML = '<p class="ql-panel-note" role="status">' + t('beta.permCalculating') + '</p>';
   // si la página se repinta mientras tanto, `body` ya no está en el documento
   constraintTestAsync(o.D, spec, { permutations: o.permutations }).then((res) => {
     cache = { key, res };
-    if (body.isConnected) fill(body, res, o.method);
+    if (body.isConnected) show(res);
   });
 }

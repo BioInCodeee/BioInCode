@@ -407,7 +407,8 @@ export function constraintTest(D, spec, opt = {}) {
   if (alias) return { error: 'permErr.aliased', term: alias.name };
   const df = full.length - base.length;
   const dfRes = n - 1 - full.length;
-  if (dfRes < 1 || (scheme === 'between' && nb - 1 - df < 1)) return { error: 'permErr.noResidual' };
+  if (scheme === 'between' && nb - 1 - df < 1) return { error: 'permErr.noResidualBlocks', b: nb };
+  if (dfRes < 1) return { error: 'permErr.noResidual' };
   const SSm = SSfull - SSbase;
   const SSres = SST - SSfull;
   const Fof = (SS, d, ssr, dfr) => (SS / d) / (ssr / dfr);
@@ -446,7 +447,8 @@ export function constraintTest(D, spec, opt = {}) {
     const atLeast = (red, cols, redSS, obs) => {
       const add = extend(red, cols, n);
       const dfr = n - 1 - red.length - add.length;
-      if (!add.length || dfr < 1) return false;
+      // reparto confundido con las otras variables: cuenta a favor del azar, no baja el p
+      if (!add.length || dfr < 1) return true;
       const ss = sumQuad(G, add, n);
       return Fof(ss, add.length, SST - redSS - ss, dfr) >= obs - EPS;
     };

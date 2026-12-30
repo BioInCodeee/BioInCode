@@ -20,7 +20,8 @@ const go = async (hash) => { await c.ev(`location.hash = ${JSON.stringify(hash)}
 const panel = () => c.ev(`document.querySelector('${V}[data-constr-test]')?.textContent || ''`);
 const click = (sel, re) => c.ev(`[...document.querySelectorAll('${V}${sel}')].find((x) => ${re}.test(x.textContent))?.click()`);
 const block = (v) => c.ev(`(() => { const x = document.querySelector('${V}select[data-constr-block]'); x.value = ${JSON.stringify(v)}; x.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-const tick = (name) => c.ev(`document.querySelector('${V}input[data-constr-var="${name}"]').click()`);
+const tick = (name) => c.ev(`[...document.querySelectorAll('${V}input[data-constr-var]')].find((x) => x.dataset.constrVar === ${JSON.stringify(name)}).click()`);
+const methods = () => c.ev(`import('/js/lib/methodsText.js').then((m) => JSON.stringify(m.methodsText(['beta'])))`);
 const points = () => c.ev(`document.querySelectorAll('${V}svg.ql-svg circle[data-i]').length`);
 const shot = async (name) => { if (process.env.SHOT_DIR) await c.screenshot(process.env.SHOT_DIR + '/' + name + '.png'); };
 const EVIL = 'pH<img src=x onerror="window.__xss=1">';
@@ -61,7 +62,17 @@ try {
   await tick('grupo'); await sleep(900);
   check('variable constante y variable que cambia: sin p y se explica', await waitFor(async () => /de las dos clases/.test(await panel())), (await panel()).slice(0, 200));
   check('la categórica sale como centroide', /grupo=A/.test(await c.ev(`document.querySelector('${V}svg.ql-svg').textContent`)) && await c.ev(`document.querySelectorAll('${V}svg.ql-svg [data-constr-centroid]').length === 2`));
+  check('sin test, Métodos no dice que lo hubo', !/999 permutaciones del modelo/.test(await methods()), (await methods()).slice(-200));
   await block(''); await tick('grupo'); await sleep(900);
+  await tick(EVIL); await tick('pila'); await sleep(900);
+  await tick('pila'); await sleep(900);
+  check('sin variables no queda un test citado en Métodos', !/permutaciones del modelo/.test(await methods()));
+  await c.ev(`(async () => { const { state, setSlot } = await import('/js/state.js'); setSlot('metadata', { ...state.metadata, headers: [...state.metadata.headers, 'sitio'], rows: state.metadata.rows.map((r) => ({ ...r, sitio: 'uno' })) }); })()`); await sleep(900);
+  await go('#/'); await go('#/beta'); await click('.ql-tab', /dbRDA/); await sleep(700);
+  await c.ev(`[...document.querySelectorAll('${V}input[data-constr-var]')].filter((x) => x.checked).forEach((x) => x.click())`); await sleep(500);
+  await tick('sitio'); await sleep(900);
+  check('una variable constante se llama así', /«sitio» vale lo mismo/.test(await c.ev(`document.querySelector('${V}').textContent`)));
+  await tick('sitio'); await tick(EVIL); await sleep(900);
 
   // matriz subida y sin abundancias: solo dbRDA
   await c.ev(`(async () => { const { state, setSlot, addBetaMetric, registerFile } = await import('/js/state.js'); const ids = Array.from({ length: 20 }, (_, i) => 'M' + (i + 1)); const x = ids.map((_, i) => [i % 4, i * 0.3, i < 8 ? 2 : 0]); const D = ids.map((_, i) => ids.map((_, j) => Math.hypot(...x[i].map((v, k) => v - x[j][k])))); setSlot('taxaCounts', null); setSlot('taxonomy', null); addBetaMetric('weighted_unifrac', registerFile('uni.qza', 0, ''), ids, D); setSlot('betaDiversity', state.betaDiversity); })()`); await sleep(900);

@@ -135,13 +135,13 @@ export function methodsText(selectedIds) {
   }
 
   const cu = sel.has('beta') && getConstrainedUsed();
-  if (cu && cu.metadata === state.metadata) {
+  if (cu && [state.metadata, state.taxaCounts, state.taxaBarplot, state.betaDiversity].every((x, i) => x === cu.src[i])) {
     const gap = getLang() === 'zh' ? '' : ' ';
     P.push(M('constrained', {
       method: cu.method === 'dbrda' ? 'dbRDA' : 'RDA',
       data: cu.method === 'dbrda' ? M('constrainedDist', { metric: cu.metric }).trimStart() : M('constrainedTaxa'),
       vars: cu.vars.join(', '), n: cu.permutations, samples: cu.n,
-    }) + (cu.block ? gap + M(cu.scheme === 'between' ? 'constrainedBetween' : cu.scheme === 'within' ? 'constrainedWithin' : 'constrainedMixed', { col: cu.block }).trim() : '') +
+    }) + (cu.block ? gap + M(cu.scheme === 'between' ? 'constrainedBetween' : 'constrainedWithin', { col: cu.block }).trim() : '') +
       (cu.method === 'dbrda' ? gap + M('constrainedSame').trim() : ''));
   }
 

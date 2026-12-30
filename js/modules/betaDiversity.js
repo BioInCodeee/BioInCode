@@ -706,6 +706,7 @@ export function render(container) {
   //  ORDENACIÓN RESTRINGIDA — RDA / CCA (js/lib/constrainedOrdination.js)
   // =========================================================================
   function renderConstrained() {
+    setConstrainedUsed(null); // Métodos solo cita el test que se vea ahora
     const abundance = taxaRelativeAbundance();
     if ((!abundance && !cur.beta) || !state.metadata) {
       const card = document.createElement('div');
@@ -896,6 +897,11 @@ export function render(container) {
       });
     }
 
+    if (rVars.every((v) => new Set(v.values).size < 2)) {
+      chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('permErr.constant', { term: escapeHtml(rVars[0].name) }) + '</p>');
+      return;
+    }
+
     let res, D = null;
     if (isDb) {
       const at = new Map(dist.sampleIds.map((s, i) => [s, i]));
@@ -1084,13 +1090,14 @@ export function render(container) {
           if (found && !rdaVars.has(found)) { unitCol = found; break; }
         }
       }
-      setConstrainedUsed({ method, metric: distName, vars: rVars.map((v) => v.name), block: rdaBlockCol, scheme, permutations: permN, n: validSamples.length, metadata: state.metadata });
+      const info = { method, metric: distName, vars: rVars.map((v) => v.name), block: rdaBlockCol, scheme, permutations: permN, n: validSamples.length, src: [state.metadata, state.taxaCounts, state.taxaBarplot, state.betaDiversity] };
       constraintPanel(container, {
         method, D, vars: rVars, block: rdaBlockCol, unitCol, permutations: permN,
         blockValues,
         blockOptions: groupOptions.filter((h) => !rdaVars.has(h)),
         onBlock: (v) => { rdaBlockCol = v; paint(); },
         onPerms: (n) => { permN = n; permResult = null; paint(); },
+        onResult: (r) => { if (!r.error && !r.noTest) setConstrainedUsed(info); },
       });
     }
 

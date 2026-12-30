@@ -178,6 +178,41 @@ export function cca(Y, X, speciesNames, varNames, sampleIds) {
 }
 
 /**
+ * Mayor autovalor (con signo) de una matriz simétrica y su autovector, por
+ * Lanczos con reortogonalización completa: descomponer entera una matriz de
+ * 500×500 con Jacobi dejaba la página parada varios segundos.
+ */
+function leadingEigen(A) {
+  const n = A.length;
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < n; i++) s += a[i] * b[i]; return s; };
+  const unit = (v) => { const nr = Math.sqrt(dot(v, v)); return { nr, v: v.map((x) => x / nr) }; };
+  let z = 1234567;
+  const V = [unit(Array.from({ length: n }, () => (z = (z * 48271) % 2147483647) / 2147483647 - 0.5)).v];
+  const alpha = [], beta = [];
+  for (;;) {
+    const m = V.length;
+    const w = A.map((row) => dot(row, V[m - 1]));
+    alpha.push(dot(w, V[m - 1]));
+    for (let pass = 0; pass < 2; pass++) {
+      for (const q of V) { const d = dot(w, q); for (let i = 0; i < n; i++) w[i] -= d * q[i]; }
+    }
+    const next = unit(w);
+    const done = m === n || !(next.nr > 1e-12);
+    if (done || m % 10 === 0) {
+      const T = alpha.map((a, i) => alpha.map((_, j) => (i === j ? a : Math.abs(i - j) === 1 ? beta[Math.min(i, j)] : 0)));
+      const e = jacobiEigenSymmetric(T);
+      const y = e.vectors[0];
+      // cota del error: beta_m · |última componente|
+      if (done || next.nr * Math.abs(y[m - 1]) < 1e-9 * Math.abs(e.values[0])) {
+        return { value: e.values[0], vector: V[0].map((_, i) => V.reduce((s, q, k) => s + y[k] * q[i], 0)) };
+      }
+    }
+    beta.push(next.nr);
+    V.push(next.v);
+  }
+}
+
+/**
  * dbRDA (McArdle & Anderson 2001) como vegan::dbrda: coordenadas principales
  * de la parte de la matriz de Gower que explican las variables. Los
  * autovalores negativos de distancias no euclídeas se dejan como están y solo
@@ -216,7 +251,8 @@ export function dbrda(D, X, varNames, sampleIds) {
   const eig = values.filter((v) => v > tiny);
   if (!eig.length) throw new Error('libErr.noConstrainedAxis');
   const axes = eig.map((l, k) => Array.from({ length: n }, (_, i) => vectors[k].reduce((s, w, c) => s + w * GQ[c][i], 0) / Math.sqrt(l)));
-  const constrainedInertia = eig.reduce((a, b) => a + b, 0);
+  // como vegan (CCA$tot.chi), la parte restringida incluye los autovalores negativos
+  const constrainedInertia = values.reduce((a, b) => a + b, 0);
   const axisKinds = eig.map(() => 'dbRDA');
   const shown = eig.slice();
 
@@ -231,11 +267,11 @@ export function dbrda(D, X, varNames, sampleIds) {
       const d = Array.from({ length: n }, (_, j) => res.reduce((s, row, i) => s + q[i] * row[j], 0));
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) res[i][j] -= q[i] * d[j];
     }
-    const e = jacobiEigenSymmetric(res, { tol: 1e-10 });
-    if (e.values[0] > tiny) {
-      shown.push(e.values[0]);
+    const e = leadingEigen(res);
+    if (e.value > tiny) {
+      shown.push(e.value);
       axisKinds.push('MDS');
-      axes.push(e.vectors[0].map((v) => v * Math.sqrt(e.values[0])));
+      axes.push(e.vector.map((v) => v * Math.sqrt(e.value)));
     }
   }
 
