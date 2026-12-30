@@ -2772,6 +2772,7 @@ export default {
     rowsMismatch: 'La matriz de variables explicativas no tiene el mismo número de muestras que la de respuesta.',
     noVariables: 'No hay ninguna variable explicativa seleccionada.',
     incompleteMatrix: 'La matriz de distancias tiene celdas vacías o que no son números.',
+    noConstrainedAxis: 'Las variables elegidas no dan ningún eje restringido con estas distancias.',
     tooManyVariables: 'Demasiadas variables explicativas para el número de muestras (hacen falta más muestras que variables + 1), quita alguna variable.',
     ccaNegative: 'CCA necesita valores no negativos (abundancias o conteos). Hay algún valor negativo en la tabla.',
     emptyTable: 'La tabla de abundancias está vacía (todo ceros).',

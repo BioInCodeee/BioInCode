@@ -2787,6 +2787,7 @@ export default {
     rowsMismatch: 'Die Matrix der erklärenden Variablen hat nicht dieselbe Probenzahl wie die der Antwortvariablen.',
     noVariables: 'Es ist keine erklärende Variable ausgewählt.',
     incompleteMatrix: 'Die Distanzmatrix hat leere oder nicht numerische Zellen.',
+    noConstrainedAxis: 'Die gewählten Variablen ergeben mit diesen Distanzen keine eingeschränkte Achse.',
     tooManyVariables: 'Zu viele erklärende Variablen für die Probenzahl (es braucht mehr Proben als Variablen + 1); entferne eine Variable.',
     ccaNegative: 'CCA braucht nicht negative Werte (Abundanzen oder Zählungen). Die Tabelle enthält einen negativen Wert.',
     emptyTable: 'Die Abundanztabelle ist leer (nur Nullen).',

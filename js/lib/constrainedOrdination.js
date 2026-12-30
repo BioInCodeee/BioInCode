@@ -176,3 +176,84 @@ export function cca(Y, X, speciesNames, varNames, sampleIds) {
 
   return buildResult('cca', { eigRaw: values, siteProj, siteFittedProj, speciesProj, X, totalInertia, speciesNames, varNames, sampleIds });
 }
+
+/**
+ * dbRDA (McArdle & Anderson 2001) como vegan::dbrda: coordenadas principales
+ * de la parte de la matriz de Gower que explican las variables. Los
+ * autovalores negativos de distancias no euclídeas se dejan como están y solo
+ * se dibujan los ejes restringidos positivos. Con un solo eje, el segundo es
+ * el primero no restringido (axisKinds: 'MDS').
+ * @param {number[][]} D distancias n×n
+ */
+export function dbrda(D, X, varNames, sampleIds) {
+  const n = D.length;
+  checkDims(D, X);
+  if (D.some((r, i) => r.some((v, j) => i !== j && (v == null || !Number.isFinite(Number(v)))))) throw new Error('libErr.incompleteMatrix');
+  const A = D.map((r, i) => r.map((v, j) => (i === j ? 0 : -0.5 * v * v)));
+  const rm = A.map((r) => r.reduce((a, b) => a + b, 0) / n);
+  const gm = rm.reduce((a, b) => a + b, 0) / n;
+  const G = A.map((r, i) => r.map((v, j) => v - rm[i] - rm[j] + gm));
+  const totalInertia = G.reduce((s, r, i) => s + r[i], 0);
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // base ortonormal de las columnas centradas de X
+  const Q = [];
+  for (const col of transpose(centerColumns(X).centered)) {
+    const v = col.slice();
+    const norm0 = Math.sqrt(dot(v, v));
+    for (let pass = 0; pass < 2; pass++) {
+      for (const q of Q) { const d = dot(v, q); for (let i = 0; i < n; i++) v[i] -= d * q[i]; }
+    }
+    const nr = Math.sqrt(dot(v, v));
+    if (nr > 1e-7 * norm0 && nr > 1e-12) Q.push(v.map((x) => x / nr));
+  }
+  if (!Q.length) throw new Error('libErr.noVariables');
+
+  // Q'GQ (r×r): mismos autovalores que HGH sin descomponer una matriz n×n
+  const GQ = Q.map((q) => G.map((row) => dot(row, q)));
+  const { values, vectors } = jacobiEigenSymmetric(Q.map((q) => GQ.map((gq) => dot(q, gq))));
+  const tiny = 1e-10 * Math.abs(totalInertia);
+  const eig = values.filter((v) => v > tiny);
+  if (!eig.length) throw new Error('libErr.noConstrainedAxis');
+  const axes = eig.map((l, k) => Array.from({ length: n }, (_, i) => vectors[k].reduce((s, w, c) => s + w * GQ[c][i], 0) / Math.sqrt(l)));
+  const constrainedInertia = eig.reduce((a, b) => a + b, 0);
+  const axisKinds = eig.map(() => 'dbRDA');
+  const shown = eig.slice();
+
+  if (eig.length === 1) {
+    // (I-H) G (I-H)
+    const res = G.map((r) => r.slice());
+    for (const q of Q) {
+      const d = res.map((row) => dot(row, q));
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) res[i][j] -= d[i] * q[j];
+    }
+    for (const q of Q) {
+      const d = Array.from({ length: n }, (_, j) => res.reduce((s, row, i) => s + q[i] * row[j], 0));
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) res[i][j] -= q[i] * d[j];
+    }
+    const e = jacobiEigenSymmetric(res, { tol: 1e-10 });
+    if (e.values[0] > tiny) {
+      shown.push(e.values[0]);
+      axisKinds.push('MDS');
+      axes.push(e.vectors[0].map((v) => v * Math.sqrt(e.values[0])));
+    }
+  }
+
+  const siteScores = Array.from({ length: n }, (_, i) => axes.map((a) => a[i]));
+  return {
+    method: 'dbrda',
+    nAxes: axes.length,
+    axisKinds,
+    eig: shown,
+    totalInertia,
+    constrainedInertia,
+    proportionConstrained: constrainedInertia / totalInertia,
+    proportionExplained: shown.map((v) => v / totalInertia),
+    sampleIds,
+    siteScores,
+    biplotScores: varNames.map((_, j) => axes.map((a) => pearsonCorr(X.map((row) => row[j]), a))),
+    varNames,
+    speciesNames: [],
+    speciesScores: [],
+  };
+}

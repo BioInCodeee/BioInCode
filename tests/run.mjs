@@ -151,6 +151,7 @@ const SUITE = [
   { name: 'stats/phylodistance', file: 'stats/phylodistance.mjs', kind: 'R' },
   { name: 'stats/upgma', file: 'stats/upgma.mjs', kind: 'R' },
   { name: 'stats/rda', file: 'stats/rda.mjs', kind: 'R' },
+  { name: 'stats/dbrda', file: 'stats/dbrda.mjs', kind: 'R' },
   { name: 'stats/constraintTest', file: 'stats/constraintTest.mjs', kind: 'R' },
   { name: 'stats/cca', file: 'stats/cca.mjs', kind: 'R' },
   { name: 'stats/randomforest', file: 'stats/randomforest.mjs', kind: 'R' },

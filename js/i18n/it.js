@@ -2788,6 +2788,7 @@ export default {
     "rowsMismatch": "La matrice delle variabili esplicative non ha lo stesso numero di campioni di quella di risposta.",
     "noVariables": "Nessuna variabile esplicativa selezionata.",
     incompleteMatrix: 'La matrice di distanze ha celle vuote o non numeriche.',
+    noConstrainedAxis: 'Le variabili scelte non danno alcun asse vincolato con queste distanze.',
     "tooManyVariables": "Troppe variabili esplicative per il numero di campioni (servono più campioni che variabili + 1): rimuovi qualche variabile.",
     "ccaNegative": "La CCA richiede valori non negativi (abbondanze o conteggi). Nella tabella c'è almeno un valore negativo.",
     "emptyTable": "La tabella di abbondanza è vuota (tutti zeri).",

@@ -2805,6 +2805,7 @@ export default {
     rowsMismatch: '解释变量矩阵的样本数与响应矩阵不同。',
     noVariables: '没有选择任何解释变量。',
     incompleteMatrix: '距离矩阵中有空单元格或非数值单元格。',
+    noConstrainedAxis: '在这些距离下，所选变量无法得到任何约束轴。',
     tooManyVariables: '相对样本数而言解释变量太多（样本数必须多于变量数 + 1），请去掉一些变量。',
     ccaNegative: 'CCA 需要非负值（丰度或计数）。表中有负值。',
     emptyTable: '丰度表为空（全为零）。',

@@ -2956,6 +2956,7 @@ export default {
     rowsMismatch: 'The explanatory variable matrix does not have the same number of samples as the response matrix.',
     noVariables: 'No explanatory variable is selected.',
     incompleteMatrix: 'The distance matrix has empty or non-numeric cells.',
+    noConstrainedAxis: 'The chosen variables give no constrained axis with these distances.',
     tooManyVariables: 'Too many explanatory variables for the number of samples (more samples than variables + 1 are needed); remove a variable.',
     ccaNegative: 'CCA needs non-negative values (abundances or counts). The table has a negative value.',
     emptyTable: 'The abundance table is empty (all zeros).',
