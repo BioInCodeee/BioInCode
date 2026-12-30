@@ -141,6 +141,7 @@ const SUITE = [
   { name: 'core-indval-ui', file: 'core-indval-ui.mjs', kind: 'navegador' },
   { name: 'stats/betaDistances', file: 'stats/betaDistances.mjs', kind: 'estático' },
   { name: 'beta-counts-ui', file: 'beta-counts-ui.mjs', kind: 'navegador' },
+  { name: 'constrained-test-ui', file: 'constrained-test-ui.mjs', kind: 'navegador' },
   { name: 'beta-rscript', file: 'beta-rscript.mjs', kind: 'R' },
   { name: 'stats/decontam', file: 'stats/decontam.mjs', kind: 'estático' },
   { name: 'taxonflags', file: 'taxonflags.mjs', kind: 'estático' },

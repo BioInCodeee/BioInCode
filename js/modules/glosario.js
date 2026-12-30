@@ -49,6 +49,7 @@ const GLOSSARY = [
       { id: 'upgma', route: 'beta' },
       { id: 'rda', route: 'beta' },
       { id: 'cca', def: 'glosario.d.rda', route: 'beta' },
+      { id: 'dbrda', route: 'beta' },
       { id: 'venn', route: 'venn' },
       { id: 'coocurrence', route: 'correlograma' },
     ],

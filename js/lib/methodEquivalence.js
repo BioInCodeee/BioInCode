@@ -41,6 +41,7 @@ export const METHODS = Object.freeze({
   permdisp: { level: 'B', tool: 'vegan::betadisper + permutest', where: 'R' },
   rda: { level: 'B', tool: 'vegan::rda', where: 'R' },
   cca: { level: 'B', tool: 'vegan::cca', where: 'R' },
+  dbrda: { level: 'B', tool: 'vegan::dbrda', where: 'R' },
   upgma: { level: 'B', tool: 'stats::hclust(method = "average")', where: 'R' },
   nj: { level: 'B', tool: 'ape::nj', where: 'R' },
   rarefy: { level: 'B', tool: 'vegan::rrarefy', where: 'R' },

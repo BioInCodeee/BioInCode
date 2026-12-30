@@ -10,7 +10,8 @@ import { columnKind } from '../lib/lindaData.js';
 import { setPermanovaUsed } from '../lib/permanovaUsed.js';
 import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
 import { makeGroupResolver } from '../lib/sampleMatch.js';
-import { rda, cca } from '../lib/constrainedOrdination.js';
+import { rda, cca, dbrda } from '../lib/constrainedOrdination.js';
+import { constraintPanel } from './constraintPanel.js';
 import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { taxaRelativeAbundance } from '../lib/taxaAbundance.js';
 import { communityLevels } from '../lib/community.js';
@@ -106,7 +107,8 @@ export function render(container) {
   const permCovs = new Set();
   let permGen = 0;       // token: descarta un cálculo ya obsoleto
   let permResult = null;   // cache del último cálculo {key, res}
-  let rdaMethod = 'rda';     // 'rda' | 'cca'
+  let rdaMethod = 'rda';     // 'rda' | 'cca' | 'dbrda'
+  let rdaBlockCol = '';
   let rdaHellinger = true;   // transformación de Hellinger (solo aplica a 'rda')
   let rdaTopN = RDA_TOPN_DEFAULT; // nº de taxones incluidos como matriz respuesta
   let rdaVars = null;        // Set<nombre de columna de metadatos> elegidas como explicativas — null hasta inicializar
@@ -177,7 +179,7 @@ export function render(container) {
     cur = resolveSource();
     const hasHeat = !!cur.beta;
     const hasPcoa = !!cur.ord || !!cur.ordLater;
-    const hasConstrained = !!(taxaRelativeAbundance() && state.metadata);
+    const hasConstrained = !!((taxaRelativeAbundance() || cur.beta) && state.metadata);
 
     if (cur.counts || hasBetaCounts()) container.appendChild(betaSourcePanel(cur, paint));
 
@@ -703,7 +705,7 @@ export function render(container) {
   // =========================================================================
   function renderConstrained() {
     const abundance = taxaRelativeAbundance();
-    if (!abundance || !state.metadata) {
+    if ((!abundance && !cur.beta) || !state.metadata) {
       const card = document.createElement('div');
       card.className = 'ql-card ql-panel';
       card.style.marginTop = '18px';
@@ -714,12 +716,21 @@ export function render(container) {
       return;
     }
 
-    const sampleIdsAll = Array.from(abundance.bySample[abundance.ranked[0]].keys());
+    const methods = [...(abundance ? ['rda', 'cca'] : []), ...(cur.beta ? ['dbrda'] : [])];
+    const method = methods.includes(rdaMethod) ? rdaMethod : methods[0];
+    const isDb = method === 'dbrda';
+    let dist = null, distName = '';
+    if (isDb) {
+      const keys = Object.keys(cur.beta.metrics);
+      distName = (metric && keys.includes(metric)) ? metric : keys[0];
+      dist = cur.beta.metrics[distName];
+    }
+    const sampleIdsAll = isDb ? dist.sampleIds : Array.from(abundance.bySample[abundance.ranked[0]].keys());
     const groupOptions = state.metadata.headers.filter((h) => h !== state.metadata.sampleIdKey);
     const numericCols = numericMetaColumns(groupOptions);
     if (rdaVars == null) rdaVars = new Set(numericCols.length ? numericCols.slice(0, Math.min(3, numericCols.length)) : groupOptions.slice(0, 1));
 
-    const derivedNote = communityNote(communityLevels());
+    const derivedNote = isDb ? null : communityNote(communityLevels());
     if (derivedNote) container.appendChild(derivedNote);
 
     const grid = document.createElement('div');
@@ -727,10 +738,10 @@ export function render(container) {
 
     const chartPanel = document.createElement('section');
     chartPanel.className = 'ql-card ql-panel';
-    chartPanel.innerHTML = '<p class="ql-panel-note" style="margin-bottom:4px;">' + t('beta.rdaNote') + '</p>';
+    chartPanel.innerHTML = '<p class="ql-panel-note" style="margin-bottom:4px;">' + t(isDb ? 'beta.dbrdaNote' : 'beta.rdaNote') + '</p>';
     const chartWrap = document.createElement('div');
     chartWrap.className = 'ql-chartwrap';
-    const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': rdaMethod.toUpperCase() });
+    const svg = svgEl('svg', { class: 'ql-svg', role: 'img', 'aria-label': isDb ? 'dbRDA' : method.toUpperCase() });
     const tooltip = document.createElement('div');
     tooltip.className = 'ql-tooltip';
     chartWrap.appendChild(svg); chartWrap.appendChild(tooltip);
@@ -743,13 +754,13 @@ export function render(container) {
 
     controls.appendChild(chartTypeField({
       labelKey: 'beta.rdaMethodLabel',
-      options: [{ value: 'rda', labelKey: 'beta.rdaMethodRda' }, { value: 'cca', labelKey: 'beta.rdaMethodCca' }],
-      active: rdaMethod,
+      options: methods.map((v) => ({ value: v, labelKey: { rda: 'beta.rdaMethodRda', cca: 'beta.rdaMethodCca', dbrda: 'beta.rdaMethodDbrda' }[v] })),
+      active: method,
       onChange: (v) => { rdaMethod = v; paint(); },
-      helpKey: rdaMethod === 'rda' ? 'beta.rdaMethodRdaHelp' : 'beta.rdaMethodCcaHelp',
+      helpKey: { rda: 'beta.rdaMethodRdaHelp', cca: 'beta.rdaMethodCcaHelp', dbrda: 'beta.rdaMethodDbrdaHelp' }[method],
     }));
 
-    if (rdaMethod === 'rda') {
+    if (method === 'rda') {
       const hf = document.createElement('label');
       hf.className = 'ql-checkrow';
       hf.style.marginTop = '8px';
@@ -763,21 +774,33 @@ export function render(container) {
       controls.appendChild(hh);
     }
 
-    const topField = document.createElement('div');
-    topField.className = 'ql-field';
-    topField.style.marginTop = '10px';
-    topField.innerHTML = '<label for="rdaTopNr">' + t('beta.rdaTopNLabel') + '</label>' +
-      '<div class="ql-inputrow">' +
-      '<input type="range" id="rdaTopNr" min="' + RDA_TOPN_MIN + '" max="' + Math.max(RDA_TOPN_MIN, Math.min(RDA_TOPN_MAX, abundance.ranked.length)) + '" step="1" value="' + rdaTopN + '" />' +
-      '<input type="number" id="rdaTopN" class="ql-num-small tabular" min="' + RDA_TOPN_MIN + '" max="' + RDA_TOPN_MAX + '" step="1" value="' + rdaTopN + '" /></div>';
-    controls.appendChild(topField);
-    const topR = topField.querySelector('#rdaTopNr'), topN2 = topField.querySelector('#rdaTopN');
-    const applyTopN = (v) => {
-      const nv = Math.max(RDA_TOPN_MIN, Math.min(RDA_TOPN_MAX, Math.round(Number(v) || RDA_TOPN_DEFAULT)));
-      if (nv !== rdaTopN) { rdaTopN = nv; paint(); }
-    };
-    topR.addEventListener('change', () => applyTopN(topR.value));
-    topN2.addEventListener('change', () => applyTopN(topN2.value));
+    if (isDb) {
+      const keys = Object.keys(cur.beta.metrics);
+      if (keys.length > 1) {
+        const mf = document.createElement('div'); mf.className = 'ql-field'; mf.style.marginTop = '10px';
+        mf.innerHTML = '<label>' + t('beta.metricLabel') + '</label>';
+        const msel = document.createElement('select');
+        keys.forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = k; if (k === distName) o.selected = true; msel.appendChild(o); });
+        msel.addEventListener('change', () => { metric = msel.value; paint(); });
+        mf.appendChild(msel); controls.appendChild(mf);
+      }
+    } else {
+      const topField = document.createElement('div');
+      topField.className = 'ql-field';
+      topField.style.marginTop = '10px';
+      topField.innerHTML = '<label for="rdaTopNr">' + t('beta.rdaTopNLabel') + '</label>' +
+        '<div class="ql-inputrow">' +
+        '<input type="range" id="rdaTopNr" min="' + RDA_TOPN_MIN + '" max="' + Math.max(RDA_TOPN_MIN, Math.min(RDA_TOPN_MAX, abundance.ranked.length)) + '" step="1" value="' + rdaTopN + '" />' +
+        '<input type="number" id="rdaTopN" class="ql-num-small tabular" min="' + RDA_TOPN_MIN + '" max="' + RDA_TOPN_MAX + '" step="1" value="' + rdaTopN + '" /></div>';
+      controls.appendChild(topField);
+      const topR = topField.querySelector('#rdaTopNr'), topN2 = topField.querySelector('#rdaTopN');
+      const applyTopN = (v) => {
+        const nv = Math.max(RDA_TOPN_MIN, Math.min(RDA_TOPN_MAX, Math.round(Number(v) || RDA_TOPN_DEFAULT)));
+        if (nv !== rdaTopN) { rdaTopN = nv; paint(); }
+      };
+      topR.addEventListener('change', () => applyTopN(topR.value));
+      topN2.addEventListener('change', () => applyTopN(topN2.value));
+    }
 
     const vField = document.createElement('div');
     vField.className = 'ql-field';
@@ -789,7 +812,7 @@ export function render(container) {
       vField.appendChild(gh);
       cols.forEach((h) => {
         const row = document.createElement('label'); row.className = 'ql-checkrow';
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = rdaVars.has(h);
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = rdaVars.has(h); cb.dataset.constrVar = h;
         cb.addEventListener('change', () => { if (cb.checked) rdaVars.add(h); else rdaVars.delete(h); paint(); });
         row.appendChild(cb); row.appendChild(document.createTextNode(' ' + h));
         vField.appendChild(row);
@@ -801,11 +824,11 @@ export function render(container) {
     spf.className = 'ql-checkrow';
     spf.style.marginTop = '10px';
     const spcb = document.createElement('input');
-    spcb.type = 'checkbox'; spcb.checked = rdaShowSpecies;
+    spcb.type = 'checkbox'; spcb.checked = rdaShowSpecies; spcb.setAttribute('data-constr-species', '');
     spcb.addEventListener('change', () => { rdaShowSpecies = spcb.checked; paint(); });
     spf.appendChild(spcb);
     spf.appendChild(document.createTextNode(' ' + t('beta.rdaShowSpeciesLabel')));
-    controls.appendChild(spf);
+    if (!isDb) controls.appendChild(spf);
 
     if (groupOptions.length) {
       const cf = document.createElement('div'); cf.className = 'ql-field'; cf.style.marginTop = '10px';
@@ -830,15 +853,20 @@ export function render(container) {
     }
 
     // ---- construir Y (top-N taxones) y X (variables elegidas, dummy-codificadas si son categóricas) ----
-    const speciesNames = abundance.ranked.slice(0, rdaTopN);
+    const speciesNames = isDb ? [] : abundance.ranked.slice(0, rdaTopN);
+    const showSpecies = !isDb && rdaShowSpecies;
     const varNames = [];
     const resolvers = {};
     rdaVars.forEach((col) => { resolvers[col] = makeGroupResolver(state.metadata, col); });
     // solo se conservan muestras con dato en TODAS las variables elegidas (igual criterio que PERMANOVA con 'keep')
+    if (rdaBlockCol && (!groupOptions.includes(rdaBlockCol) || rdaVars.has(rdaBlockCol))) rdaBlockCol = '';
+    const blockOf = rdaBlockCol ? makeGroupResolver(state.metadata, rdaBlockCol) : null;
+    // el gráfico y el test usan las mismas muestras: con dato en las variables y en el bloque
     const validSamples = sampleIdsAll.filter((sid) => Array.from(rdaVars).every((col) => {
       const v = resolvers[col](sid);
-      return v != null && String(v).trim() !== '';
-    }));
+      if (v == null || String(v).trim() === '') return false;
+      return !numericCols.includes(col) || Number.isFinite(parseFloat(v));
+    }) && (!blockOf || String(blockOf(sid) ?? '').trim() !== ''));
     const nDropped = sampleIdsAll.length - validSamples.length;
 
     const Xcols = []; // [{name, values:[por muestra válida]}]
@@ -857,18 +885,24 @@ export function render(container) {
     });
     Xcols.forEach((c) => varNames.push(c.name));
     const X = validSamples.map((_, i) => Xcols.map((c) => c.values[i]));
-    let Y = validSamples.map((sid) => speciesNames.map((sp) => abundance.bySample[sp].get(sid) ?? 0));
+    let Y = isDb ? [] : validSamples.map((sid) => speciesNames.map((sp) => abundance.bySample[sp].get(sid) ?? 0));
     const Yrel = Y; // abundancia relativa (%) antes de Hellinger — la que recibe el script de R
-    if (rdaMethod === 'rda' && rdaHellinger) {
+    if (method === 'rda' && rdaHellinger) {
       Y = Y.map((row) => {
         const s = row.reduce((a, b) => a + b, 0);
         return s > 0 ? row.map((v) => Math.sqrt(v / s)) : row.map(() => 0);
       });
     }
 
-    let res;
+    let res, D = null;
+    if (isDb) {
+      const at = new Map(dist.sampleIds.map((s, i) => [s, i]));
+      D = validSamples.map((a) => validSamples.map((b) => dist.matrix[at.get(a)][at.get(b)]));
+    } else if (method === 'rda') {
+      D = Y.map((a) => Y.map((b) => Math.hypot(...a.map((v, k) => v - b[k]))));
+    }
     try {
-      res = rdaMethod === 'cca' ? cca(Y, X, speciesNames, varNames, validSamples) : rda(Y, X, speciesNames, varNames, validSamples);
+      res = isDb ? dbrda(D, X, varNames, validSamples) : method === 'cca' ? cca(Y, X, speciesNames, varNames, validSamples) : rda(Y, X, speciesNames, varNames, validSamples);
     } catch (e) {
       chartPanel.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + escapeHtml(t(e.message)) + '</p>');
       return;
@@ -889,8 +923,19 @@ export function render(container) {
     const colorGroups = resolveColor ? Array.from(new Set(validSamples.map((sid) => resolveColor(sid)).filter(Boolean))).sort() : [];
     const colorFor = (g) => (g == null || !colorGroups.length ? 'var(--depleted)' : 'var(' + CAT_VARS[colorGroups.indexOf(g) % CAT_VARS.length] + ')');
 
-    const allX = res.siteScores.map((s) => s[ax1]).concat(rdaShowSpecies ? res.speciesScores.map((s) => s[ax1]) : []);
-    const allY = res.siteScores.map((s) => s[ax2]).concat(rdaShowSpecies ? res.speciesScores.map((s) => s[ax2]) : []);
+    // dbRDA: flechas solo para las numéricas; cada nivel categórico, en el centro de sus muestras
+    const arrowIdx = varNames.map((_, j) => j).filter((j) => !isDb || numericCols.includes(varNames[j]));
+    const centroids = !isDb ? [] : rVars.filter((v) => v.type === 'cat').flatMap((v) => v.levels.map((lvl) => {
+      const rows = res.siteScores.filter((_, i) => v.values[i] === lvl);
+      return { name: v.name + '=' + lvl, at: res.siteScores[0].map((_, k) => rows.reduce((a, row) => a + row[k], 0) / rows.length) };
+    }));
+    const axisKind = (k) => (isDb ? res.axisKinds[k] : res.method.toUpperCase());
+    const axisNo = (k) => (axisKind(k) === 'MDS' ? 1 : k + 1);
+    const axisName = (k) => axisKind(k) + axisNo(k);
+    const mName = isDb ? 'dbRDA' : res.method.toUpperCase();
+
+    const allX = res.siteScores.map((s) => s[ax1]).concat(showSpecies ? res.speciesScores.map((s) => s[ax1]) : []);
+    const allY = res.siteScores.map((s) => s[ax2]).concat(showSpecies ? res.speciesScores.map((s) => s[ax2]) : []);
     // las flechas de variables viven en escala de correlación [-1,1]; se re-escalan
     // para ocupar aprox. el mismo radio que la nube de puntos (convención habitual
     // de biplot: la LONGITUD relativa de las flechas importa, no su unidad exacta)
@@ -916,7 +961,7 @@ export function render(container) {
     if (yMin < 0 && yMax > 0) svg.appendChild(svgEl('line', { x1: m.l, x2: m.l + innerW, y1: sy(0), y2: sy(0), class: 'ql-zero-line' }));
 
     // especies (opcional), debajo de todo lo demás
-    if (rdaShowSpecies) {
+    if (showSpecies) {
       const spG = svgEl('g', { 'clip-path': clip });
       svg.appendChild(spG);
       res.speciesScores.forEach((s, i) => {
@@ -931,7 +976,8 @@ export function render(container) {
     // flechas de variables explicativas
     const arrowG = svgEl('g', { 'clip-path': clip });
     svg.appendChild(arrowG);
-    res.biplotScores.forEach((b, j) => {
+    arrowIdx.forEach((j) => {
+      const b = res.biplotScores[j];
       const ex = b[ax1] * arrowScale, ey = b[ax2] * arrowScale;
       const x1 = sx(0), y1 = sy(0), x2 = sx(ex), y2 = sy(ey);
       arrowG.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: 'var(--enriched)', 'stroke-width': 1.6, 'marker-end': 'url(#rda-arrowhead)', 'data-ce-role': 'line' }));
@@ -942,6 +988,14 @@ export function render(container) {
     const defs = svgEl('defs', {});
     defs.innerHTML = '<marker id="rda-arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--enriched)"/></marker>';
     svg.insertBefore(defs, svg.firstChild);
+
+    centroids.forEach((c) => {
+      const cx = sx(c.at[ax1]), cy = sy(c.at[ax2]);
+      arrowG.appendChild(svgEl('path', { d: 'M' + (cx - 5) + ',' + cy + 'h10M' + cx + ',' + (cy - 5) + 'v10', stroke: 'var(--enriched)', 'stroke-width': 2.2, 'data-constr-centroid': '' }));
+      const lb = svgEl('text', { x: cx + 7, y: cy - 6, class: 'ql-tick-label', fill: 'var(--enriched)', 'font-weight': 600 });
+      lb.textContent = c.name;
+      arrowG.appendChild(lb);
+    });
 
     // sitios
     const pts = svgEl('g', { 'clip-path': clip });
@@ -960,18 +1014,17 @@ export function render(container) {
         const g = resolveColor ? resolveColor(sid) : null;
         const cx = sx(res.siteScores[i][ax1]), cy = sy(res.siteScores[i][ax2]);
         showTooltip(chartWrap, cx, cy, escapeHtml(sid) + (g ? ' · ' + escapeHtml(g) : ''),
-          res.method.toUpperCase() + (ax1 + 1) + ' ' + res.siteScores[i][ax1].toFixed(3) + ' · ' + res.method.toUpperCase() + (ax2 + 1) + ' ' + res.siteScores[i][ax2].toFixed(3),
+          axisName(ax1) + ' ' + res.siteScores[i][ax1].toFixed(3) + ' · ' + axisName(ax2) + ' ' + res.siteScores[i][ax2].toFixed(3),
           { svg, W, H, tooltip, rawHtml: true });
       },
       onLeave: () => hideTooltip(tooltip),
     });
 
-    const mName = res.method.toUpperCase();
     const xTitle = svgEl('text', { x: m.l + innerW / 2, y: H - 40, class: 'ql-axis-label', 'text-anchor': 'middle', 'data-ce': 'xtitle' });
-    xTitle.textContent = t('beta.rdaAxis', { method: mName, n: ax1 + 1, pct: (res.proportionExplained[ax1] * 100 || 0).toFixed(1) });
+    xTitle.textContent = t('beta.rdaAxis', { method: axisKind(ax1), n: axisNo(ax1), pct: (res.proportionExplained[ax1] * 100 || 0).toFixed(1) });
     svg.appendChild(xTitle);
     const yTitle = svgEl('text', { x: 16, y: m.t + innerH / 2, class: 'ql-axis-label', 'text-anchor': 'middle', transform: 'rotate(-90 16 ' + (m.t + innerH / 2) + ')', 'data-ce': 'ytitle' });
-    yTitle.textContent = t('beta.rdaAxis', { method: mName, n: ax2 + 1, pct: (res.proportionExplained[ax2] * 100 || 0).toFixed(1) });
+    yTitle.textContent = t('beta.rdaAxis', { method: axisKind(ax2), n: axisNo(ax2), pct: (res.proportionExplained[ax2] * 100 || 0).toFixed(1) });
     svg.appendChild(yTitle);
 
     if (colorGroups.length) {
@@ -990,7 +1043,7 @@ export function render(container) {
     }
 
     editor = attachChartEditor({
-      key: 'betaConstrained', svg, mount: chartPanel, filename: rdaMethod + '-biplot', lang: getLang(), startEditing: wasEditing,
+      key: 'betaConstrained', svg, mount: chartPanel, filename: method + '-biplot', lang: getLang(), startEditing: wasEditing,
       elements: [
         { id: 'title', create: { text: t('beta.rdaFigTitle', { method: mName }), x: W / 2, y: 24, anchor: 'middle', cls: 'ce-title' } },
         { id: 'xtitle', selector: '[data-ce="xtitle"]' },
@@ -1002,14 +1055,35 @@ export function render(container) {
       figureOptions: { axis: { domain: autoY }, axisX: { domain: autoX } },
       onFigureOptionsChange: () => paint(),
       onReset: () => paint(),
-      rScript: {
+      rScript: isDb ? undefined : {
         build: () => constrainedScript({
-          method: rdaMethod, hellinger: rdaHellinger, topN: rdaTopN, taxa: speciesNames, sampleIds: validSamples,
+          method, hellinger: rdaHellinger, topN: rdaTopN, taxa: speciesNames, sampleIds: validSamples,
           Y: Yrel, vars: rVars, varNames, nAxes: res.nAxes, nDropped,
         }),
         hasDataFiles: validSamples.length > R_EMBED_MAX_ROWS,
       },
     });
+
+    // ---- test de permutaciones (la CCA no lo tiene: el suyo es ponderado) ----
+    if (method !== 'cca') {
+      // columna que parece la unidad repetida (pila, planta, animal)
+      let unitCol = null;
+      if (!rdaBlockCol) {
+        // con una explicativa continua no se ve: se prueba con las categóricas, elegidas o no
+        const cats = groupOptions.filter((h) => !numericCols.includes(h));
+        for (const col of [...cats.filter((h) => rdaVars.has(h)), ...cats.filter((h) => !rdaVars.has(h))]) {
+          const found = repeatedUnitColumn(state.metadata, col, validSamples);
+          if (found && !rdaVars.has(found)) { unitCol = found; break; }
+        }
+      }
+      constraintPanel(container, {
+        method, D, vars: rVars, block: rdaBlockCol, unitCol, permutations: permN,
+        blockValues: blockOf ? validSamples.map((sid) => String(blockOf(sid)).trim()) : null,
+        blockOptions: groupOptions.filter((h) => !rdaVars.has(h)),
+        onBlock: (v) => { rdaBlockCol = v; paint(); },
+        onPerms: (n) => { permN = n; permResult = null; paint(); },
+      });
+    }
 
     // ---- resumen + tablas ----
     const summary = document.createElement('section');
@@ -1017,12 +1091,12 @@ export function render(container) {
     summary.style.marginTop = '20px';
     summary.innerHTML = '<h2>' + t('beta.rdaScreeTitle') + '</h2><p class="ql-panel-note">' +
       t('beta.rdaScree', {
-        method: mName, n: res.nAxes,
-        pct: (res.proportionExplained.slice(0, 2).reduce((a, b) => a + b, 0) * 100).toFixed(1),
+        // los dos ejes del gráfico, sin contar el no restringido de la dbRDA
+        pct: (res.proportionExplained.slice(0, 2).filter((_, k) => !isDb || res.axisKinds[k] === 'dbRDA').reduce((a, b) => a + b, 0) * 100).toFixed(1),
         pctC: (res.proportionConstrained * 100).toFixed(1),
       }) + '</p>' +
-      methodNoticeHtml(rdaMethod) +
-      glossaryLinkHtml(rdaMethod);
+      methodNoticeHtml(method) +
+      glossaryLinkHtml(method);
     container.appendChild(summary);
 
     const varTable = document.createElement('section');
@@ -1032,16 +1106,17 @@ export function render(container) {
     const vScroll = document.createElement('div'); vScroll.className = 'ql-table-scroll';
     const vTbl = document.createElement('table'); vTbl.className = 'ql-table';
     let vHead = '<thead><tr><th>' + t('beta.rdaColVar') + '</th>';
-    for (let k = 0; k < res.nAxes; k++) vHead += '<th>' + mName + (k + 1) + '</th>';
+    for (let k = 0; k < res.nAxes; k++) vHead += '<th>' + axisName(k) + '</th>';
     vTbl.innerHTML = vHead + '</tr></thead>';
     const vBody = document.createElement('tbody');
-    varNames.forEach((name, j) => {
+    [...arrowIdx.map((j) => ({ name: varNames[j], at: res.biplotScores[j] })), ...centroids].forEach((v) => {
       const tr = document.createElement('tr');
-      let c = '<td>' + escapeHtml(name) + '</td>';
-      for (let k = 0; k < res.nAxes; k++) c += '<td class="ql-num tabular">' + res.biplotScores[j][k].toFixed(3) + '</td>';
+      let c = '<td>' + escapeHtml(v.name) + '</td>';
+      for (let k = 0; k < res.nAxes; k++) c += '<td class="ql-num tabular">' + v.at[k].toFixed(3) + '</td>';
       tr.innerHTML = c; vBody.appendChild(tr);
     });
     vTbl.appendChild(vBody); vScroll.appendChild(vTbl); varTable.appendChild(vScroll);
+    if (centroids.length) varTable.insertAdjacentHTML('beforeend', '<p class="ql-field-help">' + t('beta.dbrdaVarNote') + '</p>');
     container.appendChild(varTable);
 
     const siteTable = document.createElement('section');
@@ -1052,7 +1127,7 @@ export function render(container) {
     const sTbl = document.createElement('table'); sTbl.className = 'ql-table';
     let sHead = '<thead><tr><th>' + t('beta.colSample') + '</th>';
     if (colorGroups.length) sHead += '<th>' + escapeHtml(rdaColorCol) + '</th>';
-    for (let k = 0; k < res.nAxes; k++) sHead += '<th>' + mName + (k + 1) + '</th>';
+    for (let k = 0; k < res.nAxes; k++) sHead += '<th>' + axisName(k) + '</th>';
     sTbl.innerHTML = sHead + '</tr></thead>';
     const sBody = document.createElement('tbody');
     validSamples.forEach((sid, i) => {
