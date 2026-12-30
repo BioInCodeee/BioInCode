@@ -2768,6 +2768,8 @@ export default {
   },
   permErr: {
     aliased: 'Die Variable „{term}“ enthält dieselbe Information wie eine andere im Modell (eine gleichwertige Spalte, die Gruppe oder der Block). Entferne sie aus „Anpassen an“ oder ändere den Block.',
+    constant: 'Die Variable „{term}“ hat in allen verwendeten Proben denselben Wert. Entferne sie.',
+    mixedBlock: 'Mit einem Block müssen entweder alle Variablen innerhalb jedes Blocks konstant sein oder alle sich darin ändern. Hier gibt es beide Arten, deshalb wird kein p-Wert berechnet. Wähle Variablen einer Art oder entferne den Block.',
     noResidual: 'Es gibt genauso viele Variablen wie Proben, und es bleibt keine Variation zum Vergleichen. Entferne eine Variable oder füge Proben hinzu.',
     blockReplicates: 'Jede Gruppe braucht mindestens 2 Blöcke. Mit nur einem Block pro Gruppe gibt es keine Replikation, und der Test lässt sich nicht durchführen.',
     badValue: 'Die Variable „{term}“ enthält Werte, die keine Zahlen sind.',
@@ -2784,6 +2786,7 @@ export default {
     threeSamples: 'Es sind mindestens 3 Proben nötig.',
     rowsMismatch: 'Die Matrix der erklärenden Variablen hat nicht dieselbe Probenzahl wie die der Antwortvariablen.',
     noVariables: 'Es ist keine erklärende Variable ausgewählt.',
+    incompleteMatrix: 'Die Distanzmatrix hat leere oder nicht numerische Zellen.',
     tooManyVariables: 'Zu viele erklärende Variablen für die Probenzahl (es braucht mehr Proben als Variablen + 1); entferne eine Variable.',
     ccaNegative: 'CCA braucht nicht negative Werte (Abundanzen oder Zählungen). Die Tabelle enthält einen negativen Wert.',
     emptyTable: 'Die Abundanztabelle ist leer (nur Nullen).',

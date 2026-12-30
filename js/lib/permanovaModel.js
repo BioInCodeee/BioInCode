@@ -334,3 +334,144 @@ export function permanovaModel(D, spec, opt = {}) {
     groupLevels: gLevels, groupSizes: gLevels.map((l) => group.filter((g) => String(g) === l).length),
   };
 }
+
+/**
+ * Test de permutaciones de una ordenación restringida (dbRDA; la RDA entra con
+ * las distancias euclídeas de su Y): modelo completo y efecto marginal de cada
+ * variable, sin grupo principal. Devuelve claves de error, como permanovaModel.
+ *
+ * scheme: free (sin bloque), between (todas las variables constantes en cada
+ * bloque: se reparten bloques enteros), within (todas varían dentro: el bloque
+ * entra en el modelo y se permuta dentro) y mixed (hay F, no hay p).
+ *
+ * @param {number[][]} D  distancias n×n
+ * @param {{vars:{name:string,type:'num'|'cat',values:any[]}[], block?:any[]|null}} spec
+ * @param {{permutations?:number, seed?:number}} [opt]
+ */
+export function constraintTest(D, spec, opt = {}) {
+  const perms = Math.max(0, Math.floor(opt.permutations != null ? opt.permutations : 999));
+  const rnd = mulberry(opt.seed != null ? opt.seed : 0x5152);
+  const n = D.length;
+  const vars = spec.vars || [];
+  const block = spec.block || null;
+  if (!vars.length) return { error: 'libErr.noVariables' };
+  if (!n || (block && block.length !== n) || vars.some((v) => v.values.length !== n)) return { error: 'libErr.size' };
+  if (D.some((r, i) => r.some((v, j) => i !== j && (v == null || !Number.isFinite(Number(v)))))) return { error: 'libErr.incompleteMatrix' };
+
+  const terms = [];
+  for (const v of vars) {
+    if (v.type === 'num' && v.values.some((x) => !Number.isFinite(Number(x)))) return { error: 'permErr.badValue', term: v.name };
+    const distinct = levelsOf(v.values);
+    if (distinct.length < 2) return { error: 'permErr.constant', term: v.name };
+    const levels = v.type === 'cat' ? distinct : null;
+    terms.push({ name: v.name, type: v.type, levels, vals: v.values, cols: makeCols(v.values, v.type, levels) });
+  }
+
+  let blockIdx = null, blockMembers = [], blockLevels = [];
+  if (block) {
+    blockLevels = levelsOf(block);
+    const m = new Map(blockLevels.map((b, i) => [b, i]));
+    blockIdx = Int32Array.from(block, (b) => m.get(String(b)));
+    blockMembers = blockLevels.map(() => []);
+    for (let i = 0; i < n; i++) blockMembers[blockIdx[i]].push(i);
+  }
+  const nb = blockMembers.length;
+  const varies = terms.map((t) => blockMembers.some((mem) => mem.some((i) => String(t.vals[i]) !== String(t.vals[mem[0]]))));
+  const scheme = !block ? 'free' : varies.every(Boolean) ? 'within' : varies.some(Boolean) ? 'mixed' : 'between';
+
+  const G = gower(D);
+  let SST = 0;
+  for (let i = 0; i < n; i++) SST += G[i * n + i];
+
+  const basisOf = (start, list) => list.reduce((b, t) => b.concat(extend(b, t.cols, n)), start);
+  const base = scheme === 'within' ? extend([], makeCols(block, 'cat', blockLevels), n) : [];
+  const full = basisOf(base, terms);
+  const SSbase = sumQuad(G, base, n);
+  const SSfull = sumQuad(G, full, n);
+  terms.forEach((t, k) => {
+    t.red = basisOf(base, terms.filter((_, i) => i !== k));
+    const added = extend(t.red, t.cols, n);
+    t.df = added.length;
+    t.SS = sumQuad(G, added, n);
+  });
+  // de atrás adelante: se nombra la columna repetida más reciente
+  const alias = [...terms].reverse().find((t) => t.df === 0);
+  if (alias) return { error: 'permErr.aliased', term: alias.name };
+  const df = full.length - base.length;
+  const dfRes = n - 1 - full.length;
+  if (dfRes < 1 || (scheme === 'between' && nb - 1 - df < 1)) return { error: 'permErr.noResidual' };
+  const SSm = SSfull - SSbase;
+  const SSres = SST - SSfull;
+  const Fof = (SS, d, ssr, dfr) => (SS / d) / (ssr / dfr);
+  const F = Fof(SSm, df, SSres, dfRes);
+  terms.forEach((t) => { t.F = Fof(t.SS, t.df, SSres, dfRes); t.p = null; });
+
+  let p = null;
+  if (perms > 0 && (scheme === 'free' || scheme === 'within')) {
+    const idx = new Int32Array(n);
+    const g = new Float64Array(n);
+    const qsum = (cols) => {
+      let s = 0;
+      for (const c of cols) { for (let i = 0; i < n; i++) g[i] = c[idx[i]]; s += quad(G, g, n); }
+      return s;
+    };
+    const groups = scheme === 'free' ? [Array.from({ length: n }, (_, i) => i)] : blockMembers;
+    let geModel = 0;
+    const ge = terms.map(() => 0);
+    for (let k = 0; k < perms; k++) {
+      for (const mem of groups) {
+        const a = mem.slice();
+        shuffle(a, rnd);
+        mem.forEach((pos, j) => { idx[pos] = a[j]; });
+      }
+      const sf = qsum(full);
+      const rf = SST - sf;
+      if (Fof(sf - SSbase, df, rf, dfRes) >= F - EPS) geModel++;
+      terms.forEach((t, s) => { if (Fof(sf - qsum(t.red), t.df, rf, dfRes) >= t.F - EPS) ge[s]++; });
+    }
+    p = (geModel + 1) / (perms + 1);
+    terms.forEach((t, s) => { t.p = (ge[s] + 1) / (perms + 1); });
+  } else if (perms > 0 && scheme === 'between') {
+    // valores del término repartidos entre bloques según `order`
+    const moved = (t, order) => makeCols(Array.from({ length: n }, (_, i) => t.vals[blockMembers[order[blockIdx[i]]][0]]), t.type, t.levels);
+    const newOrder = () => { const o = blockMembers.map((_, i) => i); shuffle(o, rnd); return o; };
+    const atLeast = (red, cols, redSS, obs) => {
+      const add = extend(red, cols, n);
+      const dfr = n - 1 - red.length - add.length;
+      if (!add.length || dfr < 1) return false;
+      const ss = sumQuad(G, add, n);
+      return Fof(ss, add.length, SST - redSS - ss, dfr) >= obs - EPS;
+    };
+    let geModel = 0;
+    for (let k = 0; k < perms; k++) {
+      const order = newOrder();
+      if (atLeast([], terms.flatMap((t) => moved(t, order)), 0, F)) geModel++;
+    }
+    p = (geModel + 1) / (perms + 1);
+    for (const t of terms) {
+      const redSS = sumQuad(G, t.red, n);
+      let ge = 0;
+      for (let k = 0; k < perms; k++) if (atLeast(t.red, moved(t, newOrder()), redSS, t.F)) ge++;
+      t.p = (ge + 1) / (perms + 1);
+    }
+  }
+
+  // repartos posibles de las filas de variables
+  const rowKey = (i) => JSON.stringify(terms.map((t) => String(t.vals[i])));
+  const logArr = scheme === 'within'
+    ? blockMembers.reduce((a, mem) => a + logMultinomial(countOf(mem.map(rowKey))), 0)
+    : scheme === 'between'
+      ? logMultinomial(countOf(blockMembers.map((mem) => rowKey(mem[0]))))
+      : logMultinomial(countOf(Array.from({ length: n }, (_, i) => rowKey(i))));
+  const arr = arrangementsOf(logArr);
+
+  const R2 = SSm / SST;
+  return {
+    n, scheme, nBlocks: nb, permutations: perms, arrangements: arr, pMin: 1 / arr,
+    terms: terms.map((t) => ({ name: t.name, df: t.df, SS: t.SS, F: t.F, p: t.p })),
+    model: { df, SS: SSm, F, p, R2, adjR2: block ? null : 1 - (1 - R2) * (n - 1) / (n - df - 1) },
+    residual: { df: dfRes, SS: SSres },
+    total: { df: n - 1, SS: SST },
+    noTest: scheme === 'mixed' ? 'permErr.mixedBlock' : null,
+  };
+}

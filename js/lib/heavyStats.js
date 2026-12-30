@@ -12,7 +12,7 @@
 // MISMO resultado.
 
 import { upgma, leafOrder, rarefactionCurve } from './stats.js';
-import { permanovaModel } from './permanovaModel.js';
+import { permanovaModel, constraintTest } from './permanovaModel.js';
 import { betaFromCounts, pcoa } from './betaDistances.js';
 
 const UPGMA_SYNC_MAX = 180;        // nº de muestras por debajo del cual va en el hilo principal
@@ -108,6 +108,17 @@ export async function permanovaModelAsync(D, spec, opt = {}) {
     return await runInWorker('permanovaModel', { D, spec, opt });
   } catch (e) {
     return permanovaModel(D, spec, opt);
+  }
+}
+
+/** constraintTest() con el mismo umbral que la PERMANOVA. */
+export async function constraintTestAsync(D, spec, opt = {}) {
+  const work = D.length * D.length * (opt.permutations || 0);
+  if (work < PERM_SYNC_WORK) return constraintTest(D, spec, opt);
+  try {
+    return await runInWorker('constraintTest', { D, spec, opt });
+  } catch (e) {
+    return constraintTest(D, spec, opt);
   }
 }
 

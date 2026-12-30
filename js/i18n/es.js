@@ -2753,6 +2753,8 @@ export default {
   },
   permErr: {
     aliased: 'La variable «{term}» lleva la misma información que otra del modelo (otra columna equivalente, el grupo o el bloque). Quítala de «Ajustar por» o cambia el bloque.',
+    constant: 'La variable «{term}» vale lo mismo en todas las muestras usadas. Quítala.',
+    mixedBlock: 'Con bloque, todas las variables tienen que ser constantes dentro de cada bloque, o todas cambiar dentro de él. Hay de las dos clases, así que no se calcula el valor p. Elige variables de una sola clase o quita el bloque.',
     noResidual: 'Hay tantas variables como muestras y no queda variación para comparar. Quita alguna variable o añade muestras.',
     blockReplicates: 'Cada grupo necesita al menos 2 bloques. Con un solo bloque por grupo no hay réplica y no se puede hacer el test.',
     badValue: 'La variable «{term}» tiene valores que no son números.',
@@ -2769,6 +2771,7 @@ export default {
     threeSamples: 'Hacen falta al menos 3 muestras.',
     rowsMismatch: 'La matriz de variables explicativas no tiene el mismo número de muestras que la de respuesta.',
     noVariables: 'No hay ninguna variable explicativa seleccionada.',
+    incompleteMatrix: 'La matriz de distancias tiene celdas vacías o que no son números.',
     tooManyVariables: 'Demasiadas variables explicativas para el número de muestras (hacen falta más muestras que variables + 1), quita alguna variable.',
     ccaNegative: 'CCA necesita valores no negativos (abundancias o conteos). Hay algún valor negativo en la tabla.',
     emptyTable: 'La tabla de abundancias está vacía (todo ceros).',

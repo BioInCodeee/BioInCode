@@ -2769,6 +2769,8 @@ export default {
   },
   permErr: {
     aliased: 'La variabile «{term}» porta la stessa informazione di un\'altra del modello (un\'altra colonna equivalente, il gruppo o il blocco). Tolgila da «Correggi per» o cambia il blocco.',
+    constant: 'La variabile «{term}» ha lo stesso valore in tutti i campioni usati. Toglila.',
+    mixedBlock: 'Con un blocco, le variabili devono essere tutte costanti dentro ogni blocco oppure tutte variare al suo interno. Ci sono entrambi i tipi, quindi il valore p non viene calcolato. Scegli variabili di un solo tipo o togli il blocco.',
     noResidual: 'Ci sono tante variabili quanti campioni e non resta variazione da confrontare. Togli qualche variabile o aggiungi campioni.',
     blockReplicates: 'Ogni gruppo richiede almeno 2 blocchi. Con un solo blocco per gruppo non c\'è replica e il test non si può fare.',
     badValue: 'La variabile «{term}» contiene valori che non sono numeri.',
@@ -2785,6 +2787,7 @@ export default {
     "threeSamples": "Servono almeno 3 campioni.",
     "rowsMismatch": "La matrice delle variabili esplicative non ha lo stesso numero di campioni di quella di risposta.",
     "noVariables": "Nessuna variabile esplicativa selezionata.",
+    incompleteMatrix: 'La matrice di distanze ha celle vuote o non numeriche.',
     "tooManyVariables": "Troppe variabili esplicative per il numero di campioni (servono più campioni che variabili + 1): rimuovi qualche variabile.",
     "ccaNegative": "La CCA richiede valori non negativi (abbondanze o conteggi). Nella tabella c'è almeno un valore negativo.",
     "emptyTable": "La tabella di abbondanza è vuota (tutti zeri).",

@@ -2786,6 +2786,8 @@ export default {
   },
   permErr: {
     aliased: '变量“{term}”与模型中的另一个变量携带相同信息（另一个等价列、分组或区组）。请将其从“调整变量”中移除，或更改区组。',
+    constant: '变量“{term}”在所有使用的样本中取值相同。请将其移除。',
+    mixedBlock: '设置区组时，所有变量要么在每个区组内保持不变，要么都在区组内变化。当前两类变量同时存在，因此不计算 p 值。请只选其中一类变量，或取消区组。',
     noResidual: '变量数与样本数相同，没有剩余变异可供比较。请移除某些变量或增加样本。',
     blockReplicates: '每个组至少需要 2 个区组。每组只有一个区组时没有重复，无法进行检验。',
     badValue: '变量“{term}”含有非数值。',
@@ -2802,6 +2804,7 @@ export default {
     threeSamples: '至少需要 3 个样本。',
     rowsMismatch: '解释变量矩阵的样本数与响应矩阵不同。',
     noVariables: '没有选择任何解释变量。',
+    incompleteMatrix: '距离矩阵中有空单元格或非数值单元格。',
     tooManyVariables: '相对样本数而言解释变量太多（样本数必须多于变量数 + 1），请去掉一些变量。',
     ccaNegative: 'CCA 需要非负值（丰度或计数）。表中有负值。',
     emptyTable: '丰度表为空（全为零）。',

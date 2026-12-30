@@ -12,7 +12,7 @@
 // principal.
 
 import { upgma, leafOrder, rarefactionCurve } from '../lib/stats.js';
-import { permanovaModel } from '../lib/permanovaModel.js';
+import { permanovaModel, constraintTest } from '../lib/permanovaModel.js';
 import { betaFromCounts, pcoa } from '../lib/betaDistances.js';
 
 self.onmessage = (e) => {
@@ -27,6 +27,8 @@ self.onmessage = (e) => {
       const curves = {};
       for (const sid of Object.keys(vectors)) curves[sid] = rarefactionCurve(vectors[sid], nPoints);
       self.postMessage({ id, ok: true, result: { curves } });
+    } else if (type === 'constraintTest') {
+      self.postMessage({ id, ok: true, result: constraintTest(payload.D, payload.spec, payload.opt) });
     } else if (type === 'permanovaModel') {
       self.postMessage({ id, ok: true, result: permanovaModel(payload.D, payload.spec, payload.opt) });
     } else if (type === 'betaFromCounts') {

@@ -2937,6 +2937,8 @@ export default {
   },
   permErr: {
     aliased: 'The variable “{term}” carries the same information as another term in the model (an equivalent column, the group or the block). Remove it from “Adjust for” or change the block.',
+    constant: 'The variable “{term}” has the same value in every sample used. Remove it.',
+    mixedBlock: 'With a block, either all variables must be constant within each block or all must change within it. Both kinds are present, so no p-value is computed. Pick variables of one kind or remove the block.',
     noResidual: 'There are as many variables as samples, and no variation is left to compare. Remove some variable or add samples.',
     blockReplicates: 'Each group needs at least 2 blocks. With a single block per group there is no replication, and the test cannot be run.',
     badValue: 'The variable “{term}” has values that are not numbers.',
@@ -2953,6 +2955,7 @@ export default {
     threeSamples: 'At least 3 samples are needed.',
     rowsMismatch: 'The explanatory variable matrix does not have the same number of samples as the response matrix.',
     noVariables: 'No explanatory variable is selected.',
+    incompleteMatrix: 'The distance matrix has empty or non-numeric cells.',
     tooManyVariables: 'Too many explanatory variables for the number of samples (more samples than variables + 1 are needed); remove a variable.',
     ccaNegative: 'CCA needs non-negative values (abundances or counts). The table has a negative value.',
     emptyTable: 'The abundance table is empty (all zeros).',
