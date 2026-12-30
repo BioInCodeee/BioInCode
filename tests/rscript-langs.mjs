@@ -22,11 +22,14 @@ import { lindaScript } from '../js/lib/lindaRScript.js';
 import { lindaAnalysis } from '../js/lib/linda.js';
 import { decontamScript } from '../js/lib/decontamRScript.js';
 import { betaDistanceScript } from '../js/lib/betaRScript.js';
+import { constraintTest } from '../js/lib/permanovaModel.js';
 
 let failed = false;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (extra ? '  ' + extra : '')); if (!ok) failed = true; };
 
 /** Todas las variantes de los scripts, con datos que no contienen español. */
+const constrainedF = {}; // nombre de la variante → F del modelo en la app
+
 function variants() {
   let s = 7;
   const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -50,6 +53,22 @@ function variants() {
   for (const [method, hellinger] of [['rda', true], ['rda', false], ['cca', false]]) for (const nDropped of [0, 2]) {
     const sampleIds = ids(20), taxa = ['A a', 'B', 'C', 'D', 'E', 'F'];
     out[`${method}${hellinger ? '-hellinger' : ''}-${nDropped}`] = constrainedScript({ method, hellinger, topN: 6, taxa, sampleIds, Y: sampleIds.map(() => taxa.map(() => 1 + 10 * rnd())), vars: [{ name: 'pH', type: 'num', values: sampleIds.map(() => 6 + rnd()) }, { name: 'stage 1', type: 'cat', values: sampleIds.map((_, i) => 'xyz'[i % 3]), levels: ['x', 'y', 'z'] }], varNames: ['pH', 'stage 1=y', 'stage 1=z'], nAxes: 2, nDropped });
+  }
+  // test de permutaciones: libre, dentro de bloques, bloques enteros (iguales y desiguales) y mezcla
+  for (const method of ['rda', 'dbrda']) for (const kind of ['free', 'within', 'between', 'unequal', 'mixed']) {
+    const sampleIds = ids(20), taxa = ['A', 'B', 'C', 'D'];
+    const block = kind === 'free' ? null : sampleIds.map((_, i) => (kind === 'unequal' ? (i < 6 ? 'b0' : 'b' + (1 + (i % 4))) : 'b' + Math.floor(i / 4)));
+    const perBlock = (i) => block.indexOf(block[i]);
+    const x = sampleIds.map(() => 6 + rnd());
+    const values = sampleIds.map((_, i) => (kind === 'between' || kind === 'unequal' ? x[perBlock(i)] : x[i]));
+    const vars = [{ name: 'pH', type: 'num', values }];
+    if (kind === 'mixed') vars.push({ name: 'T', type: 'num', values: sampleIds.map((_, i) => x[perBlock(i)] * 2 + Math.floor(i / 4)) });
+    const Y = sampleIds.map((_, i) => taxa.map((__, j) => 1 + 10 * rnd() + (j ? 0 : values[i])));
+    const D = Y.map((a) => Y.map((b) => Math.hypot(...a.map((v, k) => v - b[k]))));
+    const scheme = constraintTest(D, { vars, block }, { permutations: 0 }).scheme;
+    const name = `${method}-test-${kind}`;
+    constrainedF[name] = constraintTest(D, { vars, block }, { permutations: 0 }).model.F;
+    out[name] = constrainedScript({ method, hellinger: false, topN: 4, taxa: method === 'rda' ? taxa : [], sampleIds, Y: method === 'rda' ? Y : [], D, metricName: 'bray_curtis', vars, varNames: vars.map((v) => v.name), nAxes: vars.length, nDropped: 0, test: { block, scheme, permutations: 99, seed: 1 } });
   }
   for (const [methods, network] of [[['pearson'], null], [['spearman'], { rMin: 0.6, minN: 7, clrTaxa: 40 }], [['pearson', 'spearman'], null]]) {
     const sampleIds = ids(15);
@@ -141,6 +160,15 @@ if (hasR()) {
     const out = r('pdf(NULL)\n' + loop('^(' + run.join('|') + ')[.](' + others.join('|') + ')[.]R$',
       'invisible(capture.output(suppressWarnings(source(f, local = new.env(), encoding = "UTF-8"))))'));
     check('se ejecutan sin error ' + run.length + ' scripts en ' + others.join(', '), out === '', out.slice(0, 400));
+  }
+  if (hasRPackage('vegan')) {
+    const run = Object.keys(constrainedF).filter((n) => !/unequal|mixed/.test(n));
+    const all = run.concat('rda-test-unequal', 'dbrda-test-mixed');
+    const out = r('pdf(NULL)\nfor (n in c(' + all.map((n) => JSON.stringify(n)).join(', ') + ')) { e <- new.env(); invisible(capture.output(suppressWarnings(source(paste0(n, ".es.R"), local = e, encoding = "UTF-8")))); cat(n, if (is.null(e$prueba_modelo)) "sin" else format(e$prueba_modelo$F[1], digits = 15), "\\n") }');
+    const got = Object.fromEntries(out.split('\n').map((l) => l.trim().split(' ')));
+    const off = run.filter((n) => !(Math.abs(Number(got[n]) - constrainedF[n]) < 1e-6 * Math.abs(constrainedF[n])));
+    check('el F del modelo en R es el de la app (' + run.length + ' scripts de RDA y dbRDA)', !off.length, off.length ? off.join(', ') + ' | ' + out.slice(0, 500) : '');
+    check('sin test cuando vegan no puede repartir los bloques o hay mezcla', got['rda-test-unequal'] === 'sin' && got['dbrda-test-mixed'] === 'sin', out.slice(-200));
   }
 } else console.log('  (sin R: no se comprueba parse())');
 

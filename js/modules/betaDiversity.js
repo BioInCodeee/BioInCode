@@ -12,6 +12,8 @@ import { repeatedUnitColumn } from '../lib/repeatedUnits.js';
 import { makeGroupResolver } from '../lib/sampleMatch.js';
 import { rda, cca, dbrda } from '../lib/constrainedOrdination.js';
 import { constraintPanel } from './constraintPanel.js';
+import { setConstrainedUsed } from '../lib/constrainedUsed.js';
+import { permutationScheme } from '../lib/permanovaModel.js';
 import { glossaryLinkHtml } from '../lib/glossaryLink.js';
 import { taxaRelativeAbundance } from '../lib/taxaAbundance.js';
 import { communityLevels } from '../lib/community.js';
@@ -1042,6 +1044,10 @@ export function render(container) {
       svg.appendChild(legG);
     }
 
+    // el bloque y el esquema de permutación, para el test, el script de R y Métodos
+    const blockValues = blockOf ? validSamples.map((sid) => String(blockOf(sid)).trim()) : null;
+    const scheme = permutationScheme(rVars, blockValues);
+
     editor = attachChartEditor({
       key: 'betaConstrained', svg, mount: chartPanel, filename: method + '-biplot', lang: getLang(), startEditing: wasEditing,
       elements: [
@@ -1055,10 +1061,12 @@ export function render(container) {
       figureOptions: { axis: { domain: autoY }, axisX: { domain: autoX } },
       onFigureOptionsChange: () => paint(),
       onReset: () => paint(),
-      rScript: isDb ? undefined : {
+      rScript: {
         build: () => constrainedScript({
           method, hellinger: rdaHellinger, topN: rdaTopN, taxa: speciesNames, sampleIds: validSamples,
-          Y: Yrel, vars: rVars, varNames, nAxes: res.nAxes, nDropped,
+          Y: Yrel, vars: rVars, varNames, nDropped, D, metricName: distName,
+          nAxes: isDb ? res.axisKinds.filter((k) => k === 'dbRDA').length : res.nAxes,
+          test: method === 'cca' ? null : { block: blockValues, scheme, permutations: permN, seed: PERM_SEED },
         }),
         hasDataFiles: validSamples.length > R_EMBED_MAX_ROWS,
       },
@@ -1076,9 +1084,10 @@ export function render(container) {
           if (found && !rdaVars.has(found)) { unitCol = found; break; }
         }
       }
+      setConstrainedUsed({ method, metric: distName, vars: rVars.map((v) => v.name), block: rdaBlockCol, scheme, permutations: permN, n: validSamples.length, metadata: state.metadata });
       constraintPanel(container, {
         method, D, vars: rVars, block: rdaBlockCol, unitCol, permutations: permN,
-        blockValues: blockOf ? validSamples.map((sid) => String(blockOf(sid)).trim()) : null,
+        blockValues,
         blockOptions: groupOptions.filter((h) => !rdaVars.has(h)),
         onBlock: (v) => { rdaBlockCol = v; paint(); },
         onPerms: (n) => { permN = n; permResult = null; paint(); },

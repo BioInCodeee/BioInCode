@@ -335,6 +335,15 @@ export function permanovaModel(D, spec, opt = {}) {
   };
 }
 
+/** 'free' | 'within' | 'between' | 'mixed', según las variables cambien o no dentro de cada bloque. */
+export function permutationScheme(vars, block) {
+  if (!block) return 'free';
+  const first = new Map();
+  block.forEach((b, i) => { if (!first.has(String(b))) first.set(String(b), i); });
+  const varies = vars.map((v) => block.some((b, i) => String(v.values[i]) !== String(v.values[first.get(String(b))])));
+  return varies.every(Boolean) ? 'within' : varies.some(Boolean) ? 'mixed' : 'between';
+}
+
 /**
  * Test de permutaciones de una ordenación restringida (dbRDA; la RDA entra con
  * las distancias euclídeas de su Y): modelo completo y efecto marginal de cada
@@ -376,8 +385,7 @@ export function constraintTest(D, spec, opt = {}) {
     for (let i = 0; i < n; i++) blockMembers[blockIdx[i]].push(i);
   }
   const nb = blockMembers.length;
-  const varies = terms.map((t) => blockMembers.some((mem) => mem.some((i) => String(t.vals[i]) !== String(t.vals[mem[0]]))));
-  const scheme = !block ? 'free' : varies.every(Boolean) ? 'within' : varies.some(Boolean) ? 'mixed' : 'between';
+  const scheme = permutationScheme(vars, block);
 
   const G = gower(D);
   let SST = 0;

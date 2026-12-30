@@ -51,6 +51,8 @@ try {
   check('sin control de top-N ni de especies', await c.ev(`!document.querySelector('${V}#rdaTopN') && !document.querySelector('${V}input[data-constr-species]')`));
   check('20 puntos y los ejes dicen dbRDA', await points() === 20 && /dbRDA1 \(/.test(await c.ev(`document.querySelector('${V}svg.ql-svg').textContent`)));
   check('dice que no es evidencia independiente de la PERMANOVA', /PERMANOVA/.test(await panel()));
+  const met = await c.ev(`import('/js/lib/methodsText.js').then((m) => JSON.stringify(m.methodsText(['beta'])))`);
+  check('Métodos cuenta la dbRDA con su métrica, variables y permutaciones', /dbRDA/.test(met) && /Bray-Curtis/.test(met) && /999 permutaciones/.test(met), met.slice(0, 200));
   const pmin0 = await panel();
   await shot('dbrda');
 

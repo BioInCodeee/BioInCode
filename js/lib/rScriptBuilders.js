@@ -396,7 +396,11 @@ export function permanovaScript(o) {
 
 /**
  * @param {object} o
- * @param {'rda'|'cca'} o.method
+ * @param {'rda'|'cca'|'dbrda'} o.method
+ * @param {number[][]} [o.D]          dbRDA: matriz de distancias de esas muestras
+ * @param {string} [o.metricName]     dbRDA: nombre de la métrica
+ * @param {{block:string[]|null, scheme:'free'|'within'|'between'|'mixed', permutations:number, seed:number}} [o.test]
+ *   test de permutaciones de la app (RDA y dbRDA)
  * @param {boolean} o.hellinger
  * @param {number} o.topN
  * @param {string[]} o.taxa           nombres de las columnas de Y (top-N taxones)
@@ -408,28 +412,34 @@ export function permanovaScript(o) {
  * @param {number} o.nDropped
  */
 export function constrainedScript(o) {
-  const M = o.method === 'cca' ? 'CCA' : 'RDA';
-  const fn = o.method === 'cca' ? 'cca' : 'rda';
+  const db = o.method === 'dbrda';
+  const M = db ? 'dbRDA' : o.method === 'cca' ? 'CCA' : 'RDA';
+  const fn = o.method;
   const cats = o.vars.filter((v) => v.type === 'cat');
-  const functions = [o.method === 'cca' ? t('rs.fnCca') : t('rs.fnRda')];
+  const functions = [db ? t('rs.fnDbrda') : o.method === 'cca' ? t('rs.fnCca') : t('rs.fnRda')];
+  if (o.test) functions.push(t('rs.fnAnovaCca'));
   if (o.method === 'rda' && o.hellinger) functions.push(t('rs.fnHellinger'));
   functions.push(t('rs.fnCorAxes'));
   const nTaxa = o.taxa.length;
   const header = rHeader({
     title: t('rs.ordTitle', { method: M }),
-    what: t('rs.ordWhat', { n: nTaxa }),
+    what: db ? t('rs.ordWhatDb', { metric: o.metricName }) : t('rs.ordWhat', { n: nTaxa }),
     functions,
     methodIds: [o.method],
     params: [
-      [t('rs.pMethod'), o.method === 'cca' ? M : o.hellinger ? t('rs.pHellinger', { method: M }) : t('rs.pNoTransform', { method: M })],
-      [t('rs.pTaxa'), t('rs.pTaxaTop', { n: nTaxa, top: o.topN })],
+      [t('rs.pMethod'), o.method === 'cca' || db ? M : o.hellinger ? t('rs.pHellinger', { method: M }) : t('rs.pNoTransform', { method: M })],
+      db ? [t('rs.pDistMatrix'), t('rs.pMetricSamples', { metric: o.metricName, n: o.sampleIds.length })] : [t('rs.pTaxa'), t('rs.pTaxaTop', { n: nTaxa, top: o.topN })],
       [t('rs.pExplanatory'), o.vars.map((v) => (v.type === 'cat' ? t('rs.varCat', { name: v.name }) : t('rs.varNum', { name: v.name }))).join(', ')],
       [t('rs.pSamples'), o.nDropped ? t('rs.pSamplesDropped', { n: o.sampleIds.length, dropped: o.nDropped }) : String(o.sampleIds.length)],
     ],
     notes: [t('rs.ordNoteCoords')],
   });
   const parts = [header, rPackages(['vegan']), rSection(t('rs.secData'))];
-  parts.push(rTable('abundancias', [
+  if (db) parts.push(rTable('distancias', [
+    { name: 'muestra', values: o.sampleIds, type: 'str' },
+    ...o.sampleIds.map((sid, j) => ({ name: sid, values: o.D.map((row) => row[j]), type: 'num' })),
+  ], { file: 'distancias_' + safeName(o.metricName) + '.tsv', what: t('rs.dDistances', { metric: o.metricName }) }));
+  else parts.push(rTable('abundancias', [
     { name: 'muestra', values: o.sampleIds, type: 'str' },
     ...o.taxa.map((tx, j) => ({ name: tx, values: o.Y.map((row) => row[j]), type: 'num' })),
   ], { file: 'abundancias_top' + o.taxa.length + '.tsv', what: t('rs.dAbundance') }));
@@ -437,7 +447,9 @@ export function constrainedScript(o) {
     { name: 'muestra', values: o.sampleIds, type: 'str' },
     ...o.vars.map((v) => ({ name: v.name, values: v.values, type: v.type === 'cat' ? 'str' : 'num' })),
   ], { file: 'variables_explicativas.tsv', what: t('rs.dExplanatory') }));
-  const lines = ['', 'Y <- as.matrix(abundancias[, -1])', 'rownames(Y) <- abundancias$muestra'];
+  const lines = db
+    ? ['', 'D <- as.matrix(distancias[, -1])', 'rownames(D) <- distancias$muestra', 'd <- as.dist(D)']
+    : ['', 'Y <- as.matrix(abundancias[, -1])', 'rownames(Y) <- abundancias$muestra'];
   if (o.method === 'rda' && o.hellinger) {
     lines.push(rComment(t('rs.hellingerNote')), 'Y <- decostand(Y, method = "hellinger")');
   }
@@ -448,7 +460,8 @@ export function constrainedScript(o) {
   });
   parts.push(lines.join('\n'));
   parts.push(rSection('2. ' + M));
-  parts.push('modelo <- ' + fn + '(Y ~ ., data = X)\nprint(modelo)\n\n' +
+  const lhs = db ? 'd' : 'Y';
+  parts.push('modelo <- ' + fn + '(' + lhs + ' ~ ., data = X)\nprint(modelo)\n\n' +
     'n_ejes <- ' + o.nAxes + '\n' +
     'autovalores <- modelo$CCA$eig[1:n_ejes]\n' +
     'porcentaje_eje <- 100 * autovalores / modelo$tot.chi\n' +
@@ -456,7 +469,9 @@ export function constrainedScript(o) {
     'print(round(porcentaje_eje, 2))\n' +
     'cat(sprintf(' + rStr((o.method === 'cca' ? t('rs.outInertia') : t('rs.outVariance')) + '\n') + ', porcentaje_restringido))');
   parts.push(rSection(t('rs.secCoords')));
-  parts.push(o.method === 'cca'
+  parts.push(db
+    ? 'sitios <- modelo$CCA$wa[, 1:n_ejes, drop = FALSE]'
+    : o.method === 'cca'
     ? rComment(t('rs.projCca')) + '\n' +
       'ejes <- sweep(modelo$CCA$v[, 1:n_ejes, drop = FALSE], 1, sqrt(modelo$colsum), "*")\n' +
       'sitios <- ordiYbar(modelo, "initial") %*% ejes'
@@ -468,8 +483,35 @@ export function constrainedScript(o) {
     'colnames(Xd) <- ' + rVec(o.varNames, 'str') + '\n' +
     'correlaciones <- cor(Xd, sitios)\nprint(round(correlaciones, 3))');
   parts.push(rSection(t('rs.secBiplot')));
-  parts.push('plot(modelo, scaling = 2, display = c("sites", "bp"), main = ' + rStr(M) + ')');
+  parts.push(db ? 'plot(modelo, main = ' + rStr(M) + ')' : 'plot(modelo, scaling = 2, display = c("sites", "bp"), main = ' + rStr(M) + ')');
+  if (o.test) parts.push(rSection(t('rs.secConstrTest')), constrainedTestBlock(o.test, fn, lhs));
   return assembleScript('bioincode_' + o.method + '.R', parts);
+}
+
+/** El mismo test que la app, con anova.cca y permute::how(). */
+function constrainedTestBlock({ block, scheme, permutations, seed }, fn, lhs) {
+  if (scheme === 'mixed') return rComment(t('rs.testSkipMixed'));
+  const sizes = new Map();
+  (block || []).forEach((b) => sizes.set(b, (sizes.get(b) || 0) + 1));
+  // vegan solo reparte bloques enteros si todos tienen el mismo tamaño
+  if (scheme === 'between' && new Set(sizes.values()).size > 1) return rComment(t('rs.testSkipUnequal'));
+  const lines = [];
+  if (block) lines.push('bloques <- factor(' + rVec(block, 'str') + ')');
+  lines.push('set.seed(' + seed + ')');
+  if (scheme === 'within') {
+    lines.push(rComment(t('rs.testWithin')), 'h <- how(nperm = ' + permutations + ', blocks = bloques)',
+      'modelo_prueba <- ' + fn + '(' + lhs + ' ~ . + Condition(bloques), data = X)');
+  } else if (scheme === 'between') {
+    lines.push(rComment(t('rs.testBetween')),
+      'h <- how(nperm = ' + permutations + ', plots = Plots(strata = bloques, type = "free"), within = Within(type = "none"), minperm = 1)',
+      'modelo_prueba <- modelo');
+  } else {
+    lines.push(rComment(t('rs.testFree')), 'h <- how(nperm = ' + permutations + ')', 'modelo_prueba <- modelo');
+  }
+  lines.push('prueba_modelo <- anova(modelo_prueba, permutations = h)', 'print(prueba_modelo)',
+    'print(anova(modelo_prueba, by = "margin", permutations = h))');
+  if (!block) lines.push('print(RsquareAdj(modelo))');
+  return lines.join('\n');
 }
 
 // --------------------------------------------------------------------------

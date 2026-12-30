@@ -34,7 +34,7 @@ La interfaz está en español, inglés, italiano, alemán y chino.
 | **Controles y limpieza** | tabla de conteos con blancos de extracción o de PCR, o con la concentración de ADN | Taxones que parecen contaminantes según decontam, tabla limpia sin ellos y sin cloroplastos ni mitocondrias, y lista para filtrar en QIIME 2 |
 | **Barplots taxonómicos** | `table.qza` y `taxonomy.qza` (los niveles se calculan sumando los ASV por rango), o el `.qzv` de `qiime taxa barplot`, o una tabla de abundancia por taxón | Barras apiladas, burbujas, aluvial y sunburst, y taxa candidatos por grupo (Kruskal-Wallis, LinDA, Random Forest e IndVal) |
 | **Diversidad alfa** | vector de diversidad o tabla de conteos, y metadatos | Boxplot por grupo con el test que corresponda, índices calculados desde conteos, curvas de rarefacción y, con varias muestras por pila, planta o animal, el test sobre la media de cada una |
-| **Diversidad beta** | tabla de conteos, matriz de distancias o PCoA | Bray-Curtis, Jaccard y Aitchison desde los conteos, mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA y CCA |
+| **Diversidad beta** | tabla de conteos, matriz de distancias o PCoA | Bray-Curtis, Jaccard y Aitchison desde los conteos, mapa de calor con UPGMA, PCoA, PERMANOVA, PERMDISP, RDA, CCA y dbRDA |
 | **Abundancia diferencial** | conteos y metadatos, o una tabla de DESeq2 o ANCOM-BC | Cálculo con LinDA (covariables, bloques, réplicas técnicas y prueba de etiquetas barajadas), volcano, lollipop y comparación entre tablas |
 | **Venn, UpSet y núcleo** | tabla de conteos y metadatos | Taxones compartidos y exclusivos: Venn hasta 4 grupos, UpSet con 5 o más. Microbioma núcleo por prevalencia y abundancia relativa |
 | **Análisis temporal** | metadatos con una columna de tiempo, y diversidad o abundancia (la abundancia sale de la tabla de conteos y la taxonomía) | Evolución por grupo |
@@ -66,10 +66,10 @@ la app avisa en pantalla cuando un resultado es de nivel B o C:
 | Nivel | Qué significa | Ejemplos |
 |---|---|---|
 | **A** | Da el mismo número que R | Shannon, Simpson, Pearson, Spearman, pseudo-F de PERMANOVA |
-| **B** | Mismo método, comprobado contra R; los p por permutación varían con el azar | LinDA, PERMANOVA, PERMDISP, RDA, CCA, UPGMA |
+| **B** | Mismo método, comprobado contra R; los p por permutación varían con el azar | LinDA, PERMANOVA, PERMDISP, RDA, CCA, dbRDA, UPGMA |
 | **C** | Inspirado en otra herramienta, sin reproducirla | Panel tipo LEfSe, importancia por Random Forest |
 
-En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano, LinDA e IndVal se puede
+En alfa, PERMANOVA, RDA/CCA/dbRDA, correlograma, árbol, volcano, LinDA e IndVal se puede
 **descargar el script de R** que repite el análisis con los mismos datos.
 
 ## Límites
@@ -78,6 +78,9 @@ En alfa, PERMANOVA, RDA/CCA, correlograma, árbol, volcano, LinDA e IndVal se pu
 - **PERMANOVA** admite covariables y bloques (varias muestras de la misma pila,
   planta o animal), pero no interacciones entre variables. PERMDISP no tiene en
   cuenta los bloques.
+- **RDA y dbRDA** llevan test de permutaciones, con bloque opcional; la CCA no. La
+  dbRDA dibuja el mismo modelo que la PERMANOVA, así que no suma evidencia. Con
+  variables constantes en unos bloques y cambiantes en otras no se calcula el valor p.
 - **La red de co-ocurrencia es exploratoria.** Usa la escala CLR y corrige el valor p
   por el número de parejas, pero no separa el efecto de los grupos o del tiempo, y
   con menos de 30 taxones corrige peor. La matriz va en porcentajes y sin corregir.

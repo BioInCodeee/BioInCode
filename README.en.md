@@ -36,7 +36,7 @@ The screenshots show the Spanish interface.
 | **Controls and cleaning** | count table with extraction or PCR blanks, or with DNA concentration | Taxa that look like contaminants according to decontam, a clean table without them or chloroplasts and mitochondria, and a list to filter in QIIME 2 |
 | **Taxonomic barplots** | `table.qza` and `taxonomy.qza` (levels are computed by summing ASVs per rank), or the `.qzv` from `qiime taxa barplot`, or an abundance table per taxon | Stacked bars, bubbles, alluvial and sunburst plots, and candidate taxa per group (Kruskal-Wallis, LinDA, Random Forest and IndVal) |
 | **Alpha diversity** | diversity vector or count table, and metadata | Boxplot per group with the appropriate test, indices computed from counts, rarefaction curves and, with several samples per pile, plant or animal, the test on the mean of each one |
-| **Beta diversity** | counts table, distance matrix or PCoA | Bray-Curtis, Jaccard and Aitchison from the counts, heatmap with UPGMA, PCoA, PERMANOVA, PERMDISP, RDA and CCA |
+| **Beta diversity** | counts table, distance matrix or PCoA | Bray-Curtis, Jaccard and Aitchison from the counts, heatmap with UPGMA, PCoA, PERMANOVA, PERMDISP, RDA, CCA and dbRDA |
 | **Differential abundance** | counts and metadata, or a DESeq2 or ANCOM-BC table | LinDA calculation (covariates, blocks, technical replicates and a shuffled-labels test), volcano plot, lollipop plot and comparison between tables |
 | **Venn, UpSet and core** | count table and metadata | Shared and exclusive taxa: Venn up to 4 groups, UpSet for 5 or more. Core microbiome by prevalence and relative abundance |
 | **Temporal trends** | metadata with a time column, and diversity or abundance (abundance comes from the count table and the taxonomy) | Change over time per group |
@@ -68,10 +68,10 @@ app tells you on screen when a result is level B or C:
 | Level | Meaning | Examples |
 |---|---|---|
 | **A** | Gives the same number as R | Shannon, Simpson, Pearson, Spearman, PERMANOVA pseudo-F |
-| **B** | Same method, checked against R; permutation p-values vary by chance | LinDA, PERMANOVA, PERMDISP, RDA, CCA, UPGMA |
+| **B** | Same method, checked against R; permutation p-values vary by chance | LinDA, PERMANOVA, PERMDISP, RDA, CCA, dbRDA, UPGMA |
 | **C** | Inspired by another tool, not a reproduction of it | LEfSe-style panel, Random Forest importance |
 
-For alpha diversity, PERMANOVA, RDA/CCA, correlogram, tree, volcano plot, LinDA and IndVal
+For alpha diversity, PERMANOVA, RDA/CCA/dbRDA, correlogram, tree, volcano plot, LinDA and IndVal
 you can **download the R script** that repeats the analysis with the same data.
 
 ## Limits
@@ -80,6 +80,9 @@ you can **download the R script** that repeats the analysis with the same data.
 - **PERMANOVA** accepts covariates and blocks (several samples from the same pile,
   plant or animal), but no interactions between variables. PERMDISP does not take
   blocks into account.
+- **RDA and dbRDA** come with a permutation test, with an optional block; CCA does not.
+  dbRDA draws the same model as PERMANOVA, so it adds no evidence. When some variables
+  are constant within blocks and others change, no p-value is computed.
 - **The co-occurrence network is exploratory.** It uses the CLR scale and corrects the
   p-value for the number of pairs, but it does not separate the effect of groups or
   time, and it corrects less well below 30 taxa. The matrix uses percentages, uncorrected.

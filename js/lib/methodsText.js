@@ -18,6 +18,7 @@ import { getAlphaUnitUsed } from './alphaUnitUsed.js';
 import { getIndvalUsed } from './indvalUsed.js';
 import { communityLevels } from './community.js';
 import { betaUsed } from './betaSource.js';
+import { getConstrainedUsed } from './constrainedUsed.js';
 
 function sampleCount() {
   if (state.metadata && Array.isArray(state.metadata.rows)) return state.metadata.rows.length;
@@ -131,6 +132,17 @@ export function methodsText(selectedIds) {
       viz: bits.join(M('joinAnd')),
       perm: permPhrase(firstGroup),
     }) + (calc ? betaCountsPhrase(calc) : ''));
+  }
+
+  const cu = sel.has('beta') && getConstrainedUsed();
+  if (cu && cu.metadata === state.metadata) {
+    const gap = getLang() === 'zh' ? '' : ' ';
+    P.push(M('constrained', {
+      method: cu.method === 'dbrda' ? 'dbRDA' : 'RDA',
+      data: cu.method === 'dbrda' ? M('constrainedDist', { metric: cu.metric }).trimStart() : M('constrainedTaxa'),
+      vars: cu.vars.join(', '), n: cu.permutations, samples: cu.n,
+    }) + (cu.block ? gap + M(cu.scheme === 'between' ? 'constrainedBetween' : cu.scheme === 'within' ? 'constrainedWithin' : 'constrainedMixed', { col: cu.block }).trim() : '') +
+      (cu.method === 'dbrda' ? gap + M('constrainedSame').trim() : ''));
   }
 
   // --- abundancia diferencial ---
