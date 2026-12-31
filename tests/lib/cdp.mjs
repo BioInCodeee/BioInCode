@@ -6,26 +6,24 @@
 
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findChrome, skip } from './env.mjs';
 
-let portSeq = 9700 + Math.floor(Math.random() * 200);
-
-// Lanza Chrome y espera a que el puerto de depuración responda. En un runner
-// de CI cargado el proceso puede morir al arrancar (contención, /dev/shm…),
-// así que se reintenta un par de veces con puerto y perfil nuevos antes de
-// rendirse.
+// Lanza Chrome y espera a que publique su puerto de depuración. El puerto lo
+// elige Chrome (--remote-debugging-port=0) y se lee de su propio perfil: con un
+// puerto al azar, un Chrome huérfano que ya escuchara en él se quedaba con la
+// conexión. En un runner de CI cargado el proceso puede morir al arrancar
+// (contención, /dev/shm…), así que se reintenta con perfil nuevo.
 async function launchChrome(chromeBin, extraArgs = []) {
   let lastErr = 'CHROME_NO_START';
   for (let attempt = 0; attempt < 3; attempt++) {
-    const port = portSeq++;
     const profileDir = mkdtempSync(join(tmpdir(), 'ql-cdp-'));
     const chrome = spawn(chromeBin, [
       '--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run',
       '--disable-extensions', '--disable-background-networking', '--disable-dev-shm-usage',
-      `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`,
+      '--remote-debugging-port=0', `--user-data-dir=${profileDir}`,
       '--window-size=1400,2200', ...extraArgs, 'about:blank',
     ], { stdio: 'ignore' });
     let died = false;
@@ -35,9 +33,9 @@ async function launchChrome(chromeBin, extraArgs = []) {
     for (let i = 0; i < 100; i++) {
       if (died) break;
       try {
-        const j = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
-        if (j.webSocketDebuggerUrl) { wsUrl = j.webSocketDebuggerUrl; break; }
-      } catch { /* aún no responde */ }
+        const [port, path] = readFileSync(join(profileDir, 'DevToolsActivePort'), 'utf8').split('\n');
+        if (port && path) { wsUrl = `ws://127.0.0.1:${port}${path}`; break; }
+      } catch { /* aún no lo ha escrito */ }
       await sleep(200);
     }
     if (wsUrl) return { chrome, profileDir, wsUrl };
