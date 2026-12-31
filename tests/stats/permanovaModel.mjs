@@ -110,6 +110,60 @@ cat(pw, mean(Fs >= F0 - EPS))`).trim().split(/\s+/).map(Number);
   }
 }
 
+// ---------- 2b. factorial con bloques enteros: repartos que no se pueden estimar ----------
+console.log('2b. Factorial 2×2 con bloques enteros: el reparto de A que coincide con B no cuenta');
+{
+  const { constraintTest } = await import(APP_ROOT + '/js/lib/permanovaModel.js');
+  // per pilas por celda, 4 muestras por pila, efecto grande de A y de B
+  const factorial = (per) => {
+    const rnd = mb(2718), g = mkGauss(rnd);
+    const pile = [], A = [], B = [], P = [];
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < per; k++) {
+      const off = [0, 1, 2].map(() => 0.3 * g());
+      for (let r = 0; r < 4; r++) { pile.push(`P${a}${b}${k}`); A.push('a' + a); B.push('b' + b); P.push([off[0] + 8 * a + 0.3 * g(), off[1] + 8 * b + 0.3 * g(), off[2] + 0.3 * g()]); }
+    }
+    const D = dist(P), o = { permutations: 19999, seed: 11 };
+    const m = permanovaModel(D, { group: A, covariates: [{ name: 'B', type: 'cat', values: B }], block: pile }, o);
+    const c = constraintTest(D, { vars: [{ name: 'A', type: 'cat', values: A }, { name: 'B', type: 'cat', values: B }], block: pile }, o);
+    return { D, A, B, pile, m, c };
+  };
+  // 4 pilas: 6 repartos de A, 2 coinciden con B; quedan 4 y el observado y su espejo empatan: 2/4
+  const f4 = factorial(1);
+  checks(`4 pilas: PERMANOVA p=${f4.m.p.toFixed(3)} y dbRDA p=${f4.c.terms[0].p.toFixed(3)}, exacto 0.5 (±0.02)`, Math.abs(f4.m.p - 0.5) <= 0.02 && Math.abs(f4.c.terms[0].p - 0.5) <= 0.02);
+  // 8 pilas: 70 repartos, 68 estimables: 2/68
+  const f8 = factorial(2);
+  checks(`8 pilas: PERMANOVA p=${f8.m.p.toFixed(4)} y dbRDA p=${f8.c.terms[0].p.toFixed(4)}, exacto ${(2 / 68).toFixed(4)} (±0.006)`, Math.abs(f8.m.p - 2 / 68) <= 0.006 && Math.abs(f8.c.terms[0].p - 2 / 68) <= 0.006);
+  if (hasR() && hasRPackage('vegan')) {
+    const { rRun } = await import(APP_ROOT + '/tests/lib/env.mjs');
+    const f = tmp('pmFact.json', JSON.stringify({ d4: f4.D, a4: f4.A, b4: f4.B, p4: f4.pile, d8: f8.D, a8: f8.A, b8: f8.B, p8: f8.pile }));
+    try {
+      const out = rRun(`suppressMessages(library(vegan)); library(jsonlite); d <- jsonlite::fromJSON("${f}"); EPS <- sqrt(.Machine$double.eps)
+ex <- function(D, A, B, pile) {
+  bl <- unique(pile); na <- sum(A[match(bl, pile)] == "a0"); Fs <- c()
+  Fa <- function(a) { r <- adonis2(as.dist(D) ~ B + a, data = data.frame(B = factor(B), a = factor(a)), permutations = 9, by = "margin"); if (r$Df[2] < 1) NA else r$F[2] }
+  F0 <- Fa(A)
+  for (s in combn(length(bl), na, simplify = FALSE)) {
+    lab <- rep("a1", length(bl)); lab[s] <- "a0"; a <- lab[match(pile, bl)]
+    if (all(a == A) || all(a != A)) { Fs <- c(Fs, F0); next }
+    if (all((a == "a0") == (B == "b0")) || all((a == "a0") == (B == "b1"))) next
+    Fs <- c(Fs, Fa(a))
+  }
+  c(sum(Fs >= F0 - EPS), length(Fs))
+}
+cat(ex(d$d4, d$a4, d$b4, d$p4), ex(d$d8, d$a8, d$b8, d$p8))`).trim().split(/\s+/).map(Number);
+      checks(`R vivo: ${out[0]}/${out[1]} y ${out[2]}/${out[3]} (golden 2/4 y 2/68)`, out.join() === '2,4,2,68');
+    } catch (e) { checks('R vivo: falló (' + String(e.message).split('\n')[0] + ')', false); }
+  }
+  // p mínimo anunciado: con dos grupos del mismo tamaño, el reparto espejo da la misma F
+  checks(`pMin: 2/6 y 2/70 (sale ${f4.m.pMin.toFixed(4)} y ${f8.m.pMin.toFixed(4)})`, Math.abs(f4.m.pMin - 2 / 6) < 1e-12 && Math.abs(f8.m.pMin - 2 / 70) < 1e-12);
+  const solo = constraintTest(f8.D, { vars: [{ name: 'A', type: 'cat', values: f8.A }], block: f8.pile }, { permutations: 99 });
+  checks(`pMin de la dbRDA con una variable: 2/70 (sale ${solo.pMin.toFixed(4)})`, Math.abs(solo.pMin - 2 / 70) < 1e-12);
+  const six = factorial(1); // un factor, 3 contra 3 muestras sueltas: 20 repartos, p mínimo 0,1
+  const uno = permanovaModel(six.D.slice(0, 6).map((r) => r.slice(0, 6)), { group: ['x', 'x', 'x', 'y', 'y', 'y'] }, { permutations: 99 });
+  const des = permanovaModel(six.D.slice(0, 6).map((r) => r.slice(0, 6)), { group: ['x', 'x', 'y', 'y', 'y', 'y'] }, { permutations: 99 });
+  checks(`pMin un factor: 3+3 → 0.1; 2+4 → 1/15 (sale ${uno.pMin.toFixed(4)} y ${des.pMin.toFixed(4)})`, Math.abs(uno.pMin - 0.1) < 1e-12 && Math.abs(des.pMin - 1 / 15) < 1e-12);
+}
+
 // ---------- 3. un factor: idéntico a permanova() ----------
 console.log('3. Un factor sin covariables = permanova()');
 {

@@ -129,6 +129,29 @@ function countOf(labels) {
   return [...m.values()];
 }
 
+/**
+ * Repartos que solo cambian los nombres entre niveles con los mismos recuentos
+ * (por estrato): parten igual las muestras y dan la misma F que el observado.
+ * `strata`: las etiquetas de cada estrato (dentro de bloques, una lista por bloque).
+ */
+function sameF(strata) {
+  const profile = new Map();
+  strata.forEach((labels, s) => labels.forEach((l) => {
+    let p = profile.get(l);
+    if (!p) profile.set(l, (p = strata.map(() => 0)));
+    p[s]++;
+  }));
+  const same = new Map();
+  let f = 1;
+  for (const p of profile.values()) {
+    const k = p.join();
+    const m = (same.get(k) || 0) + 1;
+    same.set(k, m);
+    f *= m;
+  }
+  return f;
+}
+
 function arrangementsOf(logv) {
   return logv > Math.log(ARR_MAX) ? Infinity : Math.round(Math.exp(logv));
 }
@@ -181,7 +204,7 @@ export function permanovaModel(D, spec, opt = {}) {
     const counts = r.groupSizes;
     const arr = arrangementsOf(logMultinomial(counts));
     return {
-      n, scheme: 'free', nBlocks: 0, permutations: perms, arrangements: arr, pMin: 1 / arr,
+      n, scheme: 'free', nBlocks: 0, permutations: perms, arrangements: arr, pMin: sameF([group.map(String)]) / arr,
       terms: [{ kind: 'group', name: gName, df: r.df1, SS: r.SSa, R2: r.R2, F: r.F, p: r.p, scheme: 'free' }],
       residual: { df: r.df2, SS: r.SSw, R2: 1 - r.R2 },
       total: { df: r.df1 + r.df2, SS: r.SSt },
@@ -296,24 +319,27 @@ export function permanovaModel(D, spec, opt = {}) {
       const blockVal = blockMembers.map((mem) => t.vals[mem[0]]);
       const redK = t.red.length;
       const redSS = sumQuad(G, t.red, n);
-      let ge = 0;
+      let ge = 0, valid = 0;
       for (let k = 0; k < perms; k++) {
         const bv = blockVal.slice();
         shuffle(bv, rnd);
         const vals = Array.from({ length: n }, (_, i) => bv[blockIdx[i]]);
         const add = extend(t.red, makeCols(vals, t.type, t.levels), n);
-        const ss = sumQuad(G, add, n);
         const dfr = n - 1 - redK - add.length;
-        if (add.length && dfr >= 1) {
-          const F = Fof(ss, add.length, SST - redSS - ss, dfr);
-          if (F >= t.F - EPS) ge++;
-        }
+        // reparto confundido con las otras variables: no se puede estimar y no cuenta
+        if (add.length < t.df || dfr < 1) continue;
+        valid++;
+        const ss = sumQuad(G, add, n);
+        if (Fof(ss, add.length, SST - redSS - ss, dfr) >= t.F - EPS) ge++;
       }
-      t.p = (ge + 1) / (perms + 1);
+      t.p = (ge + 1) / (valid + 1);
     }
   }
 
   // repartos posibles del grupo
+  const strata = mode === 'free' ? [group.map(String)]
+    : mode === 'within' ? blockMembers.map((mem) => mem.map((i) => String(group[i])))
+      : [blockMembers.map((mem) => String(group[mem[0]]))];
   let logArr;
   if (mode === 'free') logArr = logMultinomial(countOf(group.map(String)));
   else if (mode === 'within') logArr = blockMembers.reduce((a, mem) => a + logMultinomial(countOf(mem.map((i) => String(group[i])))), 0);
@@ -326,7 +352,7 @@ export function permanovaModel(D, spec, opt = {}) {
   }));
   if (nestedBlock) outTerms.push({ ...nestedBlock, R2: nestedBlock.SS / SST, F: null, p: null });
   return {
-    n, scheme: terms[0].scheme, nBlocks: nb, permutations: perms, arrangements: arr, pMin: 1 / arr,
+    n, scheme: terms[0].scheme, nBlocks: nb, permutations: perms, arrangements: arr, pMin: sameF(strata) / arr,
     terms: outTerms,
     residual: { df: dfRes, SS: SSres, R2: SSres / SST },
     total: { df: n - 1, SS: SST },
@@ -444,26 +470,21 @@ export function constraintTest(D, spec, opt = {}) {
     // valores del término repartidos entre bloques según `order`
     const moved = (t, order) => makeCols(Array.from({ length: n }, (_, i) => t.vals[blockMembers[order[blockIdx[i]]][0]]), t.type, t.levels);
     const newOrder = () => { const o = blockMembers.map((_, i) => i); shuffle(o, rnd); return o; };
-    const atLeast = (red, cols, redSS, obs) => {
-      const add = extend(red, cols, n);
-      const dfr = n - 1 - red.length - add.length;
-      // reparto confundido con las otras variables: cuenta a favor del azar, no baja el p
-      if (!add.length || dfr < 1) return true;
-      const ss = sumQuad(G, add, n);
-      return Fof(ss, add.length, SST - redSS - ss, dfr) >= obs - EPS;
+    // p entre los repartos estimables: los confundidos con las otras variables no cuentan
+    const pOf = (red, redSS, colsOf, minDf, obs) => {
+      let ge = 0, valid = 0;
+      for (let k = 0; k < perms; k++) {
+        const add = extend(red, colsOf(newOrder()), n);
+        const dfr = n - 1 - red.length - add.length;
+        if (add.length < minDf || dfr < 1) continue;
+        valid++;
+        const ss = sumQuad(G, add, n);
+        if (Fof(ss, add.length, SST - redSS - ss, dfr) >= obs - EPS) ge++;
+      }
+      return (ge + 1) / (valid + 1);
     };
-    let geModel = 0;
-    for (let k = 0; k < perms; k++) {
-      const order = newOrder();
-      if (atLeast([], terms.flatMap((t) => moved(t, order)), 0, F)) geModel++;
-    }
-    p = (geModel + 1) / (perms + 1);
-    for (const t of terms) {
-      const redSS = sumQuad(G, t.red, n);
-      let ge = 0;
-      for (let k = 0; k < perms; k++) if (atLeast(t.red, moved(t, newOrder()), redSS, t.F)) ge++;
-      t.p = (ge + 1) / (perms + 1);
-    }
+    p = pOf([], 0, (order) => terms.flatMap((t) => moved(t, order)), df, F);
+    for (const t of terms) t.p = pOf(t.red, sumQuad(G, t.red, n), (order) => moved(t, order), t.df, t.F);
   }
 
   // repartos posibles de las filas de variables
@@ -474,10 +495,17 @@ export function constraintTest(D, spec, opt = {}) {
       ? logMultinomial(countOf(blockMembers.map((mem) => rowKey(mem[0]))))
       : logMultinomial(countOf(Array.from({ length: n }, (_, i) => rowKey(i))));
   const arr = arrangementsOf(logArr);
+  // con varias variables las simetrías son otras: se deja la cota 1 / repartos
+  let sym = 1;
+  if (terms.length === 1 && terms[0].type === 'cat') {
+    const vals = terms[0].vals.map(String);
+    sym = sameF(scheme === 'within' ? blockMembers.map((mem) => mem.map((i) => vals[i]))
+      : [scheme === 'between' ? blockMembers.map((mem) => vals[mem[0]]) : vals]);
+  }
 
   const R2 = SSm / SST;
   return {
-    n, scheme, nBlocks: nb, permutations: perms, arrangements: arr, pMin: 1 / arr,
+    n, scheme, nBlocks: nb, permutations: perms, arrangements: arr, pMin: sym / arr,
     terms: terms.map((t) => ({ name: t.name, df: t.df, SS: t.SS, F: t.F, p: t.p })),
     model: { df, SS: SSm, F, p, R2, adjR2: block ? null : 1 - (1 - R2) * (n - 1) / (n - df - 1) },
     residual: { df: dfRes, SS: SSres },
